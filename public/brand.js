@@ -5,7 +5,7 @@ window.BRAND = {
   pageTitle: "Rising Dawn · Lazy CWL",
   heroKicker: "LAZY CWL",
   heroText: "Join a relaxed CWL clan for bonus medals. Register first so leaders can place you.",
-  discord: "https://discord.gg/risingdwan",
+  discord: "https://discord.gg/risingdawn",
   logo: "/logo.png",            // put a bigger/sharper logo at public/logo.png to improve quality
 
   // Colors (any CSS color). Accent comes from your logo's orange.
