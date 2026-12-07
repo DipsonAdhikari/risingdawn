@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/lazy-cwl", "destination": "/index.html" },
+    { "source": "/staff", "destination": "/staff.html" }
+  ]
+}

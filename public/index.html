@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CWL Clans</title>
+<style>
+  :root{
+    --bg:#12060a; --bg2:#1d0a10; --card:#1a0d12; --line:#33161e;
+    --text:#f4eef0; --muted:#a99aa0; --red:#e11d48; --gold:#f5a524; --green:#34d399;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);
+    background:radial-gradient(1200px 600px at 50% -10%,#4a0d1c 0%,var(--bg) 60%) fixed,var(--bg);min-height:100vh}
+  header{max-width:1250px;margin:18px auto;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px}
+  .brand b{color:var(--red);letter-spacing:.06em;font-size:18px}
+  .brand small{display:block;color:var(--muted);font-size:12px}
+  header a{color:var(--text);text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:10px;
+    background:rgba(255,255,255,.06)}
+  header a.reg{background:var(--red)}
+  .hero{text-align:center;padding:36px 16px 10px}
+  .pill{display:inline-block;border:1px solid var(--gold);color:var(--gold);font-size:12px;font-weight:700;
+    letter-spacing:.08em;padding:5px 14px;border-radius:99px}
+  h1{font-size:clamp(34px,6vw,60px);margin:16px 0 8px}
+  h1 span{color:#f9a8b8}
+  .hero p{color:var(--muted);max-width:560px;margin:0 auto 22px}
+  button{font:inherit;cursor:pointer;border:0}
+  .cta{background:var(--red);color:#fff;font-weight:700;font-size:17px;padding:14px 30px;border-radius:14px}
+  .grid{max-width:1250px;margin:28px auto 60px;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+  .top{display:flex;gap:14px;padding:18px;justify-content:space-between;flex-wrap:wrap}
+  .id{display:flex;gap:14px;align-items:center}
+  .id img{width:54px;height:54px;object-fit:contain}
+  .id h2{margin:0;font-size:22px}
+  .id h2 a{color:var(--text);text-decoration:none}
+  .tag{color:var(--muted);font-size:12px;font-family:ui-monospace,monospace}
+  .meta{font-size:13px;color:var(--muted)} .league{color:var(--gold);font-weight:700;text-transform:uppercase;margin-left:6px}
+  .right{text-align:right;font-size:13px}
+  .right b{color:#fff} .right .num{color:var(--green)}
+  .badge{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:4px 10px;color:var(--muted);margin-bottom:6px}
+  .badge.on{color:var(--green);border-color:var(--green)}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:12px;color:var(--muted);text-align:left;padding:10px 18px;border-top:1px solid var(--line);background:rgba(255,255,255,.02)}
+  td{padding:12px 18px;border-top:1px solid var(--line);font-size:14px}
+  td small{display:block;color:var(--muted);font-family:ui-monospace,monospace;font-size:10px}
+  .th{background:rgba(245,165,36,.15);color:var(--gold);border:1px solid var(--gold);padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+  .w{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.4);padding:2px 9px;border-radius:99px;font-family:ui-monospace,monospace;font-size:12px}
+  .st{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid}
+  .st.j{color:var(--green);border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.1)}
+  .st.p{color:var(--gold);border-color:rgba(245,165,36,.5);background:rgba(245,165,36,.1)}
+  .foot{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  .foot a{background:var(--gold);color:#1a0d12;font-weight:700;text-decoration:none;padding:8px 16px;border-radius:99px}
+  .empty{padding:18px;color:var(--muted);font-size:14px}
+  .err{max-width:700px;margin:30px auto;padding:16px;border:1px solid var(--red);border-radius:12px;color:#fecdd3}
+  /* modal */
+  .ov{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+  .ov.open{display:flex}
+  .modal{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:24px;width:100%;max-width:420px}
+  .modal h3{margin:0 0 4px;font-size:22px} .modal p{color:var(--muted);margin:0 0 16px;font-size:14px}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+  input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0e0509;color:var(--text);font:inherit}
+  .row{display:flex;gap:10px;margin-top:18px}
+  .row button{flex:1;padding:12px;border-radius:10px;font-weight:700}
+  .ok{background:var(--red);color:#fff} .cancel{background:rgba(255,255,255,.08);color:var(--text)}
+  .msg{margin-top:12px;font-size:14px} .msg.good{color:var(--green)} .msg.bad{color:#fda4af}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>CWL CLANS</b><small>Clan War League sign-ups</small></div>
+  <div style="display:flex;gap:8px">
+    <a href="#" class="reg" onclick="openReg();return false">Register</a>
+    <a href="/staff">Staff</a>
+  </div>
+</header>
+
+<section class="hero">
+  <span class="pill">LAZY CWL</span>
+  <h1>CWL Clans · <span id="month">…</span></h1>
+  <p>Join a relaxed CWL clan for bonus medals. Register first so leaders can place you.</p>
+  <button class="cta" onclick="openReg()">Register for CWL</button>
+</section>
+
+<main id="grid" class="grid"><div class="empty">Loading clans…</div></main>
+
+<div class="ov" id="ov" onclick="if(event.target===this)closeReg()">
+  <form class="modal" onsubmit="submitReg(event)">
+    <h3>Register for CWL</h3>
+    <p>Enter your player tag. We read your name and Town Hall straight from the game.</p>
+    <label>Player tag</label>
+    <input id="tag" placeholder="#ABC123XYZ" required autocomplete="off">
+    <label>War weight (optional)</label>
+    <input id="weight" type="number" min="0" max="400000" placeholder="e.g. 183000">
+    <div class="msg" id="msg"></div>
+    <div class="row">
+      <button type="button" class="cancel" onclick="closeReg()">Close</button>
+      <button class="ok" id="go">Register</button>
+    </div>
+  </form>
+</div>
+
+<script>
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => Number(n).toLocaleString("en-US");
+const gameLink = tag => "https://link.clashofclans.com/en?action=OpenClanProfile&tag=" + encodeURIComponent(tag.replace("#",""));
+
+async function load(){
+  const grid = document.getElementById("grid");
+  try{
+    const r = await fetch("/api/clans");
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error || "Failed to load");
+    document.getElementById("month").textContent = d.month;
+    grid.innerHTML = d.clans.map(card).join("");
+  }catch(e){
+    grid.innerHTML = '<div class="err">Could not load clans: ' + esc(e.message) + '</div>';
+  }
+}
+
+function card(c){
+  const rows = c.members.length
+    ? c.members.map((m,i)=>`<tr>
+        <td>${i+1}</td>
+        <td>${esc(m.name)}<small>${esc(m.tag)}</small></td>
+        <td><span class="th">TH${m.th}</span></td>
+        <td><span class="w">${m.weight ? fmt(m.weight) : "—"}</span></td>
+        <td><span class="st ${m.joined?"j":"p"}">${m.joined?"● Joined":"Pending"}</span></td>
+      </tr>`).join("")
+    : '<tr><td colspan="5" class="empty">No players assigned yet.</td></tr>';
+  return `<div class="card">
+    <div class="top">
+      <div class="id">
+        ${c.badge ? `<img src="${esc(c.badge)}" alt="">` : ""}
+        <div>
+          <h2><a href="${gameLink(c.tag)}" target="_blank" rel="noopener">${esc(c.name)} ↗</a></h2>
+          <div class="tag">${esc(c.tag)}</div>
+          <div class="meta">${c.membersInClan} members in clan ${c.league ? `<span class="league">${esc(c.league)}</span>` : ""}</div>
+        </div>
+      </div>
+      <div class="right">
+        <span class="badge ${c.inCwl?"on":""}">${c.inCwl?"In CWL":"Not in CWL"}</span><br>
+        Joined: <b class="num">${c.joined}</b>/${c.slots} assigned<br>
+        Avg weight: <b class="num">${c.avgWeight ? fmt(c.avgWeight) : "—"}</b>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>Member</th><th>TH</th><th>Weight</th><th>Status</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="foot"><span>Live from the game</span><a href="${gameLink(c.tag)}" target="_blank" rel="noopener">Open in Game</a></div>
+  </div>`;
+}
+
+function openReg(){ document.getElementById("msg").textContent=""; document.getElementById("ov").classList.add("open"); }
+function closeReg(){ document.getElementById("ov").classList.remove("open"); }
+
+async function submitReg(e){
+  e.preventDefault();
+  const msg = document.getElementById("msg"), go = document.getElementById("go");
+  msg.className = "msg"; msg.textContent = "Checking the game…"; go.disabled = true;
+  try{
+    const r = await fetch("/api/register", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ tag: document.getElementById("tag").value, weight: document.getElementById("weight").value })
+    });
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error || "Something went wrong");
+    msg.className = "msg good";
+    msg.textContent = `Registered ${d.name} (TH${d.th}). A leader will place you in a clan.`;
+    e.target.reset();
+  }catch(err){
+    msg.className = "msg bad"; msg.textContent = err.message;
+  }finally{ go.disabled = false; }
+}
+load();
+</script>
+</body>
+</html>

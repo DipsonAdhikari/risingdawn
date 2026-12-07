@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CWL Staff</title>
+<style>
+  :root{--bg:#12060a;--card:#1a0d12;--line:#33161e;--text:#f4eef0;--muted:#a99aa0;--red:#e11d48;--green:#34d399;--gold:#f5a524}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding:20px}
+  .wrap{max-width:1000px;margin:0 auto}
+  h1{margin:0 0 4px} p{color:var(--muted)}
+  a{color:var(--gold)}
+  input,select,button{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0e0509;color:var(--text)}
+  button{cursor:pointer;background:var(--red);border:0;font-weight:700;color:#fff}
+  button.ghost{background:rgba(255,255,255,.08)}
+  .login{display:flex;gap:8px;margin:20px 0}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  th{text-align:left;font-size:12px;color:var(--muted);padding:10px 14px;background:rgba(255,255,255,.03)}
+  td{padding:10px 14px;border-top:1px solid var(--line);font-size:14px}
+  td small{display:block;color:var(--muted);font-family:ui-monospace,monospace;font-size:11px}
+  .bar{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap;align-items:center}
+  .err{color:#fda4af;margin:8px 0}
+  .tag{font-size:12px;color:var(--gold);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Staff panel</h1>
+  <p>Assign registered players to clans. <a href="/lazy-cwl">← Back to site</a></p>
+
+  <div class="login" id="login">
+    <input id="pw" type="password" placeholder="Staff password" onkeydown="if(event.key==='Enter')start()">
+    <button onclick="start()">Log in</button>
+  </div>
+  <div class="err" id="err"></div>
+
+  <div id="panel" style="display:none">
+    <div class="bar">
+      <button class="ghost" onclick="refresh()">Refresh</button>
+      <span id="count" style="color:var(--muted)"></span>
+    </div>
+    <table>
+      <thead><tr><th>Player</th><th>TH</th><th>Weight</th><th>Assigned clan</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+let PW = "", CLANS = [];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function api(method, body){
+  const r = await fetch("/api/staff", {
+    method, headers:{"Content-Type":"application/json","x-admin-password":PW},
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const d = await r.json();
+  if(!r.ok) throw new Error(d.error || "Request failed");
+  return d;
+}
+
+async function start(){
+  PW = document.getElementById("pw").value;
+  document.getElementById("err").textContent = "";
+  try{
+    const c = await fetch("/api/clans").then(r=>r.json());
+    CLANS = (c.clans||[]).map(x=>({tag:x.tag,name:x.name}));
+    await refresh();
+    document.getElementById("login").style.display = "none";
+    document.getElementById("panel").style.display = "block";
+  }catch(e){ document.getElementById("err").textContent = e.message; }
+}
+
+async function refresh(){
+  const d = await api("GET");
+  document.getElementById("count").textContent = d.registrations.length + " registered";
+  document.getElementById("rows").innerHTML = d.registrations.map(r => `
+    <tr>
+      <td>${esc(r.name)}<small>${esc(r.player_tag)}</small></td>
+      <td>TH${r.town_hall}</td>
+      <td>${r.weight ? Number(r.weight).toLocaleString("en-US") : "—"}</td>
+      <td>
+        <select data-tag="${esc(r.player_tag)}" onchange="assign(this)">
+          <option value="">Unassigned</option>
+          ${CLANS.map(c=>`<option value="${esc(c.tag)}" ${c.tag===r.assigned_clan?"selected":""}>${esc(c.name)}</option>`).join("")}
+        </select>
+      </td>
+      <td><button class="ghost" data-tag="${esc(r.player_tag)}" onclick="remove(this)">Delete</button></td>
+    </tr>`).join("");
+}
+
+async function assign(sel){
+  try{ await api("POST", { tag: sel.dataset.tag, clan: sel.value || null }); }
+  catch(e){ document.getElementById("err").textContent = e.message; }
+}
+async function remove(btn){
+  if(!confirm("Delete this registration?")) return;
+  try{ await api("DELETE", { tag: btn.dataset.tag }); await refresh(); }
+  catch(e){ document.getElementById("err").textContent = e.message; }
+}
+</script>
+</body>
+</html>
