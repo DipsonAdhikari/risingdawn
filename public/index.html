@@ -94,8 +94,6 @@
   .scroll th{position:sticky;top:0;background:#1c160f;z-index:1}
   .st.r{color:#93c5fd;border-color:rgba(147,197,253,.45);background:rgba(147,197,253,.08)}
   .st.x{color:#fca5a5;border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.08)}
-  .lu{font-size:12px;font-weight:700;white-space:nowrap}
-  .lu.y{color:var(--green)} .lu.n{color:var(--muted)}
   .role{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.05em;margin-left:6px}
   tr.unreg td{opacity:.78}
   .bar{max-width:1250px;margin:26px auto 0;padding:0 16px}
@@ -118,8 +116,7 @@
     .scroll tbody td:nth-child(2){grid-column:2/4;grid-row:1}
     .scroll tbody td:nth-child(3){grid-column:2;grid-row:2}
     .scroll tbody td:nth-child(4){grid-column:3;grid-row:2}
-    .scroll tbody td:nth-child(5){grid-column:2;grid-row:3}
-    .scroll tbody td:nth-child(6){grid-column:3;grid-row:3}
+    .scroll tbody td:nth-child(5){grid-column:2/4;grid-row:3}
     .scroll td[data-label]::before{content:attr(data-label);display:block;margin-bottom:4px;color:var(--muted);font-size:10px;line-height:1.1;letter-spacing:.04em;text-transform:uppercase}
     .scroll td small{overflow-wrap:anywhere}
     .scroll td.empty{grid-column:1/-1!important;grid-row:auto!important;padding:18px 0!important}
@@ -236,11 +233,6 @@ function cwlCell(m){
   if(m.registered) return '<span class="st r">Registered</span>';
   return '<span class="st x">Not registered</span>';
 }
-function lineupCell(m){
-  if(m.inLineup === null) return '<span class="lu n">—</span>';
-  return m.inLineup ? '<span class="lu y">✓ In lineup</span>' : '<span class="lu n">Not in lineup</span>';
-}
-
 async function load(){
   const grid = $("grid");
   try{
@@ -265,10 +257,9 @@ function card(c){
         <td>${esc(m.name)}${roleName[m.role] ? `<span class="role">${roleName[m.role]}</span>` : ""}<small>${esc(m.tag)}</small></td>
         <td data-label="Town Hall"><span class="th">TH${m.th}</span></td>
         <td data-label="Weight"><span class="w">${m.weight ? fmt(m.weight) : "—"}</span></td>
-        <td data-label="CWL sign-up">${cwlCell(m)}</td>
-        <td data-label="Lineup">${lineupCell(m)}</td>
+        <td data-label="Status">${cwlCell(m)}</td>
       </tr>`).join("")
-    : '<tr><td colspan="6" class="empty">No players to show yet.</td></tr>';
+    : '<tr><td colspan="5" class="empty">No players to show yet.</td></tr>';
   const lineupLine = c.lineupSize === null
     ? "Lineup: not set (no CWL running)"
     : `Lineup: <b class="num">${c.lineupSize}</b> players`;
@@ -291,7 +282,7 @@ function card(c){
       </div>
     </div>
     <div class="scroll"><table>
-      <thead><tr><th>#</th><th>Member</th><th>TH</th><th>Weight</th><th>CWL sign-up</th><th>Lineup</th></tr></thead>
+      <thead><tr><th>#</th><th>Member</th><th>TH</th><th>Weight</th><th>Status</th></tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
     <div class="foot"><span>Live from the game</span><a href="${gameLink(c.tag)}" target="_blank" rel="noopener">Open in Game</a></div>
