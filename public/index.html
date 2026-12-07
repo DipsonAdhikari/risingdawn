@@ -3,86 +3,172 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CWL Clans</title>
+<title>Rising Dawn · Lazy CWL</title>
+<meta name="description" content="Rising Dawn Lazy CWL: register for a relaxed Clan War League clan and earn bonus medals.">
+<meta property="og:title" content="Rising Dawn · Lazy CWL">
+<meta property="og:description" content="Join a relaxed CWL clan for bonus medals. Register first so leaders can place you.">
+<meta property="og:image" content="/logo.png">
+<link rel="icon" type="image/png" href="/logo.png">
+<script src="/brand.js"></script>
 <style>
   :root{
-    --bg:#12060a; --bg2:#1d0a10; --card:#1a0d12; --line:#33161e;
-    --text:#f4eef0; --muted:#a99aa0; --red:#e11d48; --gold:#f5a524; --green:#34d399;
+    --accent:#f08a24; --accent2:#ffb25e; --bg:#0d0a07; --card:#17120d; --line:#2e2418;
+    --text:#f6f1ea; --muted:#a89c8c; --green:#34d399; --gold:#f5c04a;
   }
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);
-    background:radial-gradient(1200px 600px at 50% -10%,#4a0d1c 0%,var(--bg) 60%) fixed,var(--bg);min-height:100vh}
-  header{max-width:1250px;margin:18px auto;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;
-    background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px}
-  .brand b{color:var(--red);letter-spacing:.06em;font-size:18px}
-  .brand small{display:block;color:var(--muted);font-size:12px}
-  header a{color:var(--text);text-decoration:none;font-weight:600;font-size:14px;padding:8px 14px;border-radius:10px;
-    background:rgba(255,255,255,.06)}
-  header a.reg{background:var(--red)}
-  .hero{text-align:center;padding:36px 16px 10px}
-  .pill{display:inline-block;border:1px solid var(--gold);color:var(--gold);font-size:12px;font-weight:700;
-    letter-spacing:.08em;padding:5px 14px;border-radius:99px}
-  h1{font-size:clamp(34px,6vw,60px);margin:16px 0 8px}
-  h1 span{color:#f9a8b8}
-  .hero p{color:var(--muted);max-width:560px;margin:0 auto 22px}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);min-height:100vh;
+    background:
+      radial-gradient(900px 420px at 50% -8%,rgba(240,138,36,.28),transparent 70%),
+      radial-gradient(700px 400px at 90% 30%,rgba(240,138,36,.07),transparent 70%),
+      var(--bg);}
+  a{color:inherit}
   button{font:inherit;cursor:pointer;border:0}
-  .cta{background:var(--red);color:#fff;font-weight:700;font-size:17px;padding:14px 30px;border-radius:14px}
-  .grid{max-width:1250px;margin:28px auto 60px;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:20px}
+
+  /* header */
+  header{max-width:1250px;margin:18px auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(8px)}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+  .brand img{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:#1e1a0f}
+  .brand b{display:block;color:var(--accent);letter-spacing:.1em;font-size:17px;line-height:1.1}
+  .brand small{color:var(--muted);font-size:12px}
+  nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .btn{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-weight:700;font-size:14px;padding:9px 15px;border-radius:11px;
+    background:rgba(255,255,255,.07);color:var(--text)}
+  .btn:hover{background:rgba(255,255,255,.12)}
+  .btn.primary{background:var(--accent);color:#1a0f03}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn svg{width:16px;height:16px}
+
+  /* hero */
+  .hero{text-align:center;padding:40px 16px 8px}
+  .logo-big{width:66px;height:66px;border-radius:20px;border:1px solid var(--line);background:#1e1a0f;box-shadow:0 0 50px rgba(240,138,36,.35)}
+  .pill{display:inline-block;margin-top:18px;border:1px solid var(--accent);color:var(--accent);font-size:12px;font-weight:800;
+    letter-spacing:.12em;padding:5px 14px;border-radius:99px}
+  h1{font-size:clamp(34px,6vw,60px);margin:14px 0 8px;line-height:1.05}
+  h1 span{color:var(--accent2)}
+  .hero p{color:var(--muted);max-width:560px;margin:0 auto 24px;line-height:1.5}
+  .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .cta{background:var(--accent);color:#1a0f03;font-weight:800;font-size:17px;padding:14px 30px;border-radius:14px}
+  .cta:hover{filter:brightness(1.08)}
+  .cta.alt{background:rgba(255,255,255,.08);color:var(--text);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+
+  /* steps */
+  .steps{max-width:1000px;margin:38px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .step{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#1a0f03;font-weight:800;font-size:14px}
+  .step h4{margin:10px 0 4px;font-size:15px}
+  .step p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+
+  /* cards */
+  .grid{max-width:1250px;margin:30px auto 40px;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:20px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
   .top{display:flex;gap:14px;padding:18px;justify-content:space-between;flex-wrap:wrap}
   .id{display:flex;gap:14px;align-items:center}
   .id img{width:54px;height:54px;object-fit:contain}
-  .id h2{margin:0;font-size:22px}
-  .id h2 a{color:var(--text);text-decoration:none}
+  .id h2{margin:0;font-size:21px}
+  .id h2 a{text-decoration:none}
+  .id h2 a:hover{color:var(--accent2)}
   .tag{color:var(--muted);font-size:12px;font-family:ui-monospace,monospace}
-  .meta{font-size:13px;color:var(--muted)} .league{color:var(--gold);font-weight:700;text-transform:uppercase;margin-left:6px}
-  .right{text-align:right;font-size:13px}
+  .meta{font-size:13px;color:var(--muted);margin-top:2px}
+  .league{color:var(--gold);font-weight:700;text-transform:uppercase;margin-left:6px}
+  .right{text-align:right;font-size:13px;color:var(--muted);line-height:1.6}
   .right b{color:#fff} .right .num{color:var(--green)}
-  .badge{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:4px 10px;color:var(--muted);margin-bottom:6px}
-  .badge.on{color:var(--green);border-color:var(--green)}
+  .badge{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:3px 10px;color:var(--muted)}
+  .badge.on{color:var(--green);border-color:rgba(52,211,153,.6)}
   table{width:100%;border-collapse:collapse}
-  th{font-size:12px;color:var(--muted);text-align:left;padding:10px 18px;border-top:1px solid var(--line);background:rgba(255,255,255,.02)}
-  td{padding:12px 18px;border-top:1px solid var(--line);font-size:14px}
+  th{font-size:12px;color:var(--muted);text-align:left;padding:10px 10px;border-top:1px solid var(--line);background:rgba(255,255,255,.02)}
+  td{padding:11px 10px;border-top:1px solid var(--line);font-size:14px}
   td small{display:block;color:var(--muted);font-family:ui-monospace,monospace;font-size:10px}
-  .th{background:rgba(245,165,36,.15);color:var(--gold);border:1px solid var(--gold);padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+  .th{background:rgba(245,192,74,.14);color:var(--gold);border:1px solid rgba(245,192,74,.6);padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
   .w{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.4);padding:2px 9px;border-radius:99px;font-family:ui-monospace,monospace;font-size:12px}
-  .st{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid}
+  .st{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid;white-space:nowrap}
   .st.j{color:var(--green);border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.1)}
-  .st.p{color:var(--gold);border-color:rgba(245,165,36,.5);background:rgba(245,165,36,.1)}
+  .st.p{color:var(--accent2);border-color:rgba(240,138,36,.5);background:rgba(240,138,36,.1)}
   .foot{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
-  .foot a{background:var(--gold);color:#1a0d12;font-weight:700;text-decoration:none;padding:8px 16px;border-radius:99px}
+  .foot a{background:var(--accent);color:#1a0f03;font-weight:800;text-decoration:none;padding:8px 16px;border-radius:99px}
   .empty{padding:18px;color:var(--muted);font-size:14px}
-  .err{max-width:700px;margin:30px auto;padding:16px;border:1px solid var(--red);border-radius:12px;color:#fecdd3}
+  .err{grid-column:1/-1;max-width:700px;margin:10px auto;padding:16px;border:1px solid #ef4444;border-radius:12px;color:#fecaca}
+
+  .scroll{max-height:460px;overflow:auto}
+  .scroll th{position:sticky;top:0;background:#1c160f;z-index:1}
+  .st.r{color:#93c5fd;border-color:rgba(147,197,253,.45);background:rgba(147,197,253,.08)}
+  .st.x{color:#fca5a5;border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.08)}
+  .lu{font-size:12px;font-weight:700;white-space:nowrap}
+  .lu.y{color:var(--green)} .lu.n{color:var(--muted)}
+  .role{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.05em;margin-left:6px}
+  tr.unreg td{opacity:.78}
+  .bar{max-width:1250px;margin:26px auto 0;padding:0 16px}
+  .chk{display:inline-flex;gap:8px;align-items:center;margin:0;color:var(--muted);cursor:pointer;font-size:14px}
+  .chk input{width:auto;accent-color:var(--accent)}
+
+  /* footer */
+  footer{max-width:1250px;margin:0 auto 40px;padding:22px 16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+  footer .f-brand{display:flex;align-items:center;gap:10px}
+  footer img{width:26px;height:26px;border-radius:6px}
+
   /* modal */
-  .ov{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+  .ov{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
   .ov.open{display:flex}
-  .modal{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:24px;width:100%;max-width:420px}
+  .modal{background:#14100b;border:1px solid var(--line);border-radius:18px;padding:24px;width:100%;max-width:420px}
   .modal h3{margin:0 0 4px;font-size:22px} .modal p{color:var(--muted);margin:0 0 16px;font-size:14px}
   label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
-  input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0e0509;color:var(--text);font:inherit}
+  input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0b0805;color:var(--text);font:inherit}
+  input:focus{outline:2px solid var(--accent);border-color:transparent}
   .row{display:flex;gap:10px;margin-top:18px}
-  .row button{flex:1;padding:12px;border-radius:10px;font-weight:700}
-  .ok{background:var(--red);color:#fff} .cancel{background:rgba(255,255,255,.08);color:var(--text)}
+  .row button{flex:1;padding:12px;border-radius:10px;font-weight:800}
+  .ok{background:var(--accent);color:#1a0f03} .cancel{background:rgba(255,255,255,.08);color:var(--text)}
   .msg{margin-top:12px;font-size:14px} .msg.good{color:var(--green)} .msg.bad{color:#fda4af}
+  .msg a{color:var(--accent2)}
+
+  @media(max-width:480px){ .grid{grid-template-columns:1fr} .brand small{display:none} }
 </style>
 </head>
 <body>
+
 <header>
-  <div class="brand"><b>CWL CLANS</b><small>Clan War League sign-ups</small></div>
-  <div style="display:flex;gap:8px">
-    <a href="#" class="reg" onclick="openReg();return false">Register</a>
-    <a href="/staff">Staff</a>
-  </div>
+  <a class="brand" href="/lazy-cwl">
+    <img id="hLogo" src="/logo.png" alt="">
+    <div><b id="hName">RISING DAWN</b><small id="hTag">Lazy CWL</small></div>
+  </a>
+  <nav>
+    <a class="btn" id="hDiscord" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+      Discord
+    </a>
+    <a class="btn primary" href="#" onclick="openReg();return false">Register</a>
+    <a class="btn" href="/staff">Staff</a>
+  </nav>
 </header>
 
 <section class="hero">
-  <span class="pill">LAZY CWL</span>
+  <img class="logo-big" id="heroLogo" src="/logo.png" alt="Rising Dawn logo">
+  <div><span class="pill" id="kicker">LAZY CWL</span></div>
   <h1>CWL Clans · <span id="month">…</span></h1>
-  <p>Join a relaxed CWL clan for bonus medals. Register first so leaders can place you.</p>
-  <button class="cta" onclick="openReg()">Register for CWL</button>
+  <p id="heroText">Join a relaxed CWL clan for bonus medals. Register first so leaders can place you.</p>
+  <div class="ctas">
+    <button class="cta" onclick="openReg()">Register for CWL</button>
+    <a class="cta alt" id="heroDiscord" href="#" target="_blank" rel="noopener">Join our Discord</a>
+  </div>
 </section>
 
+<section class="steps">
+  <div class="step"><i>1</i><h4>Register</h4><p>Enter your player tag. We read your name and Town Hall from the game.</p></div>
+  <div class="step"><i>2</i><h4>Get placed</h4><p>A leader assigns you to a CWL clan. Check the tables below.</p></div>
+  <div class="step"><i>3</i><h4>Join &amp; collect</h4><p>Join your assigned clan in game. Your status turns to Joined.</p></div>
+</section>
+
+<div class="bar">
+  <label class="chk"><input type="checkbox" id="showUnreg" checked onchange="render()"> Show clan members who haven't registered</label>
+</div>
+
 <main id="grid" class="grid"><div class="empty">Loading clans…</div></main>
+
+<footer>
+  <div class="f-brand"><img id="fLogo" src="/logo.png" alt=""><span id="fName">Rising Dawn</span></div>
+  <span>Not affiliated with Supercell. Clan data is live from the game.</span>
+  <a class="btn" id="fDiscord" href="#" target="_blank" rel="noopener">Join our Discord</a>
+</footer>
 
 <div class="ov" id="ov" onclick="if(event.target===this)closeReg()">
   <form class="modal" onsubmit="submitReg(event)">
@@ -101,33 +187,68 @@
 </div>
 
 <script>
+const B = window.BRAND;
+const $ = id => document.getElementById(id);
+$("hName").textContent = B.name;
+$("hTag").textContent = B.tagline;
+$("kicker").textContent = B.heroKicker;
+$("heroText").textContent = B.heroText;
+$("fName").textContent = B.name.replace(/\b(\w)(\w*)/g,(m,a,b)=>a+b.toLowerCase());
+["hLogo","heroLogo","fLogo"].forEach(i => $(i).src = B.logo);
+document.querySelector("link[rel=icon]").href = B.logo;
+["hDiscord","heroDiscord","fDiscord"].forEach(i => $(i).href = B.discord);
+
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = n => Number(n).toLocaleString("en-US");
 const gameLink = tag => "https://link.clashofclans.com/en?action=OpenClanProfile&tag=" + encodeURIComponent(tag.replace("#",""));
 
+let DATA = [];
+function render(){
+  $("grid").innerHTML = DATA.map(card).join("");
+}
+
+function cwlCell(m){
+  if(m.assignedHere) return m.inClan ? '<span class="st j">● Joined</span>' : '<span class="st p">Pending</span>';
+  if(m.assignedElsewhere) return '<span class="st r">Assigned elsewhere</span>';
+  if(m.registered) return '<span class="st r">Registered</span>';
+  return '<span class="st x">Not registered</span>';
+}
+function lineupCell(m){
+  if(m.inLineup === null) return '<span class="lu n">—</span>';
+  return m.inLineup ? '<span class="lu y">✓ In lineup</span>' : '<span class="lu n">Not in lineup</span>';
+}
+
 async function load(){
-  const grid = document.getElementById("grid");
+  const grid = $("grid");
   try{
     const r = await fetch("/api/clans");
     const d = await r.json();
     if(!r.ok) throw new Error(d.error || "Failed to load");
-    document.getElementById("month").textContent = d.month;
-    grid.innerHTML = d.clans.map(card).join("");
+    $("month").textContent = d.month;
+    DATA = d.clans;
+    render();
   }catch(e){
     grid.innerHTML = '<div class="err">Could not load clans: ' + esc(e.message) + '</div>';
   }
 }
 
 function card(c){
-  const rows = c.members.length
-    ? c.members.map((m,i)=>`<tr>
+  const showUnreg = $("showUnreg").checked;
+  const list = c.members.filter(m => showUnreg || m.registered);
+  const roleName = {leader:"Leader", coLeader:"Co-leader", admin:"Elder"};
+  const rows = list.length
+    ? list.map((m,i)=>`<tr class="${m.registered?"":"unreg"}">
         <td>${i+1}</td>
-        <td>${esc(m.name)}<small>${esc(m.tag)}</small></td>
+        <td>${esc(m.name)}${roleName[m.role] ? `<span class="role">${roleName[m.role]}</span>` : ""}<small>${esc(m.tag)}</small></td>
         <td><span class="th">TH${m.th}</span></td>
         <td><span class="w">${m.weight ? fmt(m.weight) : "—"}</span></td>
-        <td><span class="st ${m.joined?"j":"p"}">${m.joined?"● Joined":"Pending"}</span></td>
+        <td>${cwlCell(m)}</td>
+        <td>${lineupCell(m)}</td>
       </tr>`).join("")
-    : '<tr><td colspan="5" class="empty">No players assigned yet.</td></tr>';
+    : '<tr><td colspan="6" class="empty">No players to show yet.</td></tr>';
+  const lineupLine = c.lineupSize === null
+    ? "Lineup: not set (no CWL running)"
+    : `Lineup: <b class="num">${c.lineupSize}</b> players`;
   return `<div class="card">
     <div class="top">
       <div class="id">
@@ -141,33 +262,36 @@ function card(c){
       <div class="right">
         <span class="badge ${c.inCwl?"on":""}">${c.inCwl?"In CWL":"Not in CWL"}</span><br>
         Joined: <b class="num">${c.joined}</b>/${c.slots} assigned<br>
-        Avg weight: <b class="num">${c.avgWeight ? fmt(c.avgWeight) : "—"}</b>
+        Avg weight: <b class="num">${c.avgWeight ? fmt(c.avgWeight) : "—"}</b><br>
+        ${lineupLine}<br>
+        Not registered: <b>${c.unregistered}</b>
       </div>
     </div>
-    <table>
-      <thead><tr><th>#</th><th>Member</th><th>TH</th><th>Weight</th><th>Status</th></tr></thead>
+    <div class="scroll"><table>
+      <thead><tr><th>#</th><th>Member</th><th>TH</th><th>Weight</th><th>CWL sign-up</th><th>Lineup</th></tr></thead>
       <tbody>${rows}</tbody>
-    </table>
+    </table></div>
     <div class="foot"><span>Live from the game</span><a href="${gameLink(c.tag)}" target="_blank" rel="noopener">Open in Game</a></div>
   </div>`;
 }
 
-function openReg(){ document.getElementById("msg").textContent=""; document.getElementById("ov").classList.add("open"); }
-function closeReg(){ document.getElementById("ov").classList.remove("open"); }
+function openReg(){ $("msg").textContent=""; $("ov").classList.add("open"); setTimeout(()=>$("tag").focus(),50); }
+function closeReg(){ $("ov").classList.remove("open"); }
+document.addEventListener("keydown", e => { if(e.key==="Escape") closeReg(); });
 
 async function submitReg(e){
   e.preventDefault();
-  const msg = document.getElementById("msg"), go = document.getElementById("go");
+  const msg = $("msg"), go = $("go");
   msg.className = "msg"; msg.textContent = "Checking the game…"; go.disabled = true;
   try{
     const r = await fetch("/api/register", {
       method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ tag: document.getElementById("tag").value, weight: document.getElementById("weight").value })
+      body: JSON.stringify({ tag: $("tag").value, weight: $("weight").value })
     });
     const d = await r.json();
     if(!r.ok) throw new Error(d.error || "Something went wrong");
     msg.className = "msg good";
-    msg.textContent = `Registered ${d.name} (TH${d.th}). A leader will place you in a clan.`;
+    msg.innerHTML = `Registered ${esc(d.name)} (TH${d.th}). Join our <a href="${esc(B.discord)}" target="_blank" rel="noopener">Discord</a> so leaders can reach you.`;
     e.target.reset();
   }catch(err){
     msg.className = "msg bad"; msg.textContent = err.message;

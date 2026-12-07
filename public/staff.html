@@ -3,16 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CWL Staff</title>
+<title>Staff · Rising Dawn</title>
+<link rel="icon" type="image/png" href="/logo.png">
+<script src="/brand.js"></script>
 <style>
-  :root{--bg:#12060a;--card:#1a0d12;--line:#33161e;--text:#f4eef0;--muted:#a99aa0;--red:#e11d48;--green:#34d399;--gold:#f5a524}
+  :root{--bg:#0d0a07;--card:#17120d;--line:#2e2418;--text:#f6f1ea;--muted:#a89c8c;--accent:#f08a24;--accent2:#ffb25e;--green:#34d399;--gold:#f5c04a}
+  .head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .head img{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:#1e1a0f}
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding:20px}
   .wrap{max-width:1000px;margin:0 auto}
   h1{margin:0 0 4px} p{color:var(--muted)}
   a{color:var(--gold)}
   input,select,button{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0e0509;color:var(--text)}
-  button{cursor:pointer;background:var(--red);border:0;font-weight:700;color:#fff}
+  button{cursor:pointer;background:var(--accent);border:0;font-weight:800;color:#1a0f03}
   button.ghost{background:rgba(255,255,255,.08)}
   .login{display:flex;gap:8px;margin:20px 0}
   table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -26,7 +30,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Staff panel</h1>
+  <div class="head"><img src="/logo.png" alt=""><h1 style="margin:0">Staff panel</h1></div>
   <p>Assign registered players to clans. <a href="/lazy-cwl">← Back to site</a></p>
 
   <div class="login" id="login">
