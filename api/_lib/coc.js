@@ -32,4 +32,24 @@ async function coc(path) {
   return r.json();
 }
 
-module.exports = { coc, normTag, validTag, enc };
+// This in-game token is only forwarded for verification; callers must never persist it.
+async function verifyPlayerToken(tag, token) {
+  const r = await fetch(`${BASE}/players/${enc(tag)}/verifytoken`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.COC_API_KEY}`,
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ token }),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const e = new Error(`Clash token verification failed (${r.status}).`);
+    e.status = r.status;
+    throw e;
+  }
+  return data;
+}
+
+module.exports = { coc, verifyPlayerToken, normTag, validTag, enc };
