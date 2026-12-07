@@ -148,6 +148,7 @@ async function impRun(){
   go.disabled = true; document.getElementById("impInfo").textContent = "Checking players in the game…";
   try{
     const d = await api("POST", { action:"import", clan: document.getElementById("impClan").value || null, entries: IMPORT });
+    if(!Array.isArray(d.results)) throw new Error("The server is still on the old version. Upload the new api/staff.js to GitHub, wait for Vercel to finish deploying, then hard-refresh this page (Ctrl+Shift+R) and try again.");
     document.getElementById("impInfo").innerHTML = `<span class="good">${d.saved} saved</span>` + (d.failed ? ` · <span class="bad">${d.failed} failed</span>` : "");
     document.getElementById("impOut").innerHTML = (d.note ? `<div class="bad">${esc(d.note)}</div>` : "") +
       d.results.map(r => r.ok
