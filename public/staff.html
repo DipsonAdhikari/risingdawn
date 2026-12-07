@@ -26,6 +26,13 @@
   .bar{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap;align-items:center}
   .err{color:#fda4af;margin:8px 0}
   .tag{font-size:12px;color:var(--gold);font-weight:700}
+  .imp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:18px}
+  .imp summary{cursor:pointer;font-weight:800;color:var(--accent2)}
+  .imp p{font-size:13px;margin:10px 0}
+  .imp code{background:#0b0805;padding:1px 6px;border-radius:6px}
+  textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0b0805;color:var(--text);font:13px ui-monospace,monospace}
+  .good{color:var(--green)} .bad{color:#fda4af}
+  #impOut{font-size:13px;margin-top:8px;max-height:260px;overflow:auto}
 </style>
 </head>
 <body>
@@ -40,6 +47,18 @@
   <div class="err" id="err"></div>
 
   <div id="panel" style="display:none">
+    <details class="imp" open>
+      <summary>Bulk import players</summary>
+      <p>Paste your confirmed list as-is. Each line needs a player tag; weight like <code>181k</code> is read automatically. Lines without a tag are ignored.</p>
+      <textarea id="impText" rows="8" placeholder="`xviz999   Faehim Iqbal  #2U2PGVV0  181k`"></textarea>
+      <div class="bar">
+        <select id="impClan"><option value="">Don't assign to a clan yet</option></select>
+        <button class="ghost" onclick="impPreview()">Preview</button>
+        <button id="impGo" onclick="impRun()" disabled>Import</button>
+        <span id="impInfo" style="color:var(--muted)"></span>
+      </div>
+      <div id="impOut"></div>
+    </details>
     <div class="bar">
       <button class="ghost" onclick="refresh()">Refresh</button>
       <span id="count" style="color:var(--muted)"></span>
@@ -71,6 +90,8 @@ async function start(){
   try{
     const c = await fetch("/api/clans").then(r=>r.json());
     CLANS = (c.clans||[]).map(x=>({tag:x.tag,name:x.name}));
+    document.getElementById("impClan").innerHTML = '<option value="">Don\'t assign to a clan yet</option>' +
+      CLANS.map(x=>`<option value="${esc(x.tag)}">Assign all to ${esc(x.name)}</option>`).join("");
     await refresh();
     document.getElementById("login").style.display = "none";
     document.getElementById("panel").style.display = "block";
@@ -82,7 +103,7 @@ async function refresh(){
   document.getElementById("count").textContent = d.registrations.length + " registered";
   document.getElementById("rows").innerHTML = d.registrations.map(r => `
     <tr>
-      <td>${esc(r.name)}<small>${esc(r.player_tag)}</small></td>
+      <td>${esc(r.name)}<small>${esc(r.player_tag)}${r.discord ? " · " + esc(r.discord) : ""}</small></td>
       <td>TH${r.town_hall}</td>
       <td>${r.weight ? Number(r.weight).toLocaleString("en-US") : "—"}</td>
       <td>
@@ -93,6 +114,49 @@ async function refresh(){
       </td>
       <td><button class="ghost" data-tag="${esc(r.player_tag)}" onclick="remove(this)">Delete</button></td>
     </tr>`).join("");
+}
+
+// Pull player tag, weight (181k or 181000) and Discord username out of each pasted line.
+function parseImport(text){
+  const out = [], seen = new Set();
+  for(const raw of text.split(/\r?\n/)){
+    const m = raw.match(/#[0289PYLQGRJCUV]{3,12}(?![0-9A-Za-z])/i);
+    if(!m) continue;
+    const tag = m[0].toUpperCase();
+    if(seen.has(tag)) continue;
+    seen.add(tag);
+    const after = raw.slice(m.index + m[0].length);
+    const k = after.match(/(\d+(?:\.\d+)?)\s*k\b/i);
+    let weight = k ? Math.round(parseFloat(k[1]) * 1000) : 0;
+    if(!k){ const n = after.match(/\b(\d{5,6})\b/); if(n) weight = Number(n[1]); }
+    const before = raw.slice(0, m.index).replace(/:\w+:/g, "").replace(/`/g, "").trim();
+    out.push({ tag, weight, discord: before.split(/\s+/)[0] || "" });
+  }
+  return out;
+}
+let IMPORT = [];
+function impPreview(){
+  IMPORT = parseImport(document.getElementById("impText").value);
+  document.getElementById("impGo").disabled = !IMPORT.length;
+  document.getElementById("impInfo").textContent = IMPORT.length + " players found";
+  document.getElementById("impOut").innerHTML = IMPORT.map(e =>
+    `<div>${esc(e.tag)} · ${e.weight ? e.weight.toLocaleString("en-US") : "no weight"}${e.discord ? " · " + esc(e.discord) : ""}</div>`).join("");
+}
+async function impRun(){
+  if(!IMPORT.length) return;
+  const go = document.getElementById("impGo");
+  go.disabled = true; document.getElementById("impInfo").textContent = "Checking players in the game…";
+  try{
+    const d = await api("POST", { action:"import", clan: document.getElementById("impClan").value || null, entries: IMPORT });
+    document.getElementById("impInfo").innerHTML = `<span class="good">${d.saved} saved</span>` + (d.failed ? ` · <span class="bad">${d.failed} failed</span>` : "");
+    document.getElementById("impOut").innerHTML = (d.note ? `<div class="bad">${esc(d.note)}</div>` : "") +
+      d.results.map(r => r.ok
+        ? `<div class="good">✓ ${esc(r.name)} (TH${r.th}) ${esc(r.tag)}</div>`
+        : `<div class="bad">✗ ${esc(r.tag)}: ${esc(r.error)}</div>`).join("");
+    await refresh();
+  }catch(e){
+    document.getElementById("impInfo").innerHTML = `<span class="bad">${esc(e.message)}</span>`;
+  }finally{ go.disabled = false; }
 }
 
 async function assign(sel){
