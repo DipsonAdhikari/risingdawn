@@ -32,11 +32,12 @@ If the database already exists, run `schema.sql` again. It is safe to re-run and
 | `COC_API_KEY` | your Clash API token |
 | `SUPABASE_URL` | Supabase project URL |
 | `SUPABASE_SERVICE_KEY` | Supabase service_role key |
-| `ADMIN_PASSWORD` | a strong password for the staff page |
+| `ADMIN_PASSWORD` | a strong password for the staff page (16+ characters; changing it logs every staff member out) |
 | `DISCORD_CLIENT_ID` | Discord application's client ID (needed for Discord registration) |
 | `DISCORD_CLIENT_SECRET` | Discord application's client secret (server-side only) |
 | `DISCORD_REDIRECT_URI` | Exact callback URL, for example `https://your-domain.com/api/auth/discord/callback` |
-| `SESSION_SECRET` | Random secret of at least 32 characters for signed Discord sessions |
+| `SESSION_SECRET` | Random secret of at least 32 characters for signed Discord and staff sessions |
+| `STAFF_DISCORD_IDS` | Optional. Discord user IDs (comma separated) allowed to log into `/staff` with "Sign in with Discord" |
 
 Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord Developer Portal. Discord registration is unavailable until the three Discord values and `SESSION_SECRET` are configured; guest registration does not use Discord.
 
@@ -53,7 +54,7 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 - `/api/register`: saves a registration. Discord registration only works for accounts linked to that Discord user; guest registration verifies the in-game API token every time (and also links the account if the player is signed in with Discord)
 - `/api/auth/discord`: Discord OAuth sign-in using a state check, PKCE, and a signed HttpOnly session cookie
 - `/api/clans`: for each clan, reads live data from the Clash API and joins it with your assigned players ("Joined" = player is actually in the clan)
-- `/api/staff`: password-protected list / assign / delete
+- `/api/staff`: staff login (password or Discord) and the staff tools; see below
 - Responses are cached ~60s to stay inside Clash API limits
 
 ## Notes
@@ -62,10 +63,18 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 - Supercell restricts access to the `verifytoken` endpoint for some API keys. If your key receives a 403, guest verification needs access enabled for that key; players can still use Discord registration.
 - If player or clan profile calls get a 403, check that the API key allows `45.79.218.79`.
 
-## Bulk import (staff page)
-On `/staff`, paste your confirmed list into "Bulk import players", click Preview, then Import.
-Tags, weights (`181k`) and Discord usernames are read from each line; names and Town Hall come from the game.
-The `discord` username column is included in `schema.sql` and is used for staff contact information.
+## Staff panel (`/staff`)
+**Logging in.** Staff log in with `ADMIN_PASSWORD` plus their name, or with Discord if their Discord ID is in `STAFF_DISCORD_IDS` (the error message shows the ID to add). The login gives a signed, HttpOnly cookie that lasts 12 hours; the password itself is never stored in the browser.
+
+**Protection.** After 8 wrong passwords from one IP within 15 minutes, logins from that IP are blocked for 15 minutes. Every login, failed login and change is recorded in the `staff_log` table, shown on the Activity tab. Run the latest `schema.sql` in Supabase to create that table; without it the panel still works but has no activity log or lockout.
+
+**Tools.**
+- Dashboard: registered / placed / waiting / joined counts, and a fill bar for each CWL clan (click one to filter).
+- Players: search, filter (waiting, placed, placed but not joined, clan, Town Hall), sort, edit weight and Discord inline, select several to assign / unassign / delete, export CSV.
+- Auto-assign: previews placements for waiting players (highest TH and weight first, filling the clans you tick in order) before anything is saved.
+- Rosters: copy a clan's roster as a Discord message, or ping only the players who haven't joined yet.
+- Bulk import: paste a list; tags, weights (`181k`) and Discord usernames are read from each line, and names and Town Hall come from the game.
+- Season reset: unassign everyone, or delete all registrations, each behind a typed confirmation.
 
 If you have an older database, run the migration statements in `schema.sql` so the new auth method and ownership verification fields can be saved.
 

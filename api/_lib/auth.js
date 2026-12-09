@@ -99,7 +99,60 @@ function readState(req) {
   return cookies(req)[STATE_COOKIE] || "";
 }
 
+// ---------- Staff sessions ----------
+// Signed with a key derived from SESSION_SECRET and ADMIN_PASSWORD, so changing the
+// staff password logs every staff member out.
+const STAFF_COOKIE = "cwl_staff";
+const STAFF_PATH = "/api/staff";
+const STAFF_SECONDS = 60 * 60 * 12;
+
+function staffKey() {
+  return crypto.createHash("sha256")
+    .update(`${process.env.SESSION_SECRET || ""}|staff|${process.env.ADMIN_PASSWORD || ""}`)
+    .digest();
+}
+
+function createStaffCookie(req, staff) {
+  const value = Buffer.from(JSON.stringify({
+    name: String(staff.name || "Staff").slice(0, 40),
+    via: staff.via === "discord" ? "discord" : "password",
+    exp: Math.floor(Date.now() / 1000) + STAFF_SECONDS,
+  })).toString("base64url");
+  const sig = crypto.createHmac("sha256", staffKey()).update(value).digest("base64url");
+  return cookieHeader(req, STAFF_COOKIE, `${value}.${sig}`, { maxAge: STAFF_SECONDS, path: STAFF_PATH });
+}
+
+function readStaffCookie(req) {
+  const raw = cookies(req)[STAFF_COOKIE];
+  if (!raw) return null;
+  const dot = raw.lastIndexOf(".");
+  if (dot < 1) return null;
+  const value = raw.slice(0, dot);
+  const expected = crypto.createHmac("sha256", staffKey()).update(value).digest("base64url");
+  if (!constantTimeEqual(raw.slice(dot + 1), expected)) return null;
+  try {
+    const p = JSON.parse(Buffer.from(value, "base64url").toString("utf8"));
+    if (!p.exp || p.exp <= Math.floor(Date.now() / 1000)) return null;
+    return { name: String(p.name || "Staff"), via: p.via };
+  } catch {
+    return null;
+  }
+}
+
+function clearStaffCookie(req) {
+  return cookieHeader(req, STAFF_COOKIE, "", { maxAge: 0, path: STAFF_PATH });
+}
+
+// Discord user IDs allowed into the staff panel (env STAFF_DISCORD_IDS, comma separated).
+function staffDiscordIds() {
+  return String(process.env.STAFF_DISCORD_IDS || "").split(/[\s,]+/).filter((x) => /^\d{15,22}$/.test(x));
+}
+
 module.exports = {
+  createStaffCookie,
+  readStaffCookie,
+  clearStaffCookie,
+  staffDiscordIds,
   CALLBACK_PATH,
   SESSION_COOKIE,
   appendCookies,

@@ -36,3 +36,16 @@ create table if not exists player_links (
 );
 create index if not exists player_links_discord_id_idx on player_links (discord_id);
 alter table player_links enable row level security;
+
+-- Staff activity log: who changed what in the staff panel, plus failed logins (used to lock out password guessing).
+create table if not exists staff_log (
+  id      bigint generated always as identity primary key,
+  at      timestamptz not null default now(),
+  actor   text,
+  action  text not null,
+  detail  jsonb,
+  ip      text
+);
+create index if not exists staff_log_at_idx on staff_log (at desc);
+create index if not exists staff_log_ip_action_idx on staff_log (ip, action, at desc);
+alter table staff_log enable row level security;

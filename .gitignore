@@ -1,0 +1,11 @@
+# Secrets: keep these in Vercel's Environment Variables, never in the repo
+.env
+.env.*
+*.pem
+*.key
+
+# Local tooling
+.vercel/
+node_modules/
+.DS_Store
+Thumbs.db

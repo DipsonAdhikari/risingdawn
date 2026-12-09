@@ -6,9 +6,11 @@ const {
   stateCookie,
 } = require("../../_lib/auth");
 
-function redirect(res, error) {
+function redirectTo(res, error, next) {
   res.statusCode = 302;
-  res.setHeader("Location", error ? `/lazy-cwl?auth_error=${encodeURIComponent(error)}#register` : "/lazy-cwl?discord=connected#register");
+  const base = next === "staff" ? "/staff" : "/lazy-cwl";
+  const hash = next === "staff" ? "" : "#register";
+  res.setHeader("Location", error ? `${base}?auth_error=${encodeURIComponent(error)}${hash}` : `${base}?discord=connected${hash}`);
   res.setHeader("Cache-Control", "no-store");
   res.end();
 }
@@ -18,9 +20,10 @@ module.exports = async (req, res) => {
   const query = new URL(req.url, "https://site.invalid").searchParams;
   const state = query.get("state") || "";
   const savedState = readState(req);
-  const separator = savedState.indexOf(".");
-  const expectedState = separator < 0 ? "" : savedState.slice(0, separator);
-  const verifier = separator < 0 ? "" : savedState.slice(separator + 1);
+  // Saved as "<state>.<verifier>.<next>" (state and verifier are base64url, so they contain no dots).
+  const [expectedState = "", verifier = "", savedNext = ""] = savedState.split(".");
+  const next = savedNext === "staff" ? "staff" : "";
+  const redirect = (r, error) => redirectTo(r, error, next);
   appendCookies(res, [stateCookie(req, "", 0)]);
   if (!expectedState || !verifier || !constantTimeEqual(state, expectedState)) return redirect(res, "discord_state");
   if (query.get("iss") && query.get("iss") !== "https://discord.com") return redirect(res, "discord_issuer");

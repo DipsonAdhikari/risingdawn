@@ -3,121 +3,570 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Staff · Rising Dawn</title>
+<meta name="robots" content="noindex, nofollow">
+<title>Staff panel · Rising Dawn</title>
 <link rel="icon" type="image/png" href="/logo.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/site.css">
 <script src="/brand.js"></script>
 <style>
-  :root{--bg:#0d0a07;--card:#17120d;--line:#2e2418;--text:#f6f1ea;--muted:#a89c8c;--accent:#f08a24;--accent2:#ffb25e;--green:#34d399;--gold:#f5c04a}
-  .head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
-  .head img{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:#1e1a0f}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding:20px}
-  .wrap{max-width:1000px;margin:0 auto}
-  h1{margin:0 0 4px} p{color:var(--muted)}
-  a{color:var(--gold)}
-  input,select,button{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0e0509;color:var(--text)}
-  button{cursor:pointer;background:var(--accent);border:0;font-weight:800;color:#1a0f03}
-  button.ghost{background:rgba(255,255,255,.08)}
-  .login{display:flex;gap:8px;margin:20px 0}
-  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-  th{text-align:left;font-size:12px;color:var(--muted);padding:10px 14px;background:rgba(255,255,255,.03)}
-  td{padding:10px 14px;border-top:1px solid var(--line);font-size:14px}
-  td small{display:block;color:var(--muted);font-family:ui-monospace,monospace;font-size:11px}
-  .bar{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap;align-items:center}
-  .err{color:#fda4af;margin:8px 0}
-  .tag{font-size:12px;color:var(--gold);font-weight:700}
-  .imp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:18px}
-  .imp summary{cursor:pointer;font-weight:800;color:var(--accent2)}
-  .imp p{font-size:13px;margin:10px 0}
-  .imp code{background:#0b0805;padding:1px 6px;border-radius:6px}
-  textarea{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0b0805;color:var(--text);font:13px ui-monospace,monospace}
-  .good{color:var(--green)} .bad{color:#fda4af}
-  #impOut{font-size:13px;margin-top:8px;max-height:260px;overflow:auto}
+  body{background:radial-gradient(900px 420px at 50% -10%,rgba(240,138,36,.16),transparent 70%),var(--bg)}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 16px 60px}
+  [hidden]{display:none!important}
+  input,select,textarea{font:inherit;color:var(--text);background:#0b0805;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+  textarea{width:100%;font:13px ui-monospace,monospace}
+  .muted{color:var(--muted)} .good{color:var(--green)} .bad{color:#fda4af}
+  .btn.danger{background:rgba(248,113,113,.14);color:#fecaca;border:1px solid rgba(248,113,113,.4)}
+  .btn.sm{padding:7px 11px;font-size:13px;border-radius:9px}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+  /* ---------- login ---------- */
+  .login-wrap{min-height:calc(100vh - 40px);display:grid;place-items:center;padding:20px}
+  .login{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .login .logo{width:64px;height:64px;border-radius:16px;display:block;margin:0 auto 12px}
+  .login h1{text-align:center;margin:0;font-family:var(--display);font-weight:400;font-size:30px;letter-spacing:.02em}
+  .login > p{text-align:center;color:var(--muted);margin:4px 0 20px;font-size:14px}
+  .login label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+  .login input{width:100%}
+  .login .btn{width:100%;margin-top:16px;padding:12px}
+  .or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:18px 0 4px}
+  .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+  .discord-btn{background:#5865f2!important;color:#fff!important}
+  .login .back{display:block;text-align:center;margin-top:16px;color:var(--muted);font-size:13px}
+
+  /* ---------- top bar ---------- */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 0}
+  .top .brand b{font-size:18px}
+  .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:7px 12px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  @media (max-width:900px){ .stats{grid-template-columns:repeat(2,1fr)} }
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+  .stat b{display:block;font-family:var(--display);font-weight:400;font-size:30px;line-height:1;color:var(--accent2)}
+  .stat span{display:block;margin-top:6px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:12px}
+  .cap{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;text-align:left;color:var(--text)}
+  .cap:hover{border-color:var(--accent)}
+  .cap img{width:34px;height:34px;object-fit:contain;flex:none}
+  .cap .nm{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cap .info{flex:1;min-width:0}
+  .cap small{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:4px}
+  .bar{position:relative;height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:5px}
+  .bar i{position:absolute;inset:0 auto 0 0;border-radius:99px}
+  .bar i.a{background:rgba(240,138,36,.55)} .bar i.j{background:var(--green)}
+  .bar.full i.a{background:var(--red)}
+  @media (max-width:600px){ .caps{grid-template-columns:1fr 1fr;gap:8px} .cap{padding:8px 10px} .cap img{display:none} .cap small span:last-child{display:none} }
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex;gap:4px;margin:26px 0 14px;border-bottom:1px solid var(--line);overflow-x:auto}
+  .tabs button{background:none;color:var(--muted);font-weight:700;font-size:14px;padding:12px 14px;border-bottom:2px solid transparent;white-space:nowrap}
+  .tabs button.on{color:var(--accent2);border-color:var(--accent)}
+  .tabs button .n{font-size:11px;background:rgba(255,255,255,.08);padding:1px 7px;border-radius:99px;margin-left:4px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .panel h3{margin:0 0 4px;font-size:17px}
+  .panel > p{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.5}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+  /* ---------- players table ---------- */
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .toolbar input[type=search]{flex:1 1 220px}
+  .bulk{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;margin-bottom:12px;border-radius:12px;background:rgba(240,138,36,.1);border:1px solid rgba(240,138,36,.4)}
+  .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+  table{width:100%;border-collapse:collapse;min-width:980px}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:10px;background:rgba(255,255,255,.03);position:sticky;top:0}
+  td{padding:8px 10px;border-top:1px solid var(--line);font-size:14px;vertical-align:middle}
+  tr.sel td{background:rgba(240,138,36,.07)}
+  td small{display:block;color:var(--muted);font:11px ui-monospace,monospace}
+  td input.w{width:96px;padding:6px 8px;font-size:13px}
+  td input.d{width:130px;padding:6px 8px;font-size:13px}
+  td select{padding:6px 8px;font-size:13px;max-width:170px}
+  .thc{display:inline-flex;align-items:center;gap:6px;color:var(--gold);font-weight:700;font-size:13px}
+  .thc img{width:26px;height:26px;object-fit:contain}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .tag.discord{color:#a5b4fc;border-color:rgba(165,180,252,.4)} .tag.discord_bot{color:#c4b5fd;border-color:rgba(196,181,253,.4)}
+  .tag.guest{color:#93c5fd;border-color:rgba(147,197,253,.4)} .tag.staff{color:var(--gold);border-color:rgba(245,192,74,.4)}
+  .tag.j{color:var(--green);border-color:rgba(52,211,153,.5)} .tag.p{color:var(--accent2);border-color:rgba(240,138,36,.5)}
+  .saved{animation:flash 1s}
+  @keyframes flash{0%{box-shadow:0 0 0 2px var(--green)}100%{box-shadow:none}}
+  .empty{padding:30px;text-align:center;color:var(--muted)}
+
+  /* ---------- auto-assign / rosters ---------- */
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:14px}
+  .opts label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+  .clan-checks{display:flex;flex-wrap:wrap;gap:6px}
+  .clan-checks label{display:inline-flex;gap:6px;align-items:center;margin:0;padding:6px 10px;border:1px solid var(--line);border-radius:99px;font-size:12px;color:var(--text);cursor:pointer}
+  .clan-checks input{accent-color:var(--accent)}
+  .groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+  .group{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.02)}
+  .group h4{margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;font-size:14px}
+  .group ol{margin:0;padding-left:20px;font-size:13px;line-height:1.7}
+  .group ol li span{color:var(--muted)}
+  .group .acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+
+  /* ---------- log ---------- */
+  .log{display:grid;gap:6px}
+  .log div{display:grid;grid-template-columns:150px 140px 1fr;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+  .log time{color:var(--muted)} .log b{color:var(--accent2);overflow:hidden;text-overflow:ellipsis}
+  .log .failed{border-color:rgba(248,113,113,.35)}
+  @media (max-width:700px){ .log div{grid-template-columns:1fr} }
+
+  /* ---------- danger ---------- */
+  .danger{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  .dz{border:1px solid rgba(248,113,113,.35);border-radius:14px;padding:16px;background:rgba(248,113,113,.04)}
+  .dz h4{margin:0 0 6px;color:#fecaca} .dz p{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.5}
+  .dz input{width:100%;margin-bottom:10px}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:#241a10;border:1px solid var(--accent);padding:10px 16px;border-radius:12px;font-size:14px;transition:.25s;z-index:50;pointer-events:none;max-width:90vw}
+  .toast.show{opacity:1;transform:translate(-50%,0)} .toast.bad{border-color:var(--red)}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="head"><img src="/logo.png" alt=""><h1 style="margin:0">Staff panel</h1></div>
-  <p>Assign registered players to clans. <a href="/">← Back to site</a></p>
 
-  <div class="login" id="login">
-    <input id="pw" type="password" placeholder="Staff password" onkeydown="if(event.key==='Enter')start()">
-    <button onclick="start()">Log in</button>
-  </div>
-  <div class="err" id="err"></div>
-
-  <div id="panel" style="display:none">
-    <details class="imp" open>
-      <summary>Bulk import players</summary>
-      <p>Paste your confirmed list as-is. Each line needs a player tag; weight like <code>181k</code> is read automatically. Lines without a tag are ignored.</p>
-      <textarea id="impText" rows="8" placeholder="`xviz999   Faehim Iqbal  #2U2PGVV0  181k`"></textarea>
-      <div class="bar">
-        <select id="impClan"><option value="">Don't assign to a clan yet</option></select>
-        <button class="ghost" onclick="impPreview()">Preview</button>
-        <button id="impGo" onclick="impRun()" disabled>Import</button>
-        <span id="impInfo" style="color:var(--muted)"></span>
-      </div>
-      <div id="impOut"></div>
-    </details>
-    <div class="bar">
-      <button class="ghost" onclick="refresh()">Refresh</button>
-      <span id="count" style="color:var(--muted)"></span>
-    </div>
-    <table>
-      <thead><tr><th>Player</th><th>TH</th><th>Weight</th><th>Assigned clan</th><th></th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </div>
+<!-- ================= LOGIN ================= -->
+<div class="login-wrap" id="loginView" hidden>
+  <form class="login" onsubmit="login(event)">
+    <img class="logo" data-logo src="/logo.png" alt="">
+    <h1>Staff panel</h1>
+    <p>Rising Dawn · CWL management</p>
+    <label for="lgName">Your name <span class="muted">(shown in the activity log)</span></label>
+    <input id="lgName" autocomplete="nickname" maxlength="40" placeholder="e.g. elle">
+    <label for="lgPw">Staff password</label>
+    <input id="lgPw" type="password" autocomplete="current-password" required>
+    <button class="btn primary" id="lgGo">Log in</button>
+    <div class="or">or</div>
+    <button type="button" class="btn discord-btn" style="margin-top:8px" onclick="location.assign('/api/auth/discord?next=staff')">Sign in with Discord</button>
+    <p class="bad" id="lgErr" role="alert" style="margin:14px 0 0;font-size:13px;text-align:center"></p>
+    <a class="back" href="/">← Back to site</a>
+  </form>
 </div>
 
-<script>
-let PW = "", CLANS = [];
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+<!-- ================= APP ================= -->
+<div class="wrap" id="appView" hidden>
+  <div class="top">
+    <a class="brand" href="/"><img data-logo src="/logo.png" alt=""><div><b>RISING DAWN</b><small>Staff panel</small></div></a>
+    <div class="who">
+      <span class="chip" id="whoChip"></span>
+      <a class="btn sm" href="/lazy-cwl" target="_blank" rel="noopener">View CWL page ↗</a>
+      <button class="btn sm" onclick="logout()">Log out</button>
+    </div>
+  </div>
 
-async function api(method, body){
-  const r = await fetch("/api/staff", {
-    method, headers:{"Content-Type":"application/json","x-admin-password":PW},
-    body: body ? JSON.stringify(body) : undefined
+  <div class="stats">
+    <div class="stat"><b id="sReg">—</b><span>Registered</span></div>
+    <div class="stat"><b id="sAsg">—</b><span>Placed</span></div>
+    <div class="stat"><b id="sUn">—</b><span>Waiting for a clan</span></div>
+    <div class="stat"><b id="sJoin">—</b><span>Joined their clan</span></div>
+    <div class="stat"><b id="sOpen">—</b><span>Open spots</span></div>
+  </div>
+  <div class="caps" id="caps"></div>
+
+  <nav class="tabs" role="tablist">
+    <button data-tab="players" class="on">Players <span class="n" id="nPlayers">0</span></button>
+    <button data-tab="auto">Auto-assign</button>
+    <button data-tab="rosters">Rosters</button>
+    <button data-tab="import">Bulk import</button>
+    <button data-tab="log">Activity</button>
+    <button data-tab="season">Season reset</button>
+  </nav>
+
+  <!-- Players -->
+  <section data-pane="players">
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Search name, tag or Discord" autocomplete="off">
+      <select id="fShow">
+        <option value="all">Everyone</option>
+        <option value="unassigned">Waiting for a clan</option>
+        <option value="assigned">Placed</option>
+        <option value="notjoined">Placed, not joined</option>
+      </select>
+      <select id="fClan"><option value="">Any clan</option></select>
+      <select id="fTh"><option value="">Any TH</option></select>
+      <select id="fSort">
+        <option value="new">Newest first</option>
+        <option value="th">Town Hall</option>
+        <option value="weight">Weight</option>
+        <option value="name">Name</option>
+      </select>
+      <button class="btn sm" onclick="exportCsv()">Export CSV</button>
+      <button class="btn sm" onclick="loadAll()">↻ Refresh</button>
+    </div>
+    <div class="bulk" id="bulk" hidden>
+      <b id="bulkN"></b>
+      <select id="bulkClan"></select>
+      <button class="btn sm primary" onclick="bulkAssign()">Assign</button>
+      <button class="btn sm" onclick="bulkAssign(true)">Unassign</button>
+      <button class="btn sm danger" onclick="bulkDelete()">Delete</button>
+      <button class="btn sm" onclick="clearSel()">Clear selection</button>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr>
+          <th style="width:34px"><input type="checkbox" id="selAll" aria-label="Select all shown"></th>
+          <th>Player</th><th>TH</th><th>Weight</th><th>Discord</th><th>Signed up via</th><th>Clan</th><th>Status</th><th>Registered</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Auto-assign -->
+  <section data-pane="auto" hidden>
+    <div class="panel">
+      <h3>Auto-assign</h3>
+      <p>Suggests placements for players who are waiting: highest Town Hall first (then weight), filling the chosen clans in order up to their slots. Nothing changes until you press Apply.</p>
+      <div class="opts">
+        <div><label>Clans to fill, in this order</label><div class="clan-checks" id="aClans"></div></div>
+        <div><label for="aSlots">Slots per clan</label><input id="aSlots" type="number" min="1" max="50" style="width:100px"></div>
+        <div><label for="aMinTh">Only players at or above</label><select id="aMinTh"><option value="0">Any Town Hall</option></select></div>
+      </div>
+      <div class="row"><button class="btn" onclick="autoPreview()">Preview</button><button class="btn primary" id="aApply" onclick="autoApply()" disabled>Apply</button><span class="muted" id="aInfo"></span></div>
+      <div class="groups" id="aOut" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- Rosters -->
+  <section data-pane="rosters" hidden>
+    <p class="muted" style="margin:0 0 12px;font-size:13px">Copy a clan's roster as a ready-to-post Discord message, or copy just the players who still need to join.</p>
+    <div class="groups" id="rosters"></div>
+  </section>
+
+  <!-- Import -->
+  <section data-pane="import" hidden>
+    <div class="panel">
+      <h3>Bulk import</h3>
+      <p>Paste a list as-is. Each line needs a player tag; a weight like <code>181k</code> and a Discord name before the tag are picked up automatically. Names and Town Hall come from the game.</p>
+      <textarea id="impText" rows="9" placeholder="xviz999   Faehim Iqbal  #2U2PGVV0  181k"></textarea>
+      <div class="row" style="margin-top:10px">
+        <select id="impClan"></select>
+        <button class="btn" onclick="impPreview()">Preview</button>
+        <button class="btn primary" id="impGo" onclick="impRun()" disabled>Import</button>
+        <span class="muted" id="impInfo"></span>
+      </div>
+      <div id="impOut" style="margin-top:12px;font-size:13px;line-height:1.7;max-height:300px;overflow:auto"></div>
+    </div>
+  </section>
+
+  <!-- Activity -->
+  <section data-pane="log" hidden>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between"><h3>Activity</h3><button class="btn sm" onclick="loadLog()">↻ Refresh</button></div>
+      <p>The last 150 staff actions and login attempts.</p>
+      <div class="log" id="log"></div>
+    </div>
+  </section>
+
+  <!-- Season reset -->
+  <section data-pane="season" hidden>
+    <div class="panel">
+      <h3>New CWL season</h3>
+      <p>At the start of a new month, export the old list, then reset. These can't be undone.</p>
+      <div class="row" style="margin-bottom:14px"><button class="btn" onclick="exportCsv()">Export CSV first</button></div>
+      <div class="danger">
+        <div class="dz">
+          <h4>Unassign everyone</h4>
+          <p>Keeps all registrations but removes every clan assignment. Use this to re-plan placements.</p>
+          <input id="rsA" placeholder="Type UNASSIGN to confirm" autocomplete="off">
+          <button class="btn danger" onclick="reset('assignments','rsA')">Unassign everyone</button>
+        </div>
+        <div class="dz">
+          <h4>Delete all registrations</h4>
+          <p>Clears the whole list so players register again for the new season.</p>
+          <input id="rsB" placeholder="Type DELETE ALL to confirm" autocomplete="off">
+          <button class="btn danger" onclick="reset('all','rsB')">Delete everything</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => Number(n || 0).toLocaleString("en-US");
+const short = n => n >= 1000 ? (Math.round(n / 100) / 10) + "k" : String(n || 0);
+const thImg = n => n >= 9 && n <= 19 ? `<img src="/img/th/th${n}.png" alt="">` : "";
+const METHOD = {discord:"Discord", discord_bot:"Discord bot", guest:"Guest", staff:"Staff import", legacy:"Older"};
+
+let STAFF = null, REGS = [], CLANS = [], SLOTS = 18, LIVE = {}, BADGE = {}, SEL = new Set();
+
+function toast(msg, bad){
+  const t = $("toast"); t.textContent = msg; t.className = "toast show" + (bad ? " bad" : "");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "toast", 2600);
+}
+
+async function api(body, query = ""){
+  const r = await fetch("/api/staff" + query, {
+    method: body ? "POST" : "GET",
+    headers: {"Content-Type": "application/json"},
+    body: body ? JSON.stringify(body) : undefined,
   });
-  const d = await r.json();
+  const d = await r.json().catch(() => ({}));
+  if(r.status === 401 && d.code === "login"){ showLogin(); throw new Error("Please log in again."); }
   if(!r.ok) throw new Error(d.error || "Request failed");
   return d;
 }
 
-async function start(){
-  PW = document.getElementById("pw").value;
-  document.getElementById("err").textContent = "";
+/* ================= LOGIN ================= */
+function showLogin(msg){
+  $("appView").hidden = true; $("loginView").hidden = false;
+  if(msg) $("lgErr").textContent = msg;
+  try{ $("lgName").value = localStorage.getItem("staffName") || ""; }catch{}
+  setTimeout(() => ($("lgName").value ? $("lgPw") : $("lgName")).focus(), 0);
+}
+
+async function login(e){
+  e.preventDefault();
+  const go = $("lgGo"); go.disabled = true; $("lgErr").textContent = "";
   try{
-    const c = await fetch("/api/clans").then(r=>r.json());
-    CLANS = (c.clans||[]).map(x=>({tag:x.tag,name:x.name}));
-    document.getElementById("impClan").innerHTML = '<option value="">Don\'t assign to a clan yet</option>' +
-      CLANS.map(x=>`<option value="${esc(x.tag)}">Assign all to ${esc(x.name)}</option>`).join("");
-    await refresh();
-    document.getElementById("login").style.display = "none";
-    document.getElementById("panel").style.display = "block";
-  }catch(e){ document.getElementById("err").textContent = e.message; }
+    const name = $("lgName").value.trim();
+    await api({action:"login", password:$("lgPw").value, name});
+    try{ localStorage.setItem("staffName", name); }catch{}
+    $("lgPw").value = "";
+    await loadAll();
+  }catch(err){ $("lgErr").textContent = err.message; }
+  finally{ go.disabled = false; }
 }
 
-async function refresh(){
-  const d = await api("GET");
-  document.getElementById("count").textContent = d.registrations.length + " registered";
-  document.getElementById("rows").innerHTML = d.registrations.map(r => `
-    <tr>
-      <td>${esc(r.name)}<small>${esc(r.player_tag)}${r.discord ? " · " + esc(r.discord) : ""}</small></td>
-      <td>TH${r.town_hall}</td>
-      <td>${r.weight ? Number(r.weight).toLocaleString("en-US") : "—"}</td>
-      <td>
-        <select data-tag="${esc(r.player_tag)}" onchange="assign(this)">
-          <option value="">Unassigned</option>
-          ${CLANS.map(c=>`<option value="${esc(c.tag)}" ${c.tag===r.assigned_clan?"selected":""}>${esc(c.name)}</option>`).join("")}
-        </select>
-      </td>
-      <td><button class="ghost" data-tag="${esc(r.player_tag)}" onclick="remove(this)">Delete</button></td>
-    </tr>`).join("");
+async function logout(){
+  await api({action:"logout"}).catch(() => {});
+  STAFF = null; showLogin();
 }
 
-// Pull player tag, weight (181k or 181000) and Discord username out of each pasted line.
+/* ================= DATA ================= */
+async function loadAll(){
+  const d = await api();
+  STAFF = d.staff; REGS = d.registrations; CLANS = d.clans; SLOTS = d.slots || 18;
+  $("loginView").hidden = true; $("appView").hidden = false;
+  $("whoChip").textContent = `👤 ${STAFF.name}` + (STAFF.via === "discord" ? " · Discord" : "");
+  fillSelects();
+  renderAll();
+  loadLive();
+}
+
+// Live game data: who has actually joined their assigned clan, plus clan badges.
+async function loadLive(){
+  try{
+    const d = await fetch("/api/clans").then(r => r.json());
+    LIVE = {}; BADGE = {};
+    for(const c of d.clans || []){
+      BADGE[c.tag] = c.badge;
+      for(const m of c.members) if(m.assignedHere) LIVE[m.tag] = m.inClan;
+    }
+    renderAll();
+  }catch{}
+}
+
+const clanName = tag => (CLANS.find(c => c.tag === tag) || {}).name || tag;
+const joined = r => r.assigned_clan ? LIVE[r.player_tag] : undefined;
+
+function fillSelects(){
+  const opts = CLANS.map(c => `<option value="${esc(c.tag)}">${esc(c.name)}</option>`).join("");
+  $("fClan").innerHTML = '<option value="">Any clan</option>' + opts;
+  $("bulkClan").innerHTML = opts;
+  $("impClan").innerHTML = '<option value="">Don\'t assign yet</option>' + CLANS.map(c => `<option value="${esc(c.tag)}">Assign all to ${esc(c.name)}</option>`).join("");
+  const ths = [...new Set(REGS.map(r => r.town_hall))].sort((a,b) => b - a);
+  $("fTh").innerHTML = '<option value="">Any TH</option>' + ths.map(t => `<option value="${t}">TH${t}</option>`).join("");
+  $("aMinTh").innerHTML = '<option value="0">Any Town Hall</option>' + ths.map(t => `<option value="${t}">TH${t}+</option>`).join("");
+  if(!$("aSlots").value) $("aSlots").value = SLOTS;
+  if(!$("aClans").children.length) $("aClans").innerHTML = CLANS.map(c => `<label><input type="checkbox" value="${esc(c.tag)}" checked> ${esc(c.name)}</label>`).join("");
+}
+
+/* ================= OVERVIEW ================= */
+function renderStats(){
+  const placed = REGS.filter(r => r.assigned_clan);
+  $("sReg").textContent = fmt(REGS.length);
+  $("sAsg").textContent = fmt(placed.length);
+  $("sUn").textContent = fmt(REGS.length - placed.length);
+  $("sJoin").textContent = Object.keys(LIVE).length ? fmt(placed.filter(r => joined(r)).length) : "—";
+  $("sOpen").textContent = fmt(CLANS.reduce((a, c) => a + Math.max(0, SLOTS - placed.filter(r => r.assigned_clan === c.tag).length), 0));
+  $("caps").innerHTML = CLANS.map(c => {
+    const a = placed.filter(r => r.assigned_clan === c.tag);
+    const j = a.filter(r => joined(r)).length;
+    const pct = n => Math.min(100, Math.round(n / SLOTS * 100));
+    return `<button class="cap" data-clan="${esc(c.tag)}" title="Show ${esc(c.name)} players">
+      ${BADGE[c.tag] ? `<img src="${esc(BADGE[c.tag])}" alt="">` : ""}
+      <div class="info"><div class="nm">${esc(c.name)}</div>
+        <div class="bar ${a.length > SLOTS ? "full" : ""}"><i class="a" style="width:${pct(a.length)}%"></i><i class="j" style="width:${pct(j)}%"></i></div>
+        <small><span>${a.length}/${SLOTS} placed</span><span>${Object.keys(LIVE).length ? j + " joined" : ""}</span></small></div>
+    </button>`;
+  }).join("");
+}
+
+$("caps").addEventListener("click", e => {
+  const b = e.target.closest("[data-clan]"); if(!b) return;
+  $("fClan").value = b.dataset.clan; $("fShow").value = "all"; switchTab("players"); renderPlayers();
+});
+
+/* ================= PLAYERS ================= */
+function filtered(){
+  const q = $("q").value.trim().toLowerCase(), show = $("fShow").value, clan = $("fClan").value, th = $("fTh").value, sort = $("fSort").value;
+  let list = REGS.filter(r => {
+    if(q && !(`${r.name} ${r.player_tag} ${r.discord || ""}`.toLowerCase().includes(q))) return false;
+    if(show === "unassigned" && r.assigned_clan) return false;
+    if(show === "assigned" && !r.assigned_clan) return false;
+    if(show === "notjoined" && !(r.assigned_clan && joined(r) === false)) return false;
+    if(clan && r.assigned_clan !== clan) return false;
+    if(th && String(r.town_hall) !== th) return false;
+    return true;
+  });
+  const by = {
+    new: (a,b) => String(b.created_at).localeCompare(String(a.created_at)),
+    th: (a,b) => b.town_hall - a.town_hall || b.weight - a.weight,
+    weight: (a,b) => b.weight - a.weight || b.town_hall - a.town_hall,
+    name: (a,b) => a.name.localeCompare(b.name),
+  };
+  return list.sort(by[sort]);
+}
+
+function ago(iso){
+  const s = (Date.now() - new Date(iso)) / 1000;
+  if(!isFinite(s)) return "";
+  if(s < 3600) return Math.max(1, Math.round(s / 60)) + "m ago";
+  if(s < 86400) return Math.round(s / 3600) + "h ago";
+  return Math.round(s / 86400) + "d ago";
+}
+
+function renderPlayers(){
+  const list = filtered();
+  $("nPlayers").textContent = REGS.length;
+  const clanOpts = sel => '<option value="">— Waiting —</option>' + CLANS.map(c => `<option value="${esc(c.tag)}" ${c.tag === sel ? "selected" : ""}>${esc(c.name)}</option>`).join("");
+  $("rows").innerHTML = list.length ? list.map(r => {
+    const j = joined(r);
+    const status = !r.assigned_clan ? '<span class="muted">—</span>' : j === undefined ? '<span class="tag">Checking…</span>' : j ? '<span class="tag j">● Joined</span>' : '<span class="tag p">Not joined</span>';
+    return `<tr class="${SEL.has(r.player_tag) ? "sel" : ""}" data-tag="${esc(r.player_tag)}">
+      <td><input type="checkbox" class="pick" ${SEL.has(r.player_tag) ? "checked" : ""} aria-label="Select ${esc(r.name)}"></td>
+      <td><b>${esc(r.name)}</b><small>${esc(r.player_tag)}</small></td>
+      <td><span class="thc">${thImg(r.town_hall)}TH${esc(r.town_hall)}</span></td>
+      <td><input class="w" type="number" min="0" max="400000" value="${r.weight || ""}" placeholder="—" data-field="weight" aria-label="Weight"></td>
+      <td><input class="d" value="${esc(r.discord || "")}" placeholder="—" data-field="discord" aria-label="Discord"></td>
+      <td><span class="tag ${esc(r.auth_method)}">${esc(METHOD[r.auth_method] || r.auth_method || "—")}</span></td>
+      <td><select class="clan" aria-label="Clan">${clanOpts(r.assigned_clan)}</select></td>
+      <td>${status}</td>
+      <td class="muted" title="${esc(new Date(r.created_at).toLocaleString())}">${ago(r.created_at)}</td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="9" class="empty">No players match.</td></tr>`;
+  $("selAll").checked = list.length > 0 && list.every(r => SEL.has(r.player_tag));
+  renderBulk();
+}
+
+function renderBulk(){
+  $("bulk").hidden = !SEL.size;
+  $("bulkN").textContent = `${SEL.size} selected`;
+}
+function clearSel(){ SEL.clear(); renderPlayers(); }
+
+["q","fShow","fClan","fTh","fSort"].forEach(id => $(id).addEventListener("input", renderPlayers));
+$("selAll").addEventListener("change", e => { filtered().forEach(r => e.target.checked ? SEL.add(r.player_tag) : SEL.delete(r.player_tag)); renderPlayers(); });
+
+$("rows").addEventListener("change", async e => {
+  const tr = e.target.closest("tr[data-tag]"); if(!tr) return;
+  const tag = tr.dataset.tag, r = REGS.find(x => x.player_tag === tag);
+  if(e.target.classList.contains("pick")){ e.target.checked ? SEL.add(tag) : SEL.delete(tag); tr.classList.toggle("sel", e.target.checked); return renderBulk(); }
+  try{
+    if(e.target.classList.contains("clan")){
+      await api({action:"assign", tags:[tag], clan:e.target.value || null});
+      r.assigned_clan = e.target.value || null;
+      toast(r.assigned_clan ? `${r.name} → ${clanName(r.assigned_clan)}` : `${r.name} unassigned`);
+      renderStats(); renderRosters();
+    }else if(e.target.dataset.field){
+      const field = e.target.dataset.field, value = e.target.value;
+      await api({action:"update", tag, [field]: value});
+      r[field] = field === "weight" ? Number(value || 0) : (value.trim() || null);
+      e.target.classList.add("saved"); setTimeout(() => e.target.classList.remove("saved"), 1000);
+    }
+  }catch(err){ toast(err.message, true); }
+});
+
+async function bulkAssign(unassign){
+  const tags = [...SEL], clan = unassign ? null : $("bulkClan").value;
+  try{
+    await api({action:"assign", tags, clan});
+    toast(clan ? `${tags.length} players → ${clanName(clan)}` : `${tags.length} players unassigned`);
+    SEL.clear(); await loadAll();
+  }catch(e){ toast(e.message, true); }
+}
+async function bulkDelete(){
+  if(!confirm(`Delete ${SEL.size} registrations? This can't be undone.`)) return;
+  try{ await api({action:"delete", tags:[...SEL]}); toast(`${SEL.size} deleted`); SEL.clear(); await loadAll(); }
+  catch(e){ toast(e.message, true); }
+}
+
+function exportCsv(){
+  const head = ["player_tag","name","town_hall","weight","discord","signed_up_via","assigned_clan","clan_name","joined","registered_at"];
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = [head.join(",")].concat(REGS.map(r => [r.player_tag, r.name, r.town_hall, r.weight, r.discord, r.auth_method, r.assigned_clan, r.assigned_clan ? clanName(r.assigned_clan) : "", joined(r) === undefined ? "" : joined(r) ? "yes" : "no", r.created_at].map(q).join(",")));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lines.join("\n")], {type:"text/csv"}));
+  a.download = `cwl-registrations-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+/* ================= AUTO-ASSIGN ================= */
+let PLAN = null;
+function autoPreview(){
+  const order = [...$("aClans").querySelectorAll("input:checked")].map(i => i.value);
+  const slots = Math.max(1, Number($("aSlots").value) || SLOTS), minTh = Number($("aMinTh").value) || 0;
+  const count = {}; order.forEach(t => count[t] = REGS.filter(r => r.assigned_clan === t).length);
+  const waiting = REGS.filter(r => !r.assigned_clan && r.town_hall >= minTh).sort((a,b) => b.town_hall - a.town_hall || b.weight - a.weight);
+  PLAN = {}; let left = 0;
+  for(const r of waiting){
+    const t = order.find(t => count[t] < slots);
+    if(!t){ left++; continue; }
+    count[t]++; (PLAN[t] = PLAN[t] || []).push(r);
+  }
+  const placed = Object.values(PLAN).reduce((a, l) => a + l.length, 0);
+  $("aInfo").textContent = waiting.length ? `${placed} of ${waiting.length} waiting players placed` + (left ? ` · ${left} don't fit (no free slots)` : "") : "Nobody is waiting for a clan.";
+  $("aApply").disabled = !placed;
+  $("aOut").innerHTML = Object.entries(PLAN).map(([t, list]) => `<div class="group"><h4><span>${esc(clanName(t))}</span><span class="muted">+${list.length} → ${count[t]}/${slots}</span></h4>
+    <ol>${list.map(r => `<li>${esc(r.name)} <span>TH${r.town_hall}${r.weight ? " · " + short(r.weight) : ""}</span></li>`).join("")}</ol></div>`).join("");
+}
+async function autoApply(){
+  if(!PLAN) return;
+  const btn = $("aApply"); btn.disabled = true;
+  try{
+    for(const [clan, list] of Object.entries(PLAN)) await api({action:"assign", clan, tags:list.map(r => r.player_tag)});
+    toast("Placements saved"); PLAN = null; $("aOut").innerHTML = ""; $("aInfo").textContent = "";
+    await loadAll();
+  }catch(e){ toast(e.message, true); btn.disabled = false; }
+}
+
+/* ================= ROSTERS ================= */
+function renderRosters(){
+  $("rosters").innerHTML = CLANS.map(c => {
+    const list = REGS.filter(r => r.assigned_clan === c.tag).sort((a,b) => b.town_hall - a.town_hall || b.weight - a.weight);
+    const nj = list.filter(r => joined(r) === false).length;
+    return `<div class="group">
+      <h4><span>${esc(c.name)}</span><span class="muted">${list.length}/${SLOTS}${Object.keys(LIVE).length ? ` · ${list.length - nj} joined` : ""}</span></h4>
+      ${list.length ? `<ol>${list.map(r => `<li>${esc(r.name)} <span>TH${r.town_hall}${r.weight ? " · " + short(r.weight) : ""}${r.discord ? " · @" + esc(r.discord) : ""}${joined(r) === false ? " · not joined" : ""}</span></li>`).join("")}</ol>` : '<p class="muted" style="margin:0;font-size:13px">Nobody placed yet.</p>'}
+      <div class="acts">
+        <button class="btn sm primary" data-copy="roster" data-clan="${esc(c.tag)}" ${list.length ? "" : "disabled"}>Copy for Discord</button>
+        <button class="btn sm" data-copy="missing" data-clan="${esc(c.tag)}" ${nj ? "" : "disabled"}>Copy not joined (${nj})</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+$("rosters").addEventListener("click", async e => {
+  const b = e.target.closest("[data-copy]"); if(!b) return;
+  const c = CLANS.find(x => x.tag === b.dataset.clan);
+  const list = REGS.filter(r => r.assigned_clan === c.tag).sort((a,b) => b.town_hall - a.town_hall || b.weight - a.weight);
+  const who = r => r.discord ? `@${r.discord}` : r.name;
+  const link = "https://link.clashofclans.com/en?action=OpenClanProfile&tag=" + encodeURIComponent(c.tag.slice(1));
+  const text = b.dataset.copy === "roster"
+    ? `**${c.name}** \`${c.tag}\` · ${list.length}/${SLOTS} players\n` +
+      list.map((r, i) => `${i + 1}. ${r.name} · TH${r.town_hall}${r.weight ? " · " + short(r.weight) : ""} · ${who(r)}${joined(r) === true ? " ✅" : joined(r) === false ? " ⏳" : ""}`).join("\n") +
+      `\n\nJoin here: ${link}`
+    : `**${c.name}**: please join before CWL starts! ${link}\n` + list.filter(r => joined(r) === false).map(who).join(" ");
+  try{ await navigator.clipboard.writeText(text); toast("Copied. Paste it in Discord"); }
+  catch{ prompt("Copy this:", text); }
+});
+
+/* ================= IMPORT ================= */
 function parseImport(text){
   const out = [], seen = new Set();
   for(const raw of text.split(/\r?\n/)){
@@ -137,39 +586,81 @@ function parseImport(text){
 }
 let IMPORT = [];
 function impPreview(){
-  IMPORT = parseImport(document.getElementById("impText").value);
-  document.getElementById("impGo").disabled = !IMPORT.length;
-  document.getElementById("impInfo").textContent = IMPORT.length + " players found";
-  document.getElementById("impOut").innerHTML = IMPORT.map(e =>
-    `<div>${esc(e.tag)} · ${e.weight ? e.weight.toLocaleString("en-US") : "no weight"}${e.discord ? " · " + esc(e.discord) : ""}</div>`).join("");
+  IMPORT = parseImport($("impText").value);
+  $("impGo").disabled = !IMPORT.length;
+  $("impInfo").textContent = IMPORT.length + " players found";
+  $("impOut").innerHTML = IMPORT.map(e => `<div>${esc(e.tag)} · ${e.weight ? fmt(e.weight) : "no weight"}${e.discord ? " · " + esc(e.discord) : ""}</div>`).join("");
 }
 async function impRun(){
   if(!IMPORT.length) return;
-  const go = document.getElementById("impGo");
-  go.disabled = true; document.getElementById("impInfo").textContent = "Checking players in the game…";
+  const go = $("impGo"); go.disabled = true; $("impInfo").textContent = "Checking players in the game…";
   try{
-    const d = await api("POST", { action:"import", clan: document.getElementById("impClan").value || null, entries: IMPORT });
-    if(!Array.isArray(d.results)) throw new Error("The server is still on the old version. Upload the new api/staff.js to GitHub, wait for Vercel to finish deploying, then hard-refresh this page (Ctrl+Shift+R) and try again.");
-    document.getElementById("impInfo").innerHTML = `<span class="good">${d.saved} saved</span>` + (d.failed ? ` · <span class="bad">${d.failed} failed</span>` : "");
-    document.getElementById("impOut").innerHTML = (d.note ? `<div class="bad">${esc(d.note)}</div>` : "") +
-      d.results.map(r => r.ok
-        ? `<div class="good">✓ ${esc(r.name)} (TH${r.th}) ${esc(r.tag)}</div>`
-        : `<div class="bad">✗ ${esc(r.tag)}: ${esc(r.error)}</div>`).join("");
-    await refresh();
-  }catch(e){
-    document.getElementById("impInfo").innerHTML = `<span class="bad">${esc(e.message)}</span>`;
-  }finally{ go.disabled = false; }
+    const d = await api({action:"import", clan:$("impClan").value || null, entries:IMPORT});
+    $("impInfo").innerHTML = `<span class="good">${d.saved} saved</span>` + (d.failed ? ` · <span class="bad">${d.failed} failed</span>` : "");
+    $("impOut").innerHTML = d.results.map(r => r.ok ? `<div class="good">✓ ${esc(r.name)} (TH${r.th}) ${esc(r.tag)}</div>` : `<div class="bad">✗ ${esc(r.tag)}: ${esc(r.error)}</div>`).join("");
+    await loadAll();
+  }catch(e){ $("impInfo").innerHTML = `<span class="bad">${esc(e.message)}</span>`; }
+  finally{ go.disabled = false; }
 }
 
-async function assign(sel){
-  try{ await api("POST", { tag: sel.dataset.tag, clan: sel.value || null }); }
-  catch(e){ document.getElementById("err").textContent = e.message; }
+/* ================= ACTIVITY ================= */
+function describe(l){
+  const d = l.detail || {}, n = (d.tags || []).length;
+  switch(l.action){
+    case "login": return `logged in${d.via === "discord" ? " with Discord" : ""}`;
+    case "login_failed": return `<span class="bad">failed login${d.via === "discord" ? " (Discord, not on staff list)" : " (wrong password)"}</span>`;
+    case "assign": return `placed ${n === 1 ? esc(d.tags[0]) : n + " players"} in <b>${esc(clanName(d.clan))}</b>`;
+    case "unassign": return `unassigned ${n === 1 ? esc(d.tags[0]) : n + " players"}`;
+    case "update": return `edited ${esc(d.tag)}${d.weight !== undefined ? ` · weight ${fmt(d.weight)}` : ""}${d.discord !== undefined ? ` · Discord ${esc(d.discord || "cleared")}` : ""}`;
+    case "delete": return `<span class="bad">deleted ${n === 1 ? esc(d.tags[0]) : n + " registrations"}</span>`;
+    case "import": return `imported ${d.saved} player${d.saved === 1 ? "" : "s"}${d.failed ? ` (${d.failed} failed)` : ""}${d.clan ? ` into <b>${esc(clanName(d.clan))}</b>` : ""}`;
+    case "reset_assignments": return '<span class="bad">unassigned everyone</span>';
+    case "reset_all": return '<span class="bad">deleted all registrations</span>';
+    default: return esc(l.action);
+  }
 }
-async function remove(btn){
-  if(!confirm("Delete this registration?")) return;
-  try{ await api("DELETE", { tag: btn.dataset.tag }); await refresh(); }
-  catch(e){ document.getElementById("err").textContent = e.message; }
+async function loadLog(){
+  $("log").innerHTML = '<p class="muted">Loading…</p>';
+  try{
+    const d = await api(null, "?view=log");
+    if(d.missing) return $("log").innerHTML = '<p class="bad">The activity table is missing. Run the latest schema.sql in Supabase.</p>';
+    $("log").innerHTML = d.log.length ? d.log.map(l => `<div class="${l.action === "login_failed" ? "failed" : ""}"><time title="${esc(new Date(l.at).toLocaleString())}">${esc(new Date(l.at).toLocaleString([], {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"}))}</time><b>${esc(l.actor || "—")}</b><span>${describe(l)}</span></div>`).join("") : '<p class="muted">No activity yet.</p>';
+  }catch(e){ $("log").innerHTML = `<p class="bad">${esc(e.message)}</p>`; }
 }
+
+/* ================= SEASON RESET ================= */
+async function reset(mode, inputId){
+  const confirmText = $(inputId).value.trim();
+  try{
+    await api({action:"reset", mode, confirm:confirmText});
+    $(inputId).value = ""; toast(mode === "all" ? "All registrations deleted" : "Everyone unassigned");
+    await loadAll();
+  }catch(e){ toast(e.message, true); }
+}
+
+/* ================= TABS ================= */
+function switchTab(name){
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+  document.querySelectorAll("[data-pane]").forEach(p => p.hidden = p.dataset.pane !== name);
+  if(name === "log") loadLog();
+}
+document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if(b) switchTab(b.dataset.tab); });
+
+function renderAll(){ renderStats(); renderPlayers(); renderRosters(); }
+
+/* ================= START ================= */
+(async function start(){
+  const p = new URLSearchParams(location.search);
+  const authError = p.get("auth_error"), connected = p.get("discord") === "connected";
+  if(authError || connected) history.replaceState({}, "", location.pathname);
+  try{
+    if(connected) await api({action:"discord-login"});
+    await loadAll();
+  }catch(e){
+    const msgs = {discord_not_configured:"Discord sign-in isn't set up yet.", discord_cancelled:"Discord sign-in was cancelled."};
+    showLogin(authError ? (msgs[authError] || "Discord sign-in failed. Please try again.") : connected ? e.message : "");
+  }
+})();
 </script>
 </body>
 </html>
