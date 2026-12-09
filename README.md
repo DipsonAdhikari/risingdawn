@@ -20,6 +20,7 @@ If the database already exists, run `schema.sql` again. It is safe to re-run and
 ### 3. Your clans
 - CWL clans: edit `api/_lib/config.js`.
 - FWA family clans on the home page: edit `api/_lib/family.js` **and** the `FAMILY_FALLBACK` list in `public/index.html`. Put each clan's badge at `public/img/badges/<slug>.png`.
+- Clan tiers (Competitive / Active / Chill) and the Founder clan: edit `TIERS` and `FOUNDER` in `public/index.html` (by slug).
 
 ### 4. Deploy on Vercel
 1. Put this folder in a GitHub repo
