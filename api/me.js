@@ -1,0 +1,84 @@
+// The signed-in Discord user's linked Clash of Clans accounts.
+//   GET                      -> { user, accounts: [...] }  (user is null when signed out)
+//   POST   { tag, apiToken } -> link an account after checking its in-game API token
+//   DELETE ?tag=#TAG         -> unlink an account
+const { coc, normTag, validTag, enc } = require("./_lib/coc");
+const { db } = require("./_lib/db");
+const { readSession } = require("./_lib/auth");
+const CLANS = require("./_lib/config");
+const { verifyOwnership, linksFor, saveLink, removeLink, sendKnownError } = require("./_lib/links");
+
+const MAX_LINKS = 20;
+
+async function accountsFor(discordId) {
+  const links = await linksFor(discordId);
+  if (!links.length) return [];
+  const tags = links.map((l) => `"${l.player_tag}"`).join(",");
+  const regs = await db(`registrations?player_tag=in.(${encodeURIComponent(tags)})&select=player_tag,weight,assigned_clan,created_at`);
+  const regMap = new Map(regs.map((r) => [r.player_tag, r]));
+  const clanName = new Map(CLANS.map((c) => [c.tag, c.name]));
+
+  return Promise.all(
+    links.map(async (l) => {
+      // Fresh name/Town Hall/clan from the game; fall back to what was saved at link time.
+      const p = await coc(`/players/${enc(l.player_tag)}`).catch(() => null);
+      const r = regMap.get(l.player_tag);
+      return {
+        tag: l.player_tag,
+        name: (p && p.name) || l.name,
+        th: (p && p.townHallLevel) || l.town_hall,
+        clan: p && p.clan ? { name: p.clan.name, tag: p.clan.tag } : null,
+        linkedAt: l.verified_at,
+        source: l.source === "bot" ? "bot" : "site",
+        registered: !!r,
+        weight: r ? r.weight : 0,
+        assignedClan: r && r.assigned_clan
+          ? { tag: r.assigned_clan, name: clanName.get(r.assigned_clan) || r.assigned_clan, joined: !!(p && p.clan && p.clan.tag === r.assigned_clan) }
+          : null,
+      };
+    })
+  ).then((list) => list.sort((a, b) => (b.th || 0) - (a.th || 0) || String(a.name).localeCompare(String(b.name))));
+}
+
+module.exports = async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const session = readSession(req);
+  try {
+    if (req.method === "GET") {
+      if (!session) return res.status(200).json({ user: null, accounts: [] });
+      return res.status(200).json({
+        user: { id: session.id, username: session.displayName, handle: session.username },
+        accounts: await accountsFor(session.id),
+      });
+    }
+
+    if (!session) return res.status(401).json({ error: "Sign in with Discord first." });
+
+    if (req.method === "POST") {
+      const body = req.body && typeof req.body === "object" ? req.body : {};
+      const tag = normTag(body.tag);
+      if (!validTag(tag)) return res.status(400).json({ error: "That player tag doesn't look valid." });
+      const existing = await linksFor(session.id);
+      if (existing.length >= MAX_LINKS && !existing.some((l) => l.player_tag === tag)) {
+        return res.status(400).json({ error: `You can link up to ${MAX_LINKS} accounts.` });
+      }
+      const player = await coc(`/players/${enc(tag)}`);
+      if (!player) return res.status(404).json({ error: "Player not found in Clash of Clans." });
+      const verifiedAt = await verifyOwnership(tag, body.apiToken);
+      await saveLink(session, player, verifiedAt);
+      return res.status(200).json({ ok: true, name: player.name, th: player.townHallLevel, accounts: await accountsFor(session.id) });
+    }
+
+    if (req.method === "DELETE") {
+      const tag = normTag(new URL(req.url, "http://localhost").searchParams.get("tag"));
+      if (!validTag(tag)) return res.status(400).json({ error: "That player tag doesn't look valid." });
+      await removeLink(session.id, tag);
+      return res.status(200).json({ ok: true, accounts: await accountsFor(session.id) });
+    }
+
+    return res.status(405).json({ error: "GET, POST or DELETE only" });
+  } catch (e) {
+    if (sendKnownError(res, e)) return;
+    return res.status(500).json({ error: "Could not load your linked accounts. Please try again." });
+  }
+};

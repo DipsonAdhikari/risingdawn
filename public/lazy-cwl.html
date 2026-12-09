@@ -7,140 +7,192 @@
 <meta name="description" content="Rising Dawn Lazy CWL: register for a relaxed Clan War League clan and earn bonus medals.">
 <meta property="og:title" content="Rising Dawn · Lazy CWL">
 <meta property="og:description" content="Join a relaxed CWL clan for bonus medals. Register first so leaders can place you.">
-<meta property="og:image" content="/logo.png">
+<meta property="og:image" content="/img/badges/rising-dawn.png">
+<meta name="theme-color" content="#0d0a07">
 <link rel="icon" type="image/png" href="/logo.png">
 <link rel="stylesheet" href="/site.css">
 <script src="/brand.js"></script>
 <style>
   body{background:
-      radial-gradient(900px 420px at 50% -8%,rgba(240,138,36,.28),transparent 70%),
-      radial-gradient(700px 400px at 90% 30%,rgba(240,138,36,.07),transparent 70%),
+      radial-gradient(900px 460px at 50% -8%,rgba(240,138,36,.24),transparent 70%),
+      radial-gradient(700px 400px at 90% 30%,rgba(240,138,36,.06),transparent 70%),
       var(--bg);}
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 16px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2)}
+  .eyebrow::before{content:"";width:22px;height:2px;background:var(--accent);border-radius:2px}
+  h2.title{font-family:var(--display);font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1.05;margin:10px 0 8px}
+  h2.title span{color:var(--accent)}
+  .lead{color:var(--muted);font-size:16px;line-height:1.6;margin:0}
+  .sec{padding:60px 0 0}
 
-  /* hero */
-  .hero{text-align:center;padding:40px 16px 8px}
-  .logo-big{width:110px;height:auto;filter:drop-shadow(0 0 30px rgba(240,138,36,.45))}
-  .pill{display:inline-block;margin-top:18px;border:1px solid var(--accent);color:var(--accent);font-size:12px;font-weight:800;
-    letter-spacing:.12em;padding:5px 14px;border-radius:99px}
-  h1{font-family:var(--display);font-weight:400;letter-spacing:.02em;font-size:clamp(36px,6vw,62px);margin:14px 0 8px;line-height:1.05}
-  h1 span{color:var(--accent2)}
-  .hero p{color:var(--muted);max-width:560px;margin:0 auto 24px;line-height:1.5}
-  .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-  .cta{background:var(--accent);color:#1a0f03;font-weight:800;font-size:17px;padding:14px 30px;border-radius:14px}
-  .cta:hover{filter:brightness(1.08)}
-  .cta.alt{background:rgba(255,255,255,.08);color:var(--text);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center;padding:36px 0 10px}
+  @media (max-width:860px){ .hero{grid-template-columns:1fr;text-align:center} .hero .ctas{justify-content:center} .hero-art{display:none} }
+  .pill{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(240,138,36,.6);background:rgba(240,138,36,.1);color:var(--accent2);font-size:12px;font-weight:800;letter-spacing:.12em;padding:6px 14px;border-radius:99px;text-transform:uppercase}
+  .hero h1{font-family:var(--display);font-weight:400;font-size:clamp(52px,8vw,92px);line-height:.95;margin:16px 0 12px;letter-spacing:.02em}
+  .hero h1 span{background:linear-gradient(180deg,#fff3e0 10%,var(--accent2) 55%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:#d6c9b8;font-size:17px;line-height:1.6;max-width:560px;margin:0 0 26px}
+  @media (max-width:860px){ .hero p{margin:0 auto 26px} }
+  .ctas{display:flex;gap:10px;flex-wrap:wrap}
+  .ctas .btn{font-size:15px;padding:13px 22px;border-radius:13px}
+  .hero-art{position:relative;justify-self:center}
+  .hero-art img{width:100%;max-width:360px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6));animation:float 6s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+  .hero-art::before{content:"";position:absolute;inset:-40px;background:radial-gradient(circle,rgba(240,138,36,.35),transparent 65%);z-index:-1}
 
-  /* steps */
-  .steps{max-width:1000px;margin:38px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-  .step{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px}
-  .step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#1a0f03;font-weight:800;font-size:14px}
-  .step h4{margin:10px 0 4px;font-size:15px}
-  .step p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:34px}
+  @media (max-width:700px){ .stats{grid-template-columns:repeat(2,1fr)} }
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .stat b{display:block;font-family:var(--display);font-weight:400;font-size:32px;line-height:1;color:var(--accent2)}
+  .stat b small{font-size:18px;color:var(--muted)}
+  .stat span{display:block;margin-top:6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 
-  /* cards */
-  .grid{max-width:1250px;margin:30px auto 40px;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr));gap:20px;container-type:inline-size}
+  /* ---------- steps ---------- */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+  @media (max-width:760px){ .steps{grid-template-columns:1fr} }
+  .step{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .step img{width:46px;height:46px;object-fit:contain;flex:none}
+  .step h4{margin:0 0 4px;font-size:15px}
+  .step h4 i{font-style:normal;color:var(--accent2);margin-right:6px}
+  .step p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+
+  /* ---------- status ---------- */
+  .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+  @media (max-width:860px){ .status-grid{grid-template-columns:1fr} }
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+  .panel h3{margin:0 0 4px;font-size:18px}
+  .panel > p{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.5}
+  .lookup-row{display:flex;gap:8px}
+  .lookup-row input{flex:1;min-width:0}
+  .lookup-row button{flex:none}
+  .result{margin-top:14px}
+  .pcard{display:flex;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025)}
+  .pcard .thimg{width:56px;height:56px;object-fit:contain;flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+  .pcard .thchip{flex:none;width:56px;text-align:center}
+  .pcard .info{flex:1;min-width:0}
+  .pcard .info b{display:block;font-size:16px;overflow-wrap:anywhere}
+  .pcard .info small{display:block;color:var(--muted);font-size:12px;margin-top:2px;overflow-wrap:anywhere}
+  .pcard .info .stline{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .pcard .side{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:none}
+  @media (max-width:520px){ .pcard{flex-wrap:wrap} .pcard .side{width:100%;flex-direction:row;justify-content:flex-end;align-items:center} }
+  .acc-list{display:grid;gap:10px}
+  .signin-box{text-align:center;padding:16px 8px}
+  .signin-box p{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 14px}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:22px;padding:12px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
+  .search{position:relative;flex:1 1 260px;max-width:420px}
+  .search input{padding-left:38px}
+  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+  .seg{display:inline-flex;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:3px;flex-wrap:wrap}
+  .seg button{background:none;color:var(--muted);font-size:13px;font-weight:700;padding:8px 12px;border-radius:9px}
+  .seg button.on{background:var(--accent);color:#1a0f03}
+
+  /* ---------- clan cards ---------- */
+  .grid{margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr));gap:18px;container-type:inline-size}
   .card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;align-self:start;min-width:0;container:clan-card / inline-size}
-  .top{display:flex;gap:14px;padding:18px;justify-content:space-between;flex-wrap:wrap}
-  .id{display:flex;gap:14px;align-items:center}
-  .id img{width:54px;height:54px;object-fit:contain}
-  .id h2{margin:0;font-size:21px}
-  .id h2 a{text-decoration:none}
-  .id h2 a:hover{color:var(--accent2)}
+  .card.cwl-on{border-color:rgba(52,211,153,.35)}
+  .top{display:flex;gap:14px;padding:18px 18px 14px;justify-content:space-between;flex-wrap:wrap}
+  .id{display:flex;gap:14px;align-items:center;min-width:0}
+  .id img{width:58px;height:58px;object-fit:contain;flex:none}
+  .id h3{margin:0;font-family:var(--display);font-weight:400;font-size:24px;letter-spacing:.02em}
+  .id h3 a{text-decoration:none}
+  .id h3 a:hover{color:var(--accent2)}
   .tag{color:var(--muted);font-size:12px;font-family:ui-monospace,monospace}
-  .meta{font-size:13px;color:var(--muted);margin-top:2px}
-  .league{color:var(--gold);font-weight:700;text-transform:uppercase;margin-left:6px}
-  .right{text-align:right;font-size:13px;color:var(--muted);line-height:1.6}
-  .right b{color:#fff} .right .num{color:var(--green)}
-  .badge{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:3px 10px;color:var(--muted)}
-  .badge.on{color:var(--green);border-color:rgba(52,211,153,.6)}
+  .league{color:var(--gold);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:4px 10px;color:var(--muted);height:fit-content}
+  .badge.on{color:var(--green);border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.08)}
+  .badge.on::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 18px 14px}
+  .kpi{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+  .kpi b{display:block;font-size:17px}
+  .kpi span{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  @container clan-card (max-width:460px){ .kpis{grid-template-columns:repeat(2,1fr)} }
+  .progress{padding:0 18px 16px}
+  .progress .lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .progress .lbl b{color:var(--text)}
+  .ptrack{position:relative;height:10px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+  .ptrack i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+  .ptrack i.a{background:rgba(240,138,36,.45)}
+  .ptrack i.j{background:linear-gradient(90deg,#16a34a,var(--green))}
   table{width:100%;border-collapse:collapse}
-  th{font-size:12px;color:var(--muted);text-align:left;padding:10px 10px;border-top:1px solid var(--line);background:rgba(255,255,255,.02)}
-  td{padding:11px 10px;border-top:1px solid var(--line);font-size:14px}
+  th{font-size:12px;color:var(--muted);text-align:left;padding:10px;border-top:1px solid var(--line);background:rgba(255,255,255,.02)}
+  td{padding:10px;border-top:1px solid var(--line);font-size:14px}
   td small{display:block;color:var(--muted);font-family:ui-monospace,monospace;font-size:10px}
-  .th{background:rgba(245,192,74,.14);color:var(--gold);border:1px solid rgba(245,192,74,.6);padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+  .thc{display:inline-flex;align-items:center;gap:6px;color:var(--gold);font-weight:700;font-size:12px}
+  .thc img{width:26px;height:26px;object-fit:contain}
   .w{background:rgba(52,211,153,.12);color:var(--green);border:1px solid rgba(52,211,153,.4);padding:2px 9px;border-radius:99px;font-family:ui-monospace,monospace;font-size:12px}
-  .st{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid;white-space:nowrap}
+  .st{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid;white-space:nowrap}
   .st.j{color:var(--green);border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.1)}
   .st.p{color:var(--accent2);border-color:rgba(240,138,36,.5);background:rgba(240,138,36,.1)}
-  .foot{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
-  .foot a{background:var(--accent);color:#1a0f03;font-weight:800;text-decoration:none;padding:8px 16px;border-radius:99px}
-  .empty{padding:18px;color:var(--muted);font-size:14px}
-  .err{grid-column:1/-1;max-width:700px;margin:10px auto;padding:16px;border:1px solid #ef4444;border-radius:12px;color:#fecaca}
-
-  .scroll{max-height:460px;overflow:auto}
-  .scroll th{position:sticky;top:0;background:#1c160f;z-index:1}
   .st.r{color:#93c5fd;border-color:rgba(147,197,253,.45);background:rgba(147,197,253,.08)}
   .st.x{color:#fca5a5;border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.08)}
   .role{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.05em;margin-left:6px}
-  tr.unreg td{opacity:.78}
-  .bar{max-width:1250px;margin:26px auto 0;padding:0 16px}
-  .chk{display:inline-flex;gap:8px;align-items:center;margin:0;color:var(--muted);cursor:pointer;font-size:14px}
-  .chk input{width:auto;accent-color:var(--accent)}
+  tr.unreg td{opacity:.75}
+  tr.hit td{background:rgba(240,138,36,.1)}
+  .scroll{max-height:440px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+  .scroll th{position:sticky;top:0;background:#1c160f;z-index:1}
+  .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+  .foot .btn{font-size:13px;padding:8px 14px}
+  .empty{padding:18px;color:var(--muted);font-size:14px}
+  .err{grid-column:1/-1;padding:16px;border:1px solid #ef4444;border-radius:12px;color:#fecaca;background:rgba(239,68,68,.06)}
+  .skel{height:360px;border-radius:20px;background:linear-gradient(90deg,var(--card),#1f1811,var(--card));background-size:200% 100%;animation:sh 1.4s linear infinite;border:1px solid var(--line)}
+  @keyframes sh{to{background-position:-200% 0}}
 
-  /* Keep an odd final card centered when the grid has two columns. */
   @container (min-width:1100px){
-    .card:last-child:nth-child(odd):not(:first-child){grid-column:1/-1;width:calc(50% - 10px);justify-self:center}
+    .card:last-child:nth-child(odd):not(:first-child){grid-column:1/-1;width:calc(50% - 9px);justify-self:center}
   }
-
   /* Reflow member data on narrow cards so the table never needs horizontal scrolling. */
   @container clan-card (max-width:560px){
     .scroll{overflow-x:hidden}
     .scroll table,.scroll tbody{display:block;width:100%}
     .scroll thead{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
     .scroll tbody tr{display:grid;grid-template-columns:34px repeat(2,minmax(0,1fr));column-gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)}
-    .scroll tbody td{display:block;min-width:0;padding:4px 0;border:0;overflow-wrap:anywhere}
+    .scroll tbody td{display:block;min-width:0;padding:4px 0;border:0;overflow-wrap:anywhere;background:none}
     .scroll tbody td:nth-child(1){grid-column:1;grid-row:1;color:var(--muted)}
     .scroll tbody td:nth-child(2){grid-column:2/4;grid-row:1}
     .scroll tbody td:nth-child(3){grid-column:2;grid-row:2}
     .scroll tbody td:nth-child(4){grid-column:3;grid-row:2}
     .scroll tbody td:nth-child(5){grid-column:2/4;grid-row:3}
     .scroll td[data-label]::before{content:attr(data-label);display:block;margin-bottom:4px;color:var(--muted);font-size:10px;line-height:1.1;letter-spacing:.04em;text-transform:uppercase}
-    .scroll td small{overflow-wrap:anywhere}
     .scroll td.empty{grid-column:1/-1!important;grid-row:auto!important;padding:18px 0!important}
   }
 
-  /* modal */
-  .ov{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
-  .ov.open{display:flex}
-  .modal{background:#14100b;border:1px solid var(--line);border-radius:18px;padding:24px;width:100%;max-width:420px}
-  .register-modal{max-width:520px;max-height:90vh;overflow:auto}
-  .modal h3{margin:0 0 4px;font-size:22px} .modal p{color:var(--muted);margin:0 0 16px;font-size:14px}
-  .auth-banner{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:16px 0;padding:14px;border:1px solid rgba(240,138,36,.45);border-radius:12px;background:rgba(240,138,36,.07)}
-  .auth-banner b{font-size:14px}
-  .auth-banner p{margin:4px 0 0;font-size:12px;line-height:1.4}
-  .auth-banner button,.lookup-row button{flex:none;padding:10px 14px;border-radius:10px;background:var(--accent);color:#1a0f03;font-size:13px;font-weight:800}
-  .reg-step{margin-top:12px;padding:15px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.025)}
-  .reg-step h4{margin:0 0 8px;font-size:15px}
-  .reg-step p{margin:0 0 12px;font-size:12px;line-height:1.45}
-  .lookup-row{display:flex;align-items:center;gap:9px}
-  .lookup-row input{flex:1;min-width:0}
-  .account-preview{display:flex;align-items:center;gap:12px}
-  .account-th{flex:none;padding:4px 8px;border:1px solid rgba(245,192,74,.5);border-radius:99px;color:var(--gold);font-size:11px;font-weight:800}
-  .account-preview b{display:block}
-  .account-preview small{color:var(--muted);font-size:12px}
-  .auth-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-  .auth-choice{padding:11px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.04);color:var(--text);text-align:left}
-  .auth-choice:hover,.auth-choice.active{border-color:var(--accent);background:rgba(240,138,36,.1)}
-  .auth-choice b,.auth-choice small{display:block}
-  .auth-choice small{margin-top:4px;color:var(--muted);font-size:11px;line-height:1.35}
-  .verify-help{margin-top:6px!important;color:var(--muted);font-size:11px!important}
-  .auth-banner .signout{padding:6px 9px;background:rgba(255,255,255,.08);color:var(--text);font-size:11px}
+  /* ---------- forms ---------- */
   label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
   input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0b0805;color:var(--text);font:inherit}
   input:focus{outline:2px solid var(--accent);border-color:transparent}
-  .row{display:flex;gap:10px;margin-top:18px}
-  .row button{flex:1;padding:12px;border-radius:10px;font-weight:800}
-  .ok{background:var(--accent);color:#1a0f03} .cancel{background:rgba(255,255,255,.08);color:var(--text)}
-  .msg{margin-top:12px;font-size:14px} .msg.good{color:var(--green)} .msg.bad{color:#fda4af}
-  .msg a{color:var(--accent2)}
+  input.sm{padding:8px 10px;font-size:13px;width:130px}
+  .help{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+  .help b{color:#e8dccb}
+  .msg{margin-top:12px;font-size:14px;line-height:1.5} .msg.good{color:var(--green)} .msg.bad{color:#fda4af}
+  .x-btn{background:none;color:var(--muted);font-size:12px;padding:4px 6px;border-radius:6px}
+  .x-btn:hover{color:#fca5a5;background:rgba(248,113,113,.08)}
 
-  @media(max-width:480px){
-    .register-modal{padding:18px}
-    .auth-banner{align-items:flex-start;flex-direction:column}
-    .auth-actions{grid-template-columns:1fr}
-  }
-
-  @media(max-width:480px){ .grid{grid-template-columns:1fr} }
+  /* ---------- modal ---------- */
+  .ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:30;backdrop-filter:blur(3px)}
+  .ov.open{display:flex}
+  .modal{position:relative;background:#14100b;border:1px solid var(--line);border-radius:20px;padding:24px;width:100%;max-width:560px;max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .modal h3{margin:0 0 4px;font-family:var(--display);font-weight:400;font-size:28px;letter-spacing:.02em}
+  .modal > p{color:var(--muted);margin:0 0 16px;font-size:14px}
+  .close{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.06);color:var(--text);font-size:18px}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:520px){ .choices{grid-template-columns:1fr} }
+  .choice{text-align:left;padding:16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);transition:border-color .15s,background .15s}
+  .choice:hover,.choice.on{border-color:var(--accent);background:rgba(240,138,36,.08)}
+  .choice b{display:flex;align-items:center;gap:8px;font-size:15px}
+  .choice b svg{width:20px;height:20px;color:#8ea1ff}
+  .choice small{display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.45}
+  .choice .rec{display:inline-block;margin-top:8px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+  .box{margin-top:14px;padding:16px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025)}
+  .box h4{margin:0 0 4px;font-size:15px}
+  .box > p{margin:0 0 10px;color:var(--muted);font-size:12px;line-height:1.5}
+  .who{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid rgba(142,161,255,.35);background:rgba(88,101,242,.1)}
+  .who b{font-size:14px} .who small{display:block;color:var(--muted);font-size:12px}
+  .who button{background:rgba(255,255,255,.08);color:var(--text);font-size:12px;padding:7px 10px;border-radius:9px}
+  .discord-btn{background:#5865f2!important;color:#fff!important;box-shadow:0 4px 0 #3c45a5!important}
+  .back{background:none;color:var(--muted);font-size:13px;padding:0;margin-top:12px}
+  .back:hover{color:var(--text)}
 </style>
 </head>
 <body>
@@ -153,10 +205,10 @@
     </a>
     <nav class="site-nav" id="siteNav">
       <a href="/">Home</a>
+      <a href="/#bases">Bases</a>
       <a href="/#clans">Our Clans</a>
       <a href="/#rules">Rules</a>
       <a href="/lazy-cwl" class="active">Lazy CWL</a>
-      <a href="/staff">Staff</a>
     </nav>
     <div class="nav-cta">
       <a class="btn hide-sm" data-discord href="#" target="_blank" rel="noopener">Discord</a>
@@ -168,374 +220,472 @@
   </div>
 </header>
 
-<section class="hero">
-  <img class="logo-big" src="/img/art/war-league.jpg" alt="Clan War League" style="border-radius:14px">
-  <div><span class="pill" id="kicker">LAZY CWL</span></div>
-  <h1>CWL Clans · <span id="month">…</span></h1>
-  <p id="heroText">Join a relaxed CWL clan for bonus medals. Register first so leaders can place you.</p>
-  <div class="ctas">
-    <button class="cta" onclick="openReg()">Register for CWL</button>
-    <a class="cta alt" data-discord href="#" target="_blank" rel="noopener">Join our Discord</a>
+<main class="wrap">
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div>
+      <span class="pill">⚔ Clan War League · <span id="month">this month</span></span>
+      <h1>Lazy <span>CWL</span></h1>
+      <p id="heroText">Join a relaxed CWL clan for bonus medals. Register first so leaders can place you.</p>
+      <div class="ctas">
+        <button class="btn primary" onclick="openReg()">Register for CWL</button>
+        <a class="btn" href="#status">Check my status</a>
+      </div>
+    </div>
+    <div class="hero-art"><img src="/img/troops/electro-dragon.png" alt=""></div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><b id="stCwl">—</b><span>Clans in CWL</span></div>
+    <div class="stat"><b id="stAssigned">—</b><span>Players placed</span></div>
+    <div class="stat"><b id="stJoined">—</b><span>Joined their clan</span></div>
+    <div class="stat"><b id="stOpen">—</b><span>Open spots</span></div>
   </div>
-</section>
 
-<section class="steps">
-  <div class="step"><i>1</i><h4>Register</h4><p>Enter your player tag. We read your name and Town Hall from the game.</p></div>
-  <div class="step"><i>2</i><h4>Get placed</h4><p>A leader assigns you to a CWL clan. Check the tables below.</p></div>
-  <div class="step"><i>3</i><h4>Join &amp; collect</h4><p>Join your assigned clan in game. Your status turns to Joined.</p></div>
-</section>
+  <div class="steps">
+    <div class="step"><img src="/img/th/th17.png" alt=""><div><h4><i>1</i>Register</h4><p>Sign in with Discord or verify as a guest. We read your name and Town Hall from the game.</p></div></div>
+    <div class="step"><img src="/img/icons/clan-castle.png" alt=""><div><h4><i>2</i>Get placed</h4><p>A leader assigns you to one of our CWL clans. Check your status below.</p></div></div>
+    <div class="step"><img src="/img/icons/raid-medal.png" alt=""><div><h4><i>3</i>Join &amp; collect</h4><p>Join your assigned clan in game before CWL starts. Your status turns to Joined.</p></div></div>
+  </div>
 
-<div class="bar">
-  <label class="chk"><input type="checkbox" id="showUnreg" checked onchange="render()"> Show clan members who haven't registered</label>
-</div>
+  <!-- ================= STATUS ================= -->
+  <section class="sec" id="status">
+    <span class="eyebrow">Your CWL</span>
+    <h2 class="title">Check your <span>status</span></h2>
+    <div class="status-grid">
+      <div class="panel">
+        <h3>Look up a player</h3>
+        <p>Enter a player tag to see if it's registered and which clan it goes to.</p>
+        <form class="lookup-row" onsubmit="lookupStatus(event)">
+          <input id="lookTag" placeholder="#ABC123XYZ" autocomplete="off" aria-label="Player tag">
+          <button class="btn primary" id="lookBtn">Check</button>
+        </form>
+        <div class="result" id="lookResult" aria-live="polite"></div>
+      </div>
+      <div class="panel" id="mePanel">
+        <h3>Your Discord accounts</h3>
+        <div id="meBody"><p class="help">Loading…</p></div>
+      </div>
+    </div>
+  </section>
 
-<main id="grid" class="grid"><div class="empty">Loading clans…</div></main>
+  <!-- ================= CLANS ================= -->
+  <section class="sec" id="clans">
+    <span class="eyebrow">Live from the game</span>
+    <h2 class="title">CWL <span>clans</span></h2>
+    <p class="lead">Every CWL clan with its members, who's placed there and who has joined. Updates every minute.</p>
+    <div class="toolbar">
+      <label class="search" style="margin:0">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Find a player by name or tag" autocomplete="off" aria-label="Find a player">
+      </label>
+      <div class="seg" role="group" aria-label="Which members to show">
+        <button data-f="all" class="on">All members</button>
+        <button data-f="reg">Registered</button>
+        <button data-f="placed">Placed here</button>
+      </div>
+    </div>
+    <div id="grid" class="grid"><div class="skel"></div><div class="skel"></div></div>
+  </section>
+</main>
 
 <footer class="site-footer">
   <div class="f-top">
     <div class="f-brand"><img data-logo src="/logo.png" alt="">Rising Dawn</div>
     <nav class="f-links">
-      <a href="/">Home</a><a href="/#clans">Clans</a><a href="/#rules">Rules</a>
+      <a href="/">Home</a><a href="/#bases">Bases</a><a href="/#clans">Clans</a><a href="/#rules">Rules</a>
       <a data-discord href="#" target="_blank" rel="noopener">Discord</a><a href="/staff">Staff</a>
     </nav>
   </div>
   <p class="legal">This content is not affiliated with, endorsed, sponsored, or specifically approved by Supercell and Supercell is not responsible for it. For more information see <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell's Fan Content Policy</a>. Clan data is live from the Clash of Clans API.</p>
 </footer>
 
+<!-- ================= REGISTER MODAL ================= -->
 <div class="ov" id="ov" onclick="if(event.target===this)closeReg()">
-  <form class="modal register-modal" onsubmit="submitReg(event)">
-    <h3>Register for CWL</h3>
-    <p>Find your player first, then register with Discord or verify the account as a guest.</p>
-    <div class="auth-banner">
-      <div>
-        <b id="discordTitle">Have Discord?</b>
-        <p id="discordHelp">Sign in with Discord to register without an in-game token. Guest registration requires player verification.</p>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="regTitle">
+    <button class="close" onclick="closeReg()" aria-label="Close">✕</button>
+    <h3 id="regTitle">Register for CWL</h3>
+    <p>Prove the account is yours, then pick it for this month's CWL.</p>
+
+    <!-- Signed out: choose a method -->
+    <div id="vChoose">
+      <div class="choices">
+        <button type="button" class="choice" onclick="signInDiscord()">
+          <b><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.7.1 18.2a19.9 19.9 0 0 0 6 3l1.3-2.1a13 13 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4a13 13 0 0 1-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.8-3.6-13.8ZM8.3 15.4c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7.4 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>Continue with Discord</b>
+          <small>Link your accounts once. Every month after, register in one tap.</small>
+          <span class="rec">Recommended</span>
+        </button>
+        <button type="button" class="choice" onclick="showView('vGuest')">
+          <b>Register as guest</b>
+          <small>No sign-in. Verify with your player tag and in-game API token each time.</small>
+        </button>
       </div>
-      <button type="button" id="discordSignIn" onclick="chooseDiscord()">Sign in with Discord</button>
-      <button type="button" id="discordSignOut" class="signout" onclick="logoutDiscord()" hidden>Sign out</button>
     </div>
 
-    <section class="reg-step">
-      <h4>1. Find your player tag</h4>
-      <p>Enter the tag shown under your player name in Clash of Clans.</p>
-      <label for="tag">Player tag</label>
-      <div class="lookup-row">
-        <input id="tag" placeholder="#ABC123XYZ" required autocomplete="off">
-        <button type="button" id="find" onclick="findPlayer()">Find</button>
+    <!-- Guest flow -->
+    <form id="vGuest" hidden onsubmit="guestRegister(event)">
+      <div class="box">
+        <h4>1. Find your account</h4>
+        <div class="lookup-row">
+          <input id="gTag" placeholder="#ABC123XYZ" autocomplete="off" aria-label="Player tag">
+          <button type="button" class="btn primary" id="gFind" onclick="guestFind()">Find</button>
+        </div>
+        <div id="gPreview" class="result" hidden></div>
       </div>
-    </section>
+      <div class="box" id="gVerify" hidden>
+        <h4>2. Verify it's yours</h4>
+        <label for="gToken">In-game API token</label>
+        <input id="gToken" type="password" maxlength="128" autocomplete="off" spellcheck="false" placeholder="Paste your token">
+        <p class="help" data-token-help></p>
+        <label for="gWeight">War weight (optional)</label>
+        <input id="gWeight" type="number" min="0" max="400000" placeholder="e.g. 183000">
+        <button class="btn primary" id="gGo" style="width:100%;margin-top:14px">Register for CWL</button>
+      </div>
+      <button type="button" class="back" onclick="showView('vChoose')">← Back</button>
+    </form>
 
-    <section class="reg-step" id="accountStep" hidden>
-      <h4>2. Confirm this is your account</h4>
-      <div class="account-preview">
-        <span class="account-th" id="accountTh"></span>
-        <div><b id="accountName"></b><small id="accountDetails"></small></div>
+    <!-- Signed in with Discord -->
+    <div id="vDiscord" hidden>
+      <div class="who"><div><small>Signed in with Discord as</small><b id="whoName"></b></div><button type="button" onclick="signOut()">Sign out</button></div>
+      <div class="box">
+        <h4>Your accounts</h4>
+        <p>Pick the accounts you want in CWL this month.</p>
+        <div class="acc-list" id="accList"></div>
       </div>
-    </section>
-
-    <section class="reg-step" id="registerStep" hidden>
-      <h4>3. Choose how to register</h4>
-      <div class="auth-actions">
-        <button type="button" class="auth-choice" id="discordChoice" onclick="chooseDiscord()">
-          <b id="discordChoiceTitle">Discord</b>
-          <small id="discordChoiceHelp">Sign in to register without a game API token.</small>
-        </button>
-        <button type="button" class="auth-choice" id="guestChoice" onclick="chooseGuest()">
-          <b>Register as guest</b>
-          <small>Prove ownership with your in-game API token.</small>
-        </button>
-      </div>
-      <div id="guestFields" hidden>
-        <label for="apiToken">In-game API token</label>
-        <input id="apiToken" type="password" maxlength="128" autocomplete="off" spellcheck="false" placeholder="Paste your token">
-        <p class="verify-help">Find it in Clash of Clans: Settings &gt; More Settings &gt; API Token. It is sent to the configured API service (the default is the RoyaleAPI proxy) for verification and is never saved by this site.</p>
-      </div>
-      <div id="weightFields" hidden>
-        <label for="weight">War weight (optional)</label>
-        <input id="weight" type="number" min="0" max="400000" placeholder="e.g. 183000">
-      </div>
-    </section>
+      <form class="box" onsubmit="linkAccount(event)">
+        <h4>Link an account</h4>
+        <p>One-time check that the account is yours. After that it stays linked to your Discord.</p>
+        <label for="lTag">Player tag</label>
+        <input id="lTag" placeholder="#ABC123XYZ" autocomplete="off">
+        <label for="lToken">In-game API token</label>
+        <input id="lToken" type="password" maxlength="128" autocomplete="off" spellcheck="false" placeholder="Paste your token">
+        <p class="help" data-token-help></p>
+        <button class="btn primary" id="lGo" style="width:100%;margin-top:14px">Link account</button>
+      </form>
+    </div>
 
     <div class="msg" id="msg" role="status" aria-live="polite"></div>
-    <div class="row">
-      <button type="button" class="cancel" onclick="closeReg()">Close</button>
-      <button class="ok" id="go" disabled>Register for CWL</button>
-    </div>
-  </form>
+  </div>
 </div>
 
 <script>
 const B = window.BRAND;
 const $ = id => document.getElementById(id);
 $("hTag").textContent = B.tagline;
-$("kicker").textContent = B.heroKicker;
 $("heroText").textContent = B.heroText;
-document.querySelector("link[rel=icon]").href = B.logo;
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = n => Number(n).toLocaleString("en-US");
-const gameLink = tag => "https://link.clashofclans.com/en?action=OpenClanProfile&tag=" + encodeURIComponent(tag.replace("#",""));
-let DISCORD_USER = null;
-let PLAYER_ACCOUNT = null;
-let registrationMethod = null;
-let registrationComplete = false;
+const gameLink = tag => "https://link.clashofclans.com/en?action=OpenClanProfile&tag=" + encodeURIComponent(String(tag).replace("#",""));
+const normalizedTag = v => { let t = String(v || "").trim().toUpperCase().replace(/O/g,"0"); if(t && !t.startsWith("#")) t = "#" + t; return t; };
+const thIcon = (n, size) => n >= 9 && n <= 19
+  ? `<img src="/img/th/th${n}.png" alt="TH${n}" ${size ? `width="${size}" height="${size}"` : ""} loading="lazy">`
+  : "";
+const TOKEN_HELP = 'In Clash of Clans: <b>Settings → More Settings → API Token → Show</b>, then copy it. Tokens expire after a few minutes. It is checked with Supercell and never saved.';
+document.querySelectorAll("[data-token-help]").forEach(el => el.innerHTML = TOKEN_HELP);
 
-let DATA = [];
-function render(){
-  $("grid").innerHTML = DATA.map(card).join("");
+async function api(url, opts = {}){
+  const r = await fetch(url, {cache:"no-store", ...opts, headers:{"Content-Type":"application/json", ...(opts.headers||{})}});
+  const d = await r.json().catch(() => ({}));
+  if(!r.ok){ const e = new Error(d.error || "Something went wrong. Please try again."); e.code = d.code; throw e; }
+  return d;
 }
 
+/* ================= CLANS ================= */
+let DATA = [];
+let FILTER = "all";
+
 function cwlCell(m){
-  if(m.assignedHere) return m.inClan ? '<span class="st j">● Joined</span>' : '<span class="st p">Pending</span>';
-  if(m.assignedElsewhere) return '<span class="st r">Assigned elsewhere</span>';
+  if(m.assignedHere) return m.inClan ? '<span class="st j">● Joined</span>' : '<span class="st p">Placed · not joined</span>';
+  if(m.assignedElsewhere) return '<span class="st r">Placed elsewhere</span>';
   if(m.registered) return '<span class="st r">Registered</span>';
   return '<span class="st x">Not registered</span>';
 }
-async function load(){
-  const grid = $("grid");
-  try{
-    const r = await fetch("/api/clans");
-    const d = await r.json();
-    if(!r.ok) throw new Error(d.error || "Failed to load");
-    $("month").textContent = d.month;
-    DATA = d.clans;
-    render();
-  }catch(e){
-    grid.innerHTML = '<div class="err">Could not load clans: ' + esc(e.message) + '</div>';
-  }
+
+function matches(m, q){
+  return !q || m.name.toLowerCase().includes(q) || m.tag.toLowerCase().includes(q);
 }
 
-function card(c){
-  const showUnreg = $("showUnreg").checked;
-  const list = c.members.filter(m => showUnreg || m.registered);
+function card(c, q){
   const roleName = {leader:"Leader", coLeader:"Co-leader", admin:"Elder"};
+  let list = c.members.filter(m => FILTER === "all" || (FILTER === "reg" ? m.registered : m.assignedHere));
+  if(q) list = list.filter(m => matches(m, q));
+  if(q && !list.length) return "";
   const rows = list.length
-    ? list.map((m,i)=>`<tr class="${m.registered?"":"unreg"}">
+    ? list.map((m,i) => `<tr class="${m.registered ? "" : "unreg"}${q ? " hit" : ""}">
         <td>${i+1}</td>
         <td>${esc(m.name)}${roleName[m.role] ? `<span class="role">${roleName[m.role]}</span>` : ""}<small>${esc(m.tag)}</small></td>
-        <td data-label="Town Hall"><span class="th">TH${m.th}</span></td>
+        <td data-label="Town Hall"><span class="thc">${thIcon(m.th)}TH${esc(m.th)}</span></td>
         <td data-label="Weight"><span class="w">${m.weight ? fmt(m.weight) : "—"}</span></td>
         <td data-label="Status">${cwlCell(m)}</td>
       </tr>`).join("")
-    : '<tr><td colspan="5" class="empty">No players to show yet.</td></tr>';
-  const lineupLine = c.lineupSize === null
-    ? "Lineup: not set (no CWL running)"
-    : `Lineup: <b class="num">${c.lineupSize}</b> players`;
-  return `<div class="card">
+    : '<tr><td colspan="5" class="empty">No players to show.</td></tr>';
+  const slots = c.slots || 1;
+  const pct = n => Math.min(100, Math.round(n / slots * 100));
+  return `<article class="card${c.inCwl ? " cwl-on" : ""}">
     <div class="top">
       <div class="id">
         ${c.badge ? `<img src="${esc(c.badge)}" alt="">` : ""}
         <div>
-          <h2><a href="${gameLink(c.tag)}" target="_blank" rel="noopener">${esc(c.name)} ↗</a></h2>
+          <h3><a href="${gameLink(c.tag)}" target="_blank" rel="noopener">${esc(c.name)}</a></h3>
           <div class="tag">${esc(c.tag)}</div>
-          <div class="meta">${c.membersInClan} members in clan ${c.league ? `<span class="league">${esc(c.league)}</span>` : ""}</div>
+          ${c.league ? `<div class="league">${esc(c.league)}</div>` : ""}
         </div>
       </div>
-      <div class="right">
-        <span class="badge ${c.inCwl?"on":""}">${c.inCwl?"In CWL":"Not in CWL"}</span><br>
-        Joined: <b class="num">${c.joined}</b>/${c.slots} assigned<br>
-        Avg weight: <b class="num">${c.avgWeight ? fmt(c.avgWeight) : "—"}</b><br>
-        ${lineupLine}<br>
-        Not registered: <b>${c.unregistered}</b>
-      </div>
+      <span class="badge ${c.inCwl ? "on" : ""}">${c.inCwl ? "In CWL" : "Not in CWL"}</span>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><b>${c.membersInClan}<small style="color:var(--muted);font-size:12px">/50</small></b><span>In clan</span></div>
+      <div class="kpi"><b>${c.lineupSize === null ? "—" : c.lineupSize}</b><span>CWL lineup</span></div>
+      <div class="kpi"><b>${c.avgWeight ? fmt(c.avgWeight) : "—"}</b><span>Avg weight</span></div>
+      <div class="kpi"><b>${c.unregistered}</b><span>Not registered</span></div>
+    </div>
+    <div class="progress">
+      <div class="lbl"><span>Placed <b>${c.assigned}</b> / ${c.slots}</span><span>Joined <b style="color:var(--green)">${c.joined}</b></span></div>
+      <div class="ptrack"><i class="a" style="width:${pct(c.assigned)}%"></i><i class="j" style="width:${pct(c.joined)}%"></i></div>
     </div>
     <div class="scroll"><table>
       <thead><tr><th>#</th><th>Member</th><th>TH</th><th>Weight</th><th>Status</th></tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
-    <div class="foot"><span>Live from the game</span><a href="${gameLink(c.tag)}" target="_blank" rel="noopener">Open in Game</a></div>
+    <div class="foot"><span>Live from the game</span><a class="btn primary" href="${gameLink(c.tag)}" target="_blank" rel="noopener">Open in game</a></div>
+  </article>`;
+}
+
+function render(){
+  const q = $("q").value.trim().toLowerCase();
+  const html = DATA.map(c => card(c, q)).join("");
+  $("grid").innerHTML = html || `<div class="err" style="border-color:var(--line);color:var(--muted);background:none">No player matches “${esc(q)}”. Not registered yet? <a href="#register" onclick="openReg();return false" style="color:var(--accent2)">Register now</a>.</div>`;
+}
+
+async function loadClans(){
+  try{
+    const d = await api("/api/clans");
+    const [y, mo] = String(d.month).split("-").map(Number);
+    if(y && mo) $("month").textContent = new Date(y, mo - 1, 1).toLocaleString("en-US", {month:"long", year:"numeric"});
+    DATA = d.clans;
+    const sum = k => DATA.reduce((a, c) => a + (c[k] || 0), 0);
+    $("stCwl").innerHTML = `${DATA.filter(c => c.inCwl).length}<small>/${DATA.length}</small>`;
+    $("stAssigned").textContent = fmt(sum("assigned"));
+    $("stJoined").textContent = fmt(sum("joined"));
+    $("stOpen").textContent = fmt(DATA.reduce((a, c) => a + Math.max(0, (c.slots || 0) - c.assigned), 0));
+    render();
+  }catch(e){
+    $("grid").innerHTML = '<div class="err">Could not load clans: ' + esc(e.message) + '</div>';
+  }
+}
+
+$("q").addEventListener("input", render);
+document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+  FILTER = b.dataset.f;
+  document.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x === b));
+  render();
+}));
+
+/* ================= STATUS ================= */
+function statusChips(reg, playerClanTag){
+  if(reg === undefined) return '<span class="st r">Status unavailable</span>';
+  if(!reg) return '<span class="st x">Not registered</span>';
+  if(!reg.assignedClan) return '<span class="st r">Registered · waiting to be placed</span>';
+  const joined = reg.assignedClan.joined ?? (playerClanTag === reg.assignedClan.tag);
+  return joined
+    ? `<span class="st j">● Joined ${esc(reg.assignedClan.name)}</span>`
+    : `<span class="st p">Placed in ${esc(reg.assignedClan.name)}</span>`;
+}
+
+function playerCard({name, tag, th, clanName, chips, side = ""}){
+  return `<div class="pcard">
+    ${th >= 9 && th <= 19 ? `<img class="thimg" src="/img/th/th${th}.png" alt="TH${th}">` : `<span class="thchip st r">TH${esc(th)}</span>`}
+    <div class="info"><b>${esc(name)}</b><small>${esc(tag)} · TH${esc(th)}${clanName ? " · " + esc(clanName) : ""}</small><div class="stline">${chips}</div></div>
+    ${side ? `<div class="side">${side}</div>` : ""}
   </div>`;
 }
 
-function setRegMessage(message, kind=""){
-  $("msg").className = "msg" + (kind ? " " + kind : "");
-  $("msg").textContent = message;
-}
-
-function updateRegisterButton(){
-  const methodReady = registrationMethod === "discord"
-    ? !!DISCORD_USER
-    : registrationMethod === "guest" && !!$("apiToken").value.trim();
-  $("go").disabled = !PLAYER_ACCOUNT || !methodReady || registrationComplete;
-}
-
-function updateDiscordControls(){
-  if(DISCORD_USER){
-    $("discordTitle").textContent = "Discord is connected";
-    $("discordHelp").textContent = `Signed in as ${DISCORD_USER.username}. You can register with Discord or choose guest verification.`;
-    $("discordSignIn").textContent = registrationMethod === "discord" ? "Discord selected" : "Use Discord";
-    $("discordSignOut").hidden = false;
-    $("discordChoiceTitle").textContent = "Register with Discord";
-    $("discordChoiceHelp").textContent = `Use the signed-in account: ${DISCORD_USER.username}.`;
-  }else{
-    $("discordTitle").textContent = "Have Discord?";
-    $("discordHelp").textContent = "Sign in with Discord to register without an in-game token. Guest registration requires player verification.";
-    $("discordSignIn").textContent = "Sign in with Discord";
-    $("discordSignOut").hidden = true;
-    $("discordChoiceTitle").textContent = "Sign in with Discord";
-    $("discordChoiceHelp").textContent = "Sign in to register without a game API token.";
-  }
-  $("discordChoice").classList.toggle("active", registrationMethod === "discord");
-  $("guestChoice").classList.toggle("active", registrationMethod === "guest");
-  $("guestFields").hidden = registrationMethod !== "guest";
-  $("weightFields").hidden = !registrationMethod;
-  updateRegisterButton();
-}
-
-function chooseDiscord(){
-  if(!DISCORD_USER){
-    try{ sessionStorage.setItem("cwl_registration_draft", JSON.stringify({tag:$("tag").value,weight:$("weight").value})); }catch{}
-    window.location.assign("/api/auth/discord");
-    return;
-  }
-  registrationMethod = "discord";
-  $("apiToken").value = "";
-  setRegMessage(PLAYER_ACCOUNT ? "Discord registration selected." : "Find your player tag to continue.");
-  updateDiscordControls();
-}
-
-function chooseGuest(){
-  registrationMethod = "guest";
-  setRegMessage(PLAYER_ACCOUNT ? "Enter the in-game API token for this player." : "Find your player tag to continue.");
-  updateDiscordControls();
-  if(PLAYER_ACCOUNT) setTimeout(()=>$("apiToken").focus(),0);
-}
-
-function normalizedTag(value){
-  let tag = String(value || "").trim().toUpperCase().replace(/O/g,"0");
-  if(tag && !tag.startsWith("#")) tag = "#" + tag;
-  return tag;
-}
-
-async function findPlayer(){
-  const tag = $("tag").value.trim();
-  if(!tag){ setRegMessage("Enter your player tag first.","bad"); $("tag").focus(); return; }
-  PLAYER_ACCOUNT = null;
-  registrationComplete = false;
-  $("accountStep").hidden = true;
-  $("registerStep").hidden = true;
-  $("apiToken").value = "";
-  updateRegisterButton();
-  const find = $("find");
-  find.disabled = true;
-  $("tag").disabled = true;
-  find.textContent = "Checking...";
-  setRegMessage("Looking up the player in Clash of Clans...");
-  try{
-    const r = await fetch("/api/player?tag=" + encodeURIComponent(tag), {cache:"no-store"});
-    const d = await r.json();
-    if(!r.ok) throw new Error(d.error || "Could not find that player.");
-    PLAYER_ACCOUNT = d.player;
-    $("accountTh").textContent = "TH" + PLAYER_ACCOUNT.townHall;
-    $("accountName").textContent = PLAYER_ACCOUNT.name;
-    $("accountDetails").textContent = `${PLAYER_ACCOUNT.tag}${PLAYER_ACCOUNT.clan ? " | " + PLAYER_ACCOUNT.clan : " | No clan"}`;
-    $("accountStep").hidden = false;
-    $("registerStep").hidden = false;
-    setRegMessage("Check the name and Town Hall above, then choose a registration method.");
-  }catch(e){
-    setRegMessage(e.message,"bad");
-  }finally{
-    find.disabled = false;
-    $("tag").disabled = false;
-    find.textContent = "Find";
-    updateRegisterButton();
-  }
-}
-
-function openReg(){ $("msg").textContent=""; $("msg").className="msg"; $("ov").classList.add("open"); setTimeout(()=>$("tag").focus(),50); }
-function closeReg(){ $("apiToken").value=""; $("ov").classList.remove("open"); updateRegisterButton(); }
-document.addEventListener("keydown", e => { if(e.key==="Escape") closeReg(); });
-
-async function submitReg(e){
+async function lookupStatus(e){
   e.preventDefault();
-  if(!PLAYER_ACCOUNT) return setRegMessage("Find your player tag before registering.","bad");
-  const apiToken = registrationMethod === "guest" ? $("apiToken").value.trim() : "";
-  const go = $("go");
-  setRegMessage(registrationMethod === "guest" ? "Verifying your player token..." : "Saving your registration...");
-  go.disabled = true;
+  const tag = $("lookTag").value.trim();
+  if(!tag) return $("lookTag").focus();
+  const btn = $("lookBtn"); btn.disabled = true; btn.textContent = "Checking…";
+  $("lookResult").innerHTML = "";
   try{
-    const r = await fetch("/api/register", {
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ tag: PLAYER_ACCOUNT.tag, weight: $("weight").value, method: registrationMethod, apiToken })
-    });
-    const d = await r.json();
-    if(!r.ok) throw new Error(d.error || "Something went wrong");
-    registrationComplete = true;
-    setRegMessage(`Registered ${d.name} (TH${d.th}). Your CWL registration is saved.`,"good");
-    try{ sessionStorage.removeItem("cwl_registration_draft"); }catch{}
+    const d = await api("/api/player?tag=" + encodeURIComponent(tag));
+    const reg = "registration" in d ? d.registration : undefined;
+    let side = "";
+    if(reg === null) side = `<button class="btn primary" onclick="openReg()">Register</button>`;
+    else if(reg && reg.assignedClan && !reg.assignedClan.joined) side = `<a class="btn primary" href="${gameLink(reg.assignedClan.tag)}" target="_blank" rel="noopener">Join clan</a>`;
+    $("lookResult").innerHTML = playerCard({name:d.player.name, tag:d.player.tag, th:d.player.townHall, clanName:d.player.clan, chips:statusChips(reg, d.player.clanTag), side});
   }catch(err){
-    setRegMessage(err.message,"bad");
-  }finally{
-    $("apiToken").value = "";
-    updateRegisterButton();
+    $("lookResult").innerHTML = `<p class="msg bad">${esc(err.message)}</p>`;
+  }finally{ btn.disabled = false; btn.textContent = "Check"; }
+}
+
+/* ================= DISCORD ACCOUNTS ================= */
+let ME = {user:null, accounts:[]};
+
+function accountChips(a){
+  return statusChips(a.registered ? {assignedClan:a.assignedClan} : null, a.clan && a.clan.tag);
+}
+
+function renderMe(){
+  // Status panel on the page
+  if(!ME.user){
+    $("meBody").innerHTML = `<div class="signin-box"><p>Sign in with Discord to see all your linked accounts and register them in one tap.</p>
+      <button class="btn primary discord-btn" onclick="signInDiscord()">Sign in with Discord</button></div>`;
+  }else if(!ME.accounts.length){
+    $("meBody").innerHTML = `<p class="help">Signed in as <b>${esc(ME.user.username)}</b>. No accounts linked yet.</p>
+      <button class="btn primary" style="margin-top:12px" onclick="openReg()">Link an account</button>`;
+  }else{
+    $("meBody").innerHTML = `<p class="help" style="margin:0 0 12px">Signed in as <b>${esc(ME.user.username)}</b>.</p><div class="acc-list">` +
+      ME.accounts.map(a => playerCard({name:a.name, tag:a.tag, th:a.th, clanName:a.clan && a.clan.name, chips:accountChips(a),
+        side: a.registered
+          ? (a.assignedClan && !a.assignedClan.joined ? `<a class="btn primary" href="${gameLink(a.assignedClan.tag)}" target="_blank" rel="noopener">Join clan</a>` : "")
+          : `<button class="btn primary" onclick="openReg()">Register</button>`})).join("") + "</div>";
+  }
+
+  // Modal
+  if(ME.user){
+    $("whoName").textContent = ME.user.username;
+    $("accList").innerHTML = ME.accounts.length
+      ? ME.accounts.map(a => playerCard({name:a.name, tag:a.tag, th:a.th, clanName:a.clan && a.clan.name, chips:accountChips(a),
+          side: (a.registered
+            ? `<span class="st j">✓ Registered</span>`
+            : `<input class="sm" type="number" min="0" max="400000" placeholder="Weight" title="War weight (optional)" data-weight="${esc(a.tag)}" aria-label="War weight for ${esc(a.name)}">
+               <button class="btn primary" onclick="discordRegister('${esc(a.tag)}', this)">Register</button>`)
+            + (a.source === "bot"
+              ? `<small class="help" style="margin:0">Linked via Discord bot</small>`
+              : `<button class="x-btn" onclick="unlinkAccount('${esc(a.tag)}')" title="Unlink this account">Unlink</button>`)})).join("")
+      : '<p class="help">No accounts linked yet. Link one below.</p>';
   }
 }
 
-async function logoutDiscord(){
-  await fetch("/api/auth/session",{method:"POST"}).catch(()=>{});
-  DISCORD_USER = null;
-  if(registrationMethod === "discord") registrationMethod = null;
-  setRegMessage("Signed out of Discord.");
-  updateDiscordControls();
+async function loadMe(){
+  try{ ME = await api("/api/me"); }
+  catch(e){ ME = {user:null, accounts:[]}; }
+  renderMe();
 }
 
-async function initializeRegistration(){
+function setMsg(text, kind = ""){ $("msg").className = "msg" + (kind ? " " + kind : ""); $("msg").textContent = text; }
+
+async function discordRegister(tag, btn){
+  const w = document.querySelector(`[data-weight="${CSS.escape(tag)}"]`);
+  btn.disabled = true; btn.textContent = "Saving…"; setMsg("");
+  try{
+    const d = await api("/api/register", {method:"POST", body:JSON.stringify({tag, method:"discord", weight:w ? w.value : ""})});
+    setMsg(`Registered ${d.name} (TH${d.th}) for CWL.`, "good");
+    await Promise.all([loadMe(), loadClans()]);
+  }catch(e){ setMsg(e.message, "bad"); btn.disabled = false; btn.textContent = "Register"; }
+}
+
+async function linkAccount(e){
+  e.preventDefault();
+  const tag = $("lTag").value.trim(), token = $("lToken").value.trim();
+  if(!tag) return setMsg("Enter the player tag to link.", "bad");
+  if(!token) return setMsg("Paste the in-game API token for this account.", "bad");
+  const btn = $("lGo"); btn.disabled = true; btn.textContent = "Checking with Supercell…"; setMsg("");
+  try{
+    const d = await api("/api/me", {method:"POST", body:JSON.stringify({tag, apiToken:token})});
+    ME.accounts = d.accounts; renderMe();
+    $("lTag").value = "";
+    setMsg(`Linked ${d.name} (TH${d.th}). You can register it above.`, "good");
+  }catch(err){ setMsg(err.message, "bad"); }
+  finally{ $("lToken").value = ""; btn.disabled = false; btn.textContent = "Link account"; }
+}
+
+async function unlinkAccount(tag){
+  if(!confirm(`Unlink ${tag} from your Discord? Its CWL registration stays.`)) return;
+  try{
+    const d = await api("/api/me?tag=" + encodeURIComponent(tag), {method:"DELETE"});
+    ME.accounts = d.accounts; renderMe(); setMsg(`Unlinked ${tag}.`);
+  }catch(e){ setMsg(e.message, "bad"); }
+}
+
+function signInDiscord(){ window.location.assign("/api/auth/discord"); }
+
+async function signOut(){
+  await fetch("/api/auth/session", {method:"POST"}).catch(() => {});
+  ME = {user:null, accounts:[]}; renderMe(); showView("vChoose"); setMsg("Signed out of Discord.");
+}
+
+/* ================= GUEST ================= */
+let GUEST = null;
+
+async function guestFind(){
+  const tag = $("gTag").value.trim();
+  if(!tag){ setMsg("Enter your player tag first.", "bad"); return $("gTag").focus(); }
+  GUEST = null; $("gVerify").hidden = true; $("gPreview").hidden = true;
+  const btn = $("gFind"); btn.disabled = true; btn.textContent = "…"; setMsg("");
+  try{
+    const d = await api("/api/player?tag=" + encodeURIComponent(tag));
+    GUEST = d.player;
+    $("gPreview").innerHTML = playerCard({name:GUEST.name, tag:GUEST.tag, th:GUEST.townHall, clanName:GUEST.clan,
+      chips:statusChips("registration" in d ? d.registration : undefined, GUEST.clanTag)});
+    $("gPreview").hidden = false; $("gVerify").hidden = false;
+    setTimeout(() => $("gToken").focus(), 0);
+  }catch(e){ setMsg(e.message, "bad"); }
+  finally{ btn.disabled = false; btn.textContent = "Find"; }
+}
+
+async function guestRegister(e){
+  e.preventDefault();
+  if(!GUEST) return guestFind();
+  const token = $("gToken").value.trim();
+  if(!token) return setMsg("Paste the in-game API token for this account.", "bad");
+  const btn = $("gGo"); btn.disabled = true; btn.textContent = "Checking with Supercell…"; setMsg("");
+  try{
+    const d = await api("/api/register", {method:"POST", body:JSON.stringify({tag:GUEST.tag, method:"guest", apiToken:token, weight:$("gWeight").value})});
+    setMsg(`Registered ${d.name} (TH${d.th}) for CWL. A leader will place you soon.`, "good");
+    loadClans();
+  }catch(err){ setMsg(err.message, "bad"); }
+  finally{ $("gToken").value = ""; btn.disabled = false; btn.textContent = "Register for CWL"; }
+}
+
+$("gTag").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); guestFind(); } });
+$("gTag").addEventListener("input", () => {
+  if(GUEST && normalizedTag($("gTag").value) !== GUEST.tag){ GUEST = null; $("gVerify").hidden = true; $("gPreview").hidden = true; }
+});
+
+/* ================= MODAL ================= */
+function showView(id){
+  ["vChoose","vGuest","vDiscord"].forEach(v => $(v).hidden = v !== id);
+}
+function openReg(){
+  setMsg("");
+  showView(ME.user ? "vDiscord" : "vChoose");
+  $("ov").classList.add("open");
+}
+function closeReg(){
+  $("gToken").value = ""; $("lToken").value = "";
+  $("ov").classList.remove("open");
+  if(location.hash === "#register") history.replaceState({}, "", location.pathname + location.search);
+}
+document.addEventListener("keydown", e => { if(e.key === "Escape" && $("ov").classList.contains("open")) closeReg(); });
+
+/* ================= START ================= */
+async function start(){
   const params = new URLSearchParams(location.search);
   const connected = params.get("discord") === "connected";
   const authError = params.get("auth_error");
-  let draft = null;
-  if(connected || authError){
-    try{ draft = JSON.parse(sessionStorage.getItem("cwl_registration_draft") || "null"); }catch{}
-  }
-  try{
-    const r = await fetch("/api/auth/session",{cache:"no-store"});
-    const d = await r.json();
-    DISCORD_USER = d.user || null;
-  }catch{ DISCORD_USER = null; }
-  if(connected && DISCORD_USER) registrationMethod = "discord";
-  if(draft){
-    $("tag").value = draft.tag || "";
-    $("weight").value = draft.weight || "";
-    try{ sessionStorage.removeItem("cwl_registration_draft"); }catch{}
-  }
-  updateDiscordControls();
-  if(connected || authError){
+  await loadMe();
+  if(connected || authError || location.hash === "#register"){
     openReg();
-    if($("tag").value.trim()) await findPlayer();
     const errors = {
-      discord_not_configured:"Discord sign-in is not configured yet. You can continue as a guest if Clash token verification is available.",
-      discord_cancelled:"Discord sign-in was cancelled. Choose guest registration or try again.",
+      discord_not_configured:"Discord sign-in isn't set up yet. You can register as a guest.",
+      discord_cancelled:"Discord sign-in was cancelled.",
       discord_state:"Discord sign-in expired. Please try again.",
       discord_issuer:"Discord sign-in could not be confirmed. Please try again.",
       discord_token_exchange:"Discord could not complete sign-in. Please try again.",
       discord_profile:"Could not read your Discord account. Please try again.",
       discord_failed:"Discord sign-in failed. Please try again.",
     };
-    if(authError) setRegMessage(errors[authError] || "Discord sign-in failed. Please try again.","bad");
-    if(connected && !DISCORD_USER) setRegMessage("Discord sign-in could not be confirmed. Please try again or register as a guest.","bad");
-    history.replaceState({},"",location.pathname + location.hash);
+    if(authError) setMsg(errors[authError] || "Discord sign-in failed. Please try again.", "bad");
+    else if(connected && ME.user) setMsg(ME.accounts.length ? "Signed in. Pick the accounts to register." : "Signed in. Link your first account below.", "good");
+    else if(connected) setMsg("Discord sign-in could not be confirmed. Please try again or register as a guest.", "bad");
+    if(connected || authError) history.replaceState({}, "", location.pathname + "#register");
   }
 }
 
-$("tag").addEventListener("input",()=>{
-  if(PLAYER_ACCOUNT && normalizedTag($("tag").value) !== PLAYER_ACCOUNT.tag){
-    PLAYER_ACCOUNT = null;
-    registrationMethod = null;
-    registrationComplete = false;
-    $("accountStep").hidden = true;
-    $("registerStep").hidden = true;
-    $("apiToken").value = "";
-    setRegMessage("");
-    updateDiscordControls();
-  }
-});
-$("tag").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();findPlayer();}});
-$("apiToken").addEventListener("input",updateRegisterButton);
-
-load();
-initializeRegistration().then(() => {
-  if(location.hash === "#register" && !$("ov").classList.contains("open")) openReg();
-});
+loadClans();
+start();
 </script>
 </body>
 </html>

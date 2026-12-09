@@ -20,3 +20,19 @@ alter table registrations add column if not exists ownership_verified_at timesta
 
 -- Only your server (using the service key) touches this table.
 alter table registrations enable row level security;
+
+-- Discord account links: which Discord user owns which Clash of Clans account.
+-- A row is only written after the player proves ownership with the in-game API token.
+-- One player tag belongs to one Discord user; re-verifying moves the link to the new owner.
+create table if not exists player_links (
+  player_tag       text primary key,
+  discord_id       text not null,
+  discord_username text,
+  name             text,
+  town_hall        int,
+  source           text not null default 'api_token',
+  verified_at      timestamptz not null default now(),
+  created_at       timestamptz not null default now()
+);
+create index if not exists player_links_discord_id_idx on player_links (discord_id);
+alter table player_links enable row level security;

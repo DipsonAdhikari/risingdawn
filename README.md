@@ -15,7 +15,7 @@ No npm packages needed. Frontend is plain HTML, backend is Vercel serverless fun
 2. SQL Editor -> paste the contents of `schema.sql` -> Run
 3. Project Settings -> API: copy the **Project URL** and the **service_role** key (keep it secret)
 
-If the database already exists, run `schema.sql` again so it adds the Discord and ownership-verification columns.
+If the database already exists, run `schema.sql` again. It is safe to re-run and adds anything missing, including the `player_links` table used for Discord account linking.
 
 ### 3. Your clans
 - CWL clans: edit `api/_lib/config.js`.
@@ -46,8 +46,9 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 - `/api/family`: live level, members, Capital Hall and war wins for the family clans (cached 5 min); the page falls back to static names and badges if it fails
 - `public/site.css`: shared header, footer and theme; `public/brand.js`: name, Discord link and colors
 - `public/img/`: game art (Town Halls, heroes, icons) from the Clash of Clans Fandom wiki, and clan badges
-- `/api/player`: checks a player tag and returns the in-game name, Town Hall and clan for confirmation
-- `/api/register`: saves registration after Discord sign-in or guest player-token verification
+- `/api/player`: checks a player tag and returns the in-game name, Town Hall, clan and this month's CWL registration status
+- `/api/me`: the signed-in Discord user's linked accounts (GET), link an account with its in-game API token (POST), unlink (DELETE)
+- `/api/register`: saves a registration. Discord registration only works for accounts linked to that Discord user; guest registration verifies the in-game API token every time (and also links the account if the player is signed in with Discord)
 - `/api/auth/discord`: Discord OAuth sign-in using a state check, PKCE, and a signed HttpOnly session cookie
 - `/api/clans`: for each clan, reads live data from the Clash API and joins it with your assigned players ("Joined" = player is actually in the clan)
 - `/api/staff`: password-protected list / assign / delete
@@ -65,3 +66,29 @@ Tags, weights (`181k`) and Discord usernames are read from each line; names and 
 The `discord` username column is included in `schema.sql` and is used for staff contact information.
 
 If you have an older database, run the migration statements in `schema.sql` so the new auth method and ownership verification fields can be saved.
+
+## Discord account linking
+A Discord sign-in only proves who the Discord user is, not which Clash accounts they own. So each account is linked once:
+the player signs in with Discord, enters the player tag and in-game API token, and the site checks the token with Supercell.
+The link is stored in the `player_links` table (one Discord user per player tag; re-verifying moves the link). After that,
+the player registers that account for CWL in one tap every month. Tokens are never stored.
+
+### Later: sharing links with the clan's Discord bot
+Don't share the Supabase service key or the bot's database credentials. Either of these gives full access to everything. Safer options:
+1. **The bot reads this site's links.** Add a small read-only endpoint here (e.g. `/api/links?discord_id=`) protected by a
+   separate secret (`BOT_API_KEY`) that only the bot knows.
+2. **The site reads the bot's links (built in, off by default).** The bot developer gives a key that can only `select`
+   the link table (e.g. the anon key plus a Supabase RLS `select` policy on just that table, or a view). Then add in Vercel:
+
+   | Name | Value |
+   |---|---|
+   | `BOT_LINKS_URL` | the bot's Supabase project URL |
+   | `BOT_LINKS_KEY` | the read-only key (never the bot's `service_role` key) |
+   | `BOT_LINKS_TABLE` | the link table or view name (default `links`) |
+   | `BOT_LINKS_DISCORD_COL` | column with the Discord user ID (default `discord_id`) |
+   | `BOT_LINKS_TAG_COL` | column with the player tag, with or without `#` (default `player_tag`) |
+
+   Bot-linked accounts then appear in the player's account list and can register in one tap (`auth_method` = `discord_bot`).
+   Only turn this on if the bot also checks ownership (API token), since a bot link is trusted as proof.
+3. **One shared table.** Both use the same `player_links` table, with the bot given its own restricted database role.
+Agree on one rule for ownership (API token check) so links from either side can be trusted.

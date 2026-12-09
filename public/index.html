@@ -67,14 +67,21 @@
   .loot::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(245,192,74,.18),transparent 70%)}
   .loot h3{margin:0 0 4px;font-family:var(--display);font-weight:400;font-size:24px;letter-spacing:.02em}
   .loot > p{margin:0 0 18px;color:var(--muted);font-size:13px}
-  .loot-row{display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
-  .loot-row .lbl{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
-  .loot-row .lbl small{display:block;font-weight:600;color:var(--muted);text-transform:none;letter-spacing:0;font-size:12px;margin-top:2px}
-  .loot-row.win .lbl{color:var(--green)} .loot-row.lose .lbl{color:var(--accent2)}
-  .res{display:flex;gap:14px;flex-wrap:wrap}
-  .res span{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:15px}
-  .res img{width:24px;height:24px;object-fit:contain}
-  .loot .note{margin:10px 0 0;font-size:11px;color:var(--muted)}
+  .rewards{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 18px}
+  @media (max-width:520px){ .rewards{grid-template-columns:repeat(3,1fr)} }
+  .rewards figure{margin:0;text-align:center;padding:10px 4px 8px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+  .rewards img{width:36px;height:36px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+  .rewards figcaption{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.2}
+  .outcomes{display:grid;gap:10px}
+  .oc{display:grid;grid-template-columns:52px 1fr 48px;gap:12px;align-items:center}
+  .oc span{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+  .oc b{font-family:var(--display);font-weight:400;font-size:22px;text-align:right}
+  .meter{height:12px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+  .meter i{display:block;height:100%;border-radius:99px}
+  .oc.win span,.oc.win b{color:var(--green)} .oc.win i{background:linear-gradient(90deg,#16a34a,var(--green))}
+  .oc.draw span,.oc.draw b{color:var(--gold)} .oc.draw i{background:linear-gradient(90deg,#ca8a04,var(--gold))}
+  .oc.lose span,.oc.lose b{color:var(--accent2)} .oc.lose i{background:linear-gradient(90deg,#c2410c,var(--accent))}
+  .loot .note{margin:14px 0 0;font-size:11px;color:var(--muted)}
 
   .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:44px}
   @media (max-width:980px){ .steps{grid-template-columns:repeat(2,1fr)} }
@@ -90,12 +97,15 @@
   .callout img{width:40px;height:40px;object-fit:contain;flex:none}
 
   /* ---------- town halls ---------- */
-  .th-strip{display:flex;gap:10px;overflow-x:auto;padding:20px 4px 18px;margin-top:26px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-  .th-card{flex:0 0 118px;scroll-snap-align:start;text-align:center;padding:12px 8px 10px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.04),transparent);border:1px solid transparent;transition:transform .2s,border-color .2s,background .2s}
+  .th-strip{display:flex;gap:8px;overflow-x:auto;padding:20px 4px 18px;margin-top:26px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+  .th-card{flex:1 0 92px;scroll-snap-align:start;text-align:center;padding:12px 8px 10px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.04),transparent);border:1px solid transparent;transition:transform .2s,border-color .2s,background .2s}
   .th-card:hover{transform:translateY(-6px);border-color:var(--line);background:linear-gradient(180deg,rgba(240,138,36,.12),transparent)}
-  .th-card img{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
+  .th-card img{width:min(96px,100%);height:88px;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
   .th-card b{display:block;font-family:var(--display);font-weight:400;font-size:18px;margin-top:6px;color:var(--gold)}
-  .th-card code{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+  a.th-card{text-decoration:none;color:inherit}
+  .th-card .get{display:block;margin-top:6px;font-size:11px;font-weight:800;color:#1a0f03;background:var(--accent);border-radius:99px;padding:4px 8px}
+  .th-card.off .get{background:rgba(255,255,255,.08);color:var(--muted);font-weight:600}
+  .th-card.off{cursor:default}
   .th-tip{display:inline-flex;gap:10px;align-items:center;margin-top:6px;padding:10px 16px;border-radius:12px;background:rgba(245,192,74,.08);border:1px solid rgba(245,192,74,.35);color:#f4dfb0;font-size:14px}
   .th-tip code{background:rgba(0,0,0,.35);padding:2px 7px;border-radius:6px;color:var(--gold)}
 
@@ -144,7 +154,7 @@
   /* ---------- CWL ---------- */
   .cwl{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:center;background:linear-gradient(135deg,#2a1a0b,#150f0a 60%);border:1px solid rgba(240,138,36,.35);border-radius:28px;padding:40px;overflow:hidden}
   @media (max-width:860px){ .cwl{grid-template-columns:1fr;padding:26px;text-align:center} .cwl .ctas{justify-content:center} .cwl .lead{margin:0 auto} }
-  .cwl-art{border-radius:18px;box-shadow:0 20px 40px rgba(0,0,0,.5);transform:rotate(-2deg);width:100%;max-width:440px;justify-self:center}
+  .cwl-art{width:100%;max-width:380px;justify-self:center;filter:drop-shadow(0 24px 30px rgba(0,0,0,.6))}
   .cwl ul{list-style:none;padding:0;margin:18px 0 24px;display:grid;gap:10px}
   .cwl li{display:flex;gap:10px;align-items:flex-start;color:#dccfbe;font-size:15px;text-align:left}
   .cwl li i{flex:none;font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1a0f03;font-weight:800;font-size:13px}
@@ -190,6 +200,7 @@
     </a>
     <nav class="site-nav" id="siteNav">
       <a href="#fwa">What is FWA</a>
+      <a href="#bases">Bases</a>
       <a href="#clans">Our Clans</a>
       <a href="#rules">Rules</a>
       <a href="/lazy-cwl">Lazy CWL</a>
@@ -241,24 +252,21 @@
       </div>
       <div class="loot rv">
         <h3>What a war pays</h3>
-        <p>Typical haul per player, according to FWA</p>
-        <div class="loot-row win">
-          <div class="lbl">Win<small>100% war bonus</small></div>
-          <div class="res">
-            <span><img src="/img/icons/gold.png" alt="Gold">~2M</span>
-            <span><img src="/img/icons/elixir.png" alt="Elixir">~2M</span>
-            <span><img src="/img/icons/dark-elixir.png" alt="Dark Elixir">~10k</span>
-          </div>
+        <p>Every war fills your Clan Castle with a war bonus:</p>
+        <div class="rewards">
+          <figure><img src="/img/icons/gold.png" alt=""><figcaption>Gold</figcaption></figure>
+          <figure><img src="/img/icons/elixir.png" alt=""><figcaption>Elixir</figcaption></figure>
+          <figure><img src="/img/icons/dark-elixir.png" alt=""><figcaption>Dark Elixir</figcaption></figure>
+          <figure><img src="/img/icons/shiny-ore.png" alt=""><figcaption>Shiny Ore</figcaption></figure>
+          <figure><img src="/img/icons/glowy-ore.png" alt=""><figcaption>Glowy Ore</figcaption></figure>
+          <figure><img src="/img/icons/starry-ore.png" alt=""><figcaption>Starry Ore</figcaption></figure>
         </div>
-        <div class="loot-row lose">
-          <div class="lbl">Lose<small>40% war bonus</small></div>
-          <div class="res">
-            <span><img src="/img/icons/gold.png" alt="Gold">~500k</span>
-            <span><img src="/img/icons/elixir.png" alt="Elixir">~500k</span>
-            <span><img src="/img/icons/dark-elixir.png" alt="Dark Elixir">~2.5k</span>
-          </div>
+        <div class="outcomes">
+          <div class="oc win"><span>Win</span><div class="meter"><i style="width:100%"></i></div><b>100%</b></div>
+          <div class="oc draw"><span>Draw</span><div class="meter"><i style="width:75%"></i></div><b>75%</b></div>
+          <div class="oc lose"><span>Lose</span><div class="meter"><i style="width:50%"></i></div><b>50%</b></div>
         </div>
-        <p class="note">Amounts vary with clan level and Town Hall level.</p>
+        <p class="note">Share of the full war bonus you receive. The amounts depend on your Town Hall level and the clan's level.</p>
       </div>
     </div>
 
@@ -280,13 +288,13 @@
 </section>
 
 <!-- ================= TOWN HALLS ================= -->
-<section class="sec">
+<section class="sec" id="bases">
   <div class="wrap center">
     <span class="eyebrow rv">Every Town Hall</span>
     <h2 class="title rv">A base for <span>every Town Hall</span></h2>
-    <p class="lead rv">Every Town Hall level has its own FWA war base. Use the one that matches your Town Hall.</p>
+    <p class="lead rv">Every Town Hall level has its own FWA war base. Tap your Town Hall to open the base in Clash of Clans, then save it as your war base.</p>
     <div class="th-strip rv" id="thStrip"></div>
-    <div class="th-tip rv">⚡ Just upgraded? Update your FWA base right away: <code>!th18</code> <code>!th17</code> <code>!th16</code> …</div>
+    <div class="th-tip rv">⚡ Just upgraded? Copy your new Town Hall's base right away. On Discord, <code>!th19</code> <code>!th18</code> <code>!th17</code> … give the same links.</div>
   </div>
 </section>
 
@@ -316,7 +324,7 @@
         <p>Your FWA base must always be your active war base, <b>unless</b> we are against a blacklisted clan.</p></div></div>
       <div class="rule rv"><div class="ico"><img src="/img/th/th18.png" alt="" loading="lazy"></div><div>
         <h4>Upgraded your Town Hall?</h4>
-        <p>Update your FWA base to the new level right away: <code>!th18</code>, <code>!th17</code>, <code>!th16</code>, etc.</p></div></div>
+        <p>Update your FWA base to the new level right away. <a href="#bases" style="color:var(--accent2)">Get the base here</a>, or use <code>!th19</code>, <code>!th18</code>, … on Discord.</p></div></div>
       <div class="rule rv"><div class="ico"><img src="/img/icons/clan-castle.png" alt="" loading="lazy"></div><div>
         <h4>You get what you give</h4>
         <p>There are no donation requirements, but don't expect others to donate to you if you don't donate back.</p></div></div>
@@ -342,7 +350,7 @@
 <section class="sec" id="cwl">
   <div class="wrap">
     <div class="cwl rv">
-      <img class="cwl-art" src="/img/art/war-league.jpg" alt="Clan War League" loading="lazy">
+      <img class="cwl-art" src="/img/heroes/minion-prince.png" alt="" loading="lazy">
       <div>
         <span class="eyebrow">Every month</span>
         <h2 class="title">Lazy <span>CWL</span></h2>
@@ -426,10 +434,28 @@ const bare = tag => tag.replace("#", "");
 const gameLink = tag => "https://link.clashofclans.com/en?action=OpenClanProfile&tag=" + encodeURIComponent(bare(tag));
 const pointsLink = tag => "https://points.fwafarm.com/clan?tag=" + encodeURIComponent(bare(tag));
 
+// Official FWA war base for each Town Hall (opens the layout in Clash of Clans).
+const BASE_IDS = {
+  19: "TH19:WB:AAAABQAAAAMbugbQmbDFt86tj4idslr1",
+  18: "TH18:WB:AAAAJQAAAALLKASwDsXVF63BFVGCd09N",
+  17: "TH17:WB:AAAARQAAAAJU7eUsdnm_apE4k5NcsfGV",
+  16: "TH16:WB:AAAASwAAAAIaYiR6eTikjBQKKW-DD9th",
+  15: "TH15:WB:AAAATwAAAAIY5s_yT-VkOfsue40QhA36",
+  14: "TH14:WB:AAAABQAAAAMboJb_4MI3GMWfUFCwvJYe",
+  13: "TH13:WB:AAAAFQAAAALSSiocDlwn-XkW1yn14ZEa",
+  12: "TH12:WB:AAAABgAAAAMS3Kcskhwx6PVOMiA8pVQa",
+  11: "TH11:WB:AAAAUAAAAAISYEwdxClI33URtcRhZz5O",
+  10: "TH10:WB:AAAAOgAAAAKDJR892p1lPCPfr8UzLitZ",
+};
+const baseLink = id => "https://link.clashofclans.com/en?action=OpenLayout&id=" + encodeURIComponent(id);
+
 // Town Hall strip
-$("thStrip").innerHTML = Array.from({length: 11}, (_, i) => 19 - i).map(n =>
-  `<div class="th-card"><img src="/img/th/th${n}.png" alt="Town Hall ${n}" loading="lazy"><b>TH${n}</b><code>!th${n}</code></div>`
-).join("");
+$("thStrip").innerHTML = Array.from({length: 11}, (_, i) => 19 - i).map(n => {
+  const inner = `<img src="/img/th/th${n}.png" alt="Town Hall ${n}" loading="lazy"><b>TH${n}</b>`;
+  return BASE_IDS[n]
+    ? `<a class="th-card" href="${baseLink(BASE_IDS[n])}" target="_blank" rel="noopener" title="Copy the TH${n} FWA base in Clash of Clans">${inner}<span class="get">Copy base ↗</span></a>`
+    : `<div class="th-card off" title="Ask a leader on Discord for the TH${n} base">${inner}<span class="get">Ask on Discord</span></div>`;
+}).join("");
 
 function clanCard(c, i){
   const v = (x, suffix = "") => x === undefined || x === null ? "—" : esc(x) + suffix;
