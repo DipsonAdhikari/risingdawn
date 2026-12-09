@@ -1,6 +1,6 @@
-# CWL Manager (Clash of Clans)
+# Rising Dawn (Clash of Clans FWA family)
 
-Live clan cards + player registration + staff assignment panel.
+Home page for the Rising Dawn FWA clan family, plus the Lazy CWL registration site and staff panel.
 No npm packages needed. Frontend is plain HTML, backend is Vercel serverless functions.
 
 ## Setup (about 20 minutes)
@@ -18,7 +18,8 @@ No npm packages needed. Frontend is plain HTML, backend is Vercel serverless fun
 If the database already exists, run `schema.sql` again so it adds the Discord and ownership-verification columns.
 
 ### 3. Your clans
-Edit `api/_lib/config.js` and put in your real clan names and tags.
+- CWL clans: edit `api/_lib/config.js`.
+- FWA family clans on the home page: edit `api/_lib/family.js` **and** the `FAMILY_FALLBACK` list in `public/index.html`. Put each clan's badge at `public/img/badges/<slug>.png`.
 
 ### 4. Deploy on Vercel
 1. Put this folder in a GitHub repo
@@ -38,9 +39,13 @@ Edit `api/_lib/config.js` and put in your real clan names and tags.
 
 Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord Developer Portal. Discord registration is unavailable until the three Discord values and `SESSION_SECRET` are configured; guest registration does not use Discord.
 
-4. Deploy. Your site is at `/lazy-cwl`, staff panel at `/staff`.
+4. Deploy. The home page is at `/`, CWL registration at `/lazy-cwl`, staff panel at `/staff`.
 
 ## How it works
+- `/` (`public/index.html`): home page covering FWA, the family clans, clan rules and the Lazy CWL
+- `/api/family`: live level, members, Capital Hall and war wins for the family clans (cached 5 min); the page falls back to static names and badges if it fails
+- `public/site.css`: shared header, footer and theme; `public/brand.js`: name, Discord link and colors
+- `public/img/`: game art (Town Halls, heroes, icons) from the Clash of Clans Fandom wiki, and clan badges
 - `/api/player`: checks a player tag and returns the in-game name, Town Hall and clan for confirmation
 - `/api/register`: saves registration after Discord sign-in or guest player-token verification
 - `/api/auth/discord`: Discord OAuth sign-in using a state check, PKCE, and a signed HttpOnly session cookie

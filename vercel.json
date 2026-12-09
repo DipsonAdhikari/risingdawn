@@ -1,6 +1,8 @@
 {
+  "cleanUrls": true,
   "rewrites": [
-    { "source": "/lazy-cwl", "destination": "/index.html" },
+    { "source": "/lazy-cwl", "destination": "/lazy-cwl.html" },
+    { "source": "/cwl", "destination": "/lazy-cwl.html" },
     { "source": "/staff", "destination": "/staff.html" }
   ]
 }
