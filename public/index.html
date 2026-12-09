@@ -91,16 +91,31 @@
   .step img{width:52px;height:52px;object-fit:contain;margin-bottom:10px}
   .step h4{margin:0 0 6px;font-size:17px}
   .step p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
-  .callout{margin-top:18px;display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:16px;border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.07);font-size:14px;line-height:1.5}
-  .callout b{color:#fecaca}
-  .callout img{width:40px;height:40px;object-fit:contain;flex:none}
-
-  .guide-link{display:flex;gap:16px;align-items:center;margin-top:14px;padding:14px 18px;border-radius:16px;border:1px solid rgba(245,192,74,.35);background:rgba(245,192,74,.06);text-decoration:none;transition:border-color .2s,background .2s}
-  .guide-link:hover{border-color:var(--gold);background:rgba(245,192,74,.1)}
-  .guide-link img{width:44px;height:44px;object-fit:contain;flex:none}
-  .guide-link span{flex:1;font-size:14px;line-height:1.5;color:#e6d9c7}
-  .guide-link i{font-style:normal;font-weight:800;color:var(--gold);white-space:nowrap}
-  @media (max-width:560px){ .guide-link{flex-wrap:wrap} .guide-link i{width:100%;text-align:right} }
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+  @media (max-width:760px){ .duo{grid-template-columns:1fr} }
+  .duo-card{position:relative;display:block;overflow:hidden;padding:24px 24px 24px 190px;min-height:190px;border-radius:20px;border:1px solid var(--dc-line);
+    background:radial-gradient(120% 140% at 0% 100%,var(--dc-glow),transparent 55%),var(--card);text-decoration:none;color:inherit;transition:transform .2s,border-color .2s}
+  .duo-card:hover{transform:translateY(-3px);border-color:var(--dc)}
+  .duo-card.bl{--dc:#f87171;--dc-line:rgba(248,113,113,.35);--dc-glow:rgba(248,113,113,.2)}
+  .duo-card.gd{--dc:var(--gold);--dc-line:rgba(245,192,74,.35);--dc-glow:rgba(245,192,74,.18)}
+  .duo-art{position:absolute;left:14px;bottom:10px;width:160px;height:auto;filter:drop-shadow(0 12px 16px rgba(0,0,0,.55))}
+  .duo-art.ths{width:170px;height:130px}
+  .duo-art.ths img{position:absolute;bottom:0;height:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.55))}
+  .duo-art.ths img:nth-child(1){left:0;width:78px}
+  .duo-art.ths img:nth-child(2){left:40px;width:100px;z-index:2;bottom:18px}
+  .duo-art.ths img:nth-child(3){left:94px;width:82px}
+  .duo-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--dc);border:1px solid var(--dc-line);border-radius:99px;padding:3px 9px}
+  .duo-card h3{margin:10px 0 6px;font-family:var(--display);font-weight:400;font-size:26px;letter-spacing:.02em}
+  .duo-card p{margin:0;color:#d6c9b8;font-size:14px;line-height:1.55}
+  .duo-list{list-style:none;padding:0;margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap}
+  .duo-list li{font-size:13px;font-weight:700;color:#fecaca;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);border-radius:99px;padding:5px 11px}
+  .duo-list li::before{content:"⚔ "}
+  .duo-btn{display:inline-block;margin-top:14px;font-weight:800;font-size:14px;color:#1a0f03;background:linear-gradient(180deg,#ffd77a,var(--gold));padding:9px 16px;border-radius:11px;box-shadow:0 4px 0 #a37a14}
+  @media (max-width:520px){
+    .duo-card{padding:150px 20px 22px}
+    .duo-art{left:50%;top:12px;bottom:auto;transform:translateX(-50%);width:130px}
+    .duo-art.ths{width:170px}
+  }
   .join-steps a{text-decoration:none;color:inherit;transition:border-color .2s}
   .join-steps a:hover{border-color:var(--accent)}
 
@@ -323,15 +338,27 @@
       <div class="step rv"><span class="n">4</span><img src="/img/icons/gold.png" alt="" loading="lazy">
         <h4>Collect the loot</h4><p>Grab the war bonus of resources and ores from your Clan Castle. We war every day, even during CWL, because Lazy CWL runs in separate satellite clans.</p></div>
     </div>
-    <div class="callout rv">
-      <img src="/img/troops/pekka.png" alt="" loading="lazy">
-      <div><b>Matched against a blacklisted clan?</b> That one is a real war. Leaders will announce it. Switch to your normal war base and attack to win.</div>
+    <div class="duo">
+      <article class="duo-card bl rv">
+        <img class="duo-art" src="/img/troops/pekka.png" alt="" loading="lazy">
+        <span class="duo-tag">Exception</span>
+        <h3>Blacklisted clan?</h3>
+        <p>Not every match is a farm war. Against a blacklisted clan it's a real war, and leaders will announce it.</p>
+        <ul class="duo-list">
+          <li>Switch to your real war base</li>
+          <li>Attack to win</li>
+        </ul>
+      </article>
+      <a class="duo-card gd rv" href="/guide">
+        <div class="duo-art ths" aria-hidden="true">
+          <img src="/img/th/th15.png" alt="" loading="lazy"><img src="/img/th/th17.png" alt="" loading="lazy"><img src="/img/th/th19.png" alt="" loading="lazy">
+        </div>
+        <span class="duo-tag">For members</span>
+        <h3>FWA Guide</h3>
+        <p>The FWA war base for every Town Hall, ready to copy, plus the rules every Rising Dawn clan follows.</p>
+        <span class="duo-btn">Open the guide →</span>
+      </a>
     </div>
-    <a class="guide-link rv" href="/guide">
-      <img src="/img/th/th17.png" alt="" loading="lazy">
-      <span><b>Already a member?</b> War bases for every Town Hall and our clan rules are in the FWA Guide.</span>
-      <i>Open guide →</i>
-    </a>
   </div>
 </section>
 
