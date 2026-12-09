@@ -20,7 +20,6 @@
   section{position:relative}
   .sec{padding:90px 0 20px}
   .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2)}
-  .eyebrow::before{content:"";width:22px;height:2px;background:var(--accent);border-radius:2px}
   h2.title{font-family:var(--display);font-weight:400;font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:12px 0 12px;letter-spacing:.01em}
   h2.title span{color:var(--accent)}
   .lead{color:var(--muted);font-size:17px;line-height:1.6;max-width:640px;margin:0}
@@ -96,16 +95,14 @@
   .callout b{color:#fecaca}
   .callout img{width:40px;height:40px;object-fit:contain;flex:none}
 
-  /* ---------- town halls ---------- */
-  .th-strip{display:flex;gap:8px;overflow-x:auto;padding:20px 4px 18px;margin-top:26px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-  .th-card{flex:1 0 92px;scroll-snap-align:start;text-align:center;padding:12px 8px 10px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.04),transparent);border:1px solid transparent;transition:transform .2s,border-color .2s,background .2s}
-  .th-card:hover{transform:translateY(-6px);border-color:var(--line);background:linear-gradient(180deg,rgba(240,138,36,.12),transparent)}
-  .th-card img{width:min(96px,100%);height:88px;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5))}
-  .th-card b{display:block;font-family:var(--display);font-weight:400;font-size:18px;margin-top:6px;color:var(--gold)}
-  a.th-card{text-decoration:none;color:inherit}
-  .th-card .get{display:block;margin-top:6px;font-size:11px;font-weight:800;color:#1a0f03;background:var(--accent);border-radius:99px;padding:4px 8px}
-  .th-card.off .get{background:rgba(255,255,255,.08);color:var(--muted);font-weight:600}
-  .th-card.off{cursor:default}
+  .guide-link{display:flex;gap:16px;align-items:center;margin-top:14px;padding:14px 18px;border-radius:16px;border:1px solid rgba(245,192,74,.35);background:rgba(245,192,74,.06);text-decoration:none;transition:border-color .2s,background .2s}
+  .guide-link:hover{border-color:var(--gold);background:rgba(245,192,74,.1)}
+  .guide-link img{width:44px;height:44px;object-fit:contain;flex:none}
+  .guide-link span{flex:1;font-size:14px;line-height:1.5;color:#e6d9c7}
+  .guide-link i{font-style:normal;font-weight:800;color:var(--gold);white-space:nowrap}
+  @media (max-width:560px){ .guide-link{flex-wrap:wrap} .guide-link i{width:100%;text-align:right} }
+  .join-steps a{text-decoration:none;color:inherit;transition:border-color .2s}
+  .join-steps a:hover{border-color:var(--accent)}
 
   /* ---------- clans ---------- */
   .clans{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
@@ -197,23 +194,6 @@
   .perk img{width:38px;height:38px;object-fit:contain;flex:none}
   .perk b{font-size:14px;line-height:1.35}
 
-  /* ---------- rules ---------- */
-  .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
-  @media (max-width:960px){ .rules{grid-template-columns:repeat(2,1fr)} }
-  @media (max-width:600px){ .rules{grid-template-columns:1fr} }
-  .rule{display:flex;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
-  .rule .ico{flex:none;width:56px;height:56px;border-radius:14px;display:grid;place-items:center;background:rgba(240,138,36,.08);border:1px solid rgba(240,138,36,.22)}
-  .rule .ico img{width:40px;height:40px;object-fit:contain}
-  .rule h4{margin:2px 0 6px;font-size:16px}
-  .rule p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
-  .rule p + p{margin-top:6px}
-  .rule code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:5px;color:var(--gold);font-size:12px}
-  .rule.strike{grid-column:1/-1;border-color:rgba(248,113,113,.45);background:linear-gradient(90deg,rgba(248,113,113,.1),var(--card) 70%)}
-  .rule.strike .ico{background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.35)}
-  .rule.strike h4{color:#fecaca}
-  .strikes{display:flex;gap:6px;margin-top:10px}
-  .strikes i{width:28px;height:8px;border-radius:4px;background:var(--red)}
-
   /* ---------- CWL ---------- */
   .cwl{display:grid;grid-template-columns:.9fr 1.1fr;gap:40px;align-items:center;background:linear-gradient(135deg,#2a1a0b,#150f0a 60%);border:1px solid rgba(240,138,36,.35);border-radius:28px;padding:40px;overflow:hidden}
   @media (max-width:860px){ .cwl{grid-template-columns:1fr;padding:26px;text-align:center} .cwl .ctas{justify-content:center} .cwl .lead{margin:0 auto} }
@@ -243,8 +223,8 @@
   .join .hero-char.r{right:2%;width:min(14vw,160px)}
   @media (max-width:1320px){ .join .hero-char{display:none} }
   .join-steps{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 auto 28px;max-width:760px}
-  .join-steps span{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:14px}
-  .join-steps span i{font-style:normal;color:var(--accent2);font-weight:800}
+  .join-steps span,.join-steps a{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:14px}
+  .join-steps span i,.join-steps a i{font-style:normal;color:var(--accent2);font-weight:800}
 
   /* reveal on scroll */
   .rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
@@ -263,10 +243,9 @@
     </a>
     <nav class="site-nav" id="siteNav">
       <a href="#fwa">What is FWA</a>
-      <a href="#bases">Bases</a>
       <a href="#clans">Our Clans</a>
       <a href="#giveaways">Giveaways</a>
-      <a href="#rules">Rules</a>
+      <a href="/guide">FWA Guide</a>
       <a href="/lazy-cwl">Lazy CWL</a>
     </nav>
     <div class="nav-cta">
@@ -348,16 +327,11 @@
       <img src="/img/troops/pekka.png" alt="" loading="lazy">
       <div><b>Matched against a blacklisted clan?</b> That one is a real war. Leaders will announce it. Switch to your normal war base and attack to win.</div>
     </div>
-  </div>
-</section>
-
-<!-- ================= TOWN HALLS ================= -->
-<section class="sec" id="bases">
-  <div class="wrap center">
-    <span class="eyebrow rv">Every Town Hall</span>
-    <h2 class="title rv">A base for <span>every Town Hall</span></h2>
-    <p class="lead rv">Every Town Hall level has its own FWA war base. Tap your Town Hall to open the base in Clash of Clans, then save it as your war base.</p>
-    <div class="th-strip rv" id="thStrip"></div>
+    <a class="guide-link rv" href="/guide">
+      <img src="/img/th/th17.png" alt="" loading="lazy">
+      <span><b>Already a member?</b> War bases for every Town Hall and our clan rules are in the FWA Guide.</span>
+      <i>Open guide →</i>
+    </a>
   </div>
 </section>
 
@@ -420,42 +394,6 @@
   </div>
 </section>
 
-<!-- ================= RULES ================= -->
-<section class="sec" id="rules">
-  <div class="wrap">
-    <div class="center">
-      <span class="eyebrow rv">Clan rules</span>
-      <h2 class="title rv">How we <span>play</span></h2>
-      <p class="lead rv">A few simple rules keep every war in sync and every member getting loot. They apply in all Rising Dawn clans.</p>
-    </div>
-    <div class="rules">
-      <div class="rule rv"><div class="ico"><img src="/img/icons/shield.png" alt="" loading="lazy"></div><div>
-        <h4>FWA base always on</h4>
-        <p>Your FWA base must always be your active war base, <b>unless</b> we are against a blacklisted clan.</p></div></div>
-      <div class="rule rv"><div class="ico"><img src="/img/th/th18.png" alt="" loading="lazy"></div><div>
-        <h4>Upgraded your Town Hall?</h4>
-        <p>Update your FWA base to the new level right away. <a href="#bases" style="color:var(--accent2)">Get the base for your Town Hall here.</a></p></div></div>
-      <div class="rule rv"><div class="ico"><img src="/img/icons/clan-castle.png" alt="" loading="lazy"></div><div>
-        <h4>You get what you give</h4>
-        <p>There are no donation requirements, but don't expect others to donate to you if you don't donate back.</p></div></div>
-      <div class="rule rv"><div class="ico"><img src="/img/icons/trophy.png" alt="" loading="lazy"></div><div>
-        <h4>Stay 3 hours after war</h4>
-        <p>Remain in the clan for at least three hours after a war ends, for sync.</p>
-        <p>Need to leave? Tell a leader so we can fill your spot.</p></div></div>
-      <div class="rule rv"><div class="ico"><img src="/img/icons/raid-medal.png" alt="" loading="lazy"></div><div>
-        <h4>Finish your district</h4>
-        <p>If you start attacking a Capital district, finish it.</p></div></div>
-      <div class="rule rv"><div class="ico"><img src="/img/icons/elixir.png" alt="" loading="lazy"></div><div>
-        <h4>Don't steal districts</h4>
-        <p>Leave districts others have started, unless they're out of attacks or haven't attacked for 5 minutes (AFK).</p></div></div>
-      <div class="rule strike rv"><div class="ico"><img src="/img/troops/pekka.png" alt="" loading="lazy"></div><div>
-        <h4>Three strikes, four weeks out</h4>
-        <p>Strikes come from things like having your war base enabled in FWA wars or not following the attack plan. Three strikes means a four-week ban from our clans.</p>
-        <div class="strikes" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
-    </div>
-  </div>
-</section>
-
 <!-- ================= LAZY CWL ================= -->
 <section class="sec" id="cwl">
   <div class="wrap">
@@ -510,7 +448,7 @@
       <div class="join-steps">
         <span><i>1</i> Join our Discord</span>
         <span><i>2</i> Apply for a clan</span>
-        <span><i>3</i> Set your FWA base</span>
+        <a href="/guide#bases"><i>3</i> Set your FWA base</a>
         <span><i>4</i> Farm loot</span>
       </div>
       <a class="btn primary" style="font-size:17px;padding:15px 30px" data-discord href="#" target="_blank" rel="noopener">Join Rising Dawn on Discord</a>
@@ -522,7 +460,7 @@
   <div class="f-top">
     <div class="f-brand"><img data-logo src="/logo.png" alt="">Rising Dawn</div>
     <nav class="f-links">
-      <a href="#fwa">FWA</a><a href="#clans">Clans</a><a href="#giveaways">Giveaways</a><a href="#rules">Rules</a>
+      <a href="#fwa">FWA</a><a href="#clans">Clans</a><a href="#giveaways">Giveaways</a><a href="/guide">FWA Guide</a>
       <a href="/lazy-cwl">Lazy CWL</a><a data-discord href="#" target="_blank" rel="noopener">Discord</a><a href="/staff">Staff</a>
     </nav>
   </div>
@@ -551,29 +489,6 @@ const fmt = n => Number(n).toLocaleString("en-US");
 const bare = tag => tag.replace("#", "");
 const gameLink = tag => "https://link.clashofclans.com/en?action=OpenClanProfile&tag=" + encodeURIComponent(bare(tag));
 const pointsLink = tag => "https://points.fwafarm.com/clan?tag=" + encodeURIComponent(bare(tag));
-
-// Official FWA war base for each Town Hall (opens the layout in Clash of Clans).
-const BASE_IDS = {
-  19: "TH19:WB:AAAABQAAAAMbugbQmbDFt86tj4idslr1",
-  18: "TH18:WB:AAAAJQAAAALLKASwDsXVF63BFVGCd09N",
-  17: "TH17:WB:AAAARQAAAAJU7eUsdnm_apE4k5NcsfGV",
-  16: "TH16:WB:AAAASwAAAAIaYiR6eTikjBQKKW-DD9th",
-  15: "TH15:WB:AAAATwAAAAIY5s_yT-VkOfsue40QhA36",
-  14: "TH14:WB:AAAABQAAAAMboJb_4MI3GMWfUFCwvJYe",
-  13: "TH13:WB:AAAAFQAAAALSSiocDlwn-XkW1yn14ZEa",
-  12: "TH12:WB:AAAABgAAAAMS3Kcskhwx6PVOMiA8pVQa",
-  11: "TH11:WB:AAAAUAAAAAISYEwdxClI33URtcRhZz5O",
-  10: "TH10:WB:AAAAOgAAAAKDJR892p1lPCPfr8UzLitZ",
-};
-const baseLink = id => "https://link.clashofclans.com/en?action=OpenLayout&id=" + encodeURIComponent(id);
-
-// Town Hall strip
-$("thStrip").innerHTML = Array.from({length: 11}, (_, i) => 19 - i).map(n => {
-  const inner = `<img src="/img/th/th${n}.png" alt="Town Hall ${n}" loading="lazy"><b>TH${n}</b>`;
-  return BASE_IDS[n]
-    ? `<a class="th-card" href="${baseLink(BASE_IDS[n])}" target="_blank" rel="noopener" title="Copy the TH${n} FWA base in Clash of Clans">${inner}<span class="get">Copy base ↗</span></a>`
-    : `<div class="th-card off" title="Ask a leader on Discord for the TH${n} base">${inner}<span class="get">Ask on Discord</span></div>`;
-}).join("");
 
 // How each clan plays. Keyed by slug (see api/_lib/family.js).
 const TIERS = [

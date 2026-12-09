@@ -43,7 +43,8 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 4. Deploy. The home page is at `/`, CWL registration at `/lazy-cwl`, staff panel at `/staff`.
 
 ## How it works
-- `/` (`public/index.html`): home page covering FWA, the family clans, clan rules and the Lazy CWL
+- `/` (`public/index.html`): home page covering FWA, the family clans, giveaways, the Lazy CWL and Discord
+- `/guide` (`public/guide.html`): member guide with the FWA war base link for each Town Hall (`BASE_IDS`) and the clan rules
 - `/api/family`: live level, members, Capital Hall and war wins for the family clans (cached 5 min); the page falls back to static names and badges if it fails
 - `public/site.css`: shared header, footer and theme; `public/brand.js`: name, Discord link and colors
 - `public/img/`: game art (Town Halls, heroes, icons) from the Clash of Clans Fandom wiki, and clan badges
