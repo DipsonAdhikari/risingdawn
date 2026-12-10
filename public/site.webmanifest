@@ -1,0 +1,13 @@
+{
+  "name": "Rising Dawn",
+  "short_name": "Rising Dawn",
+  "start_url": "/tracker",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d0a07",
+  "theme_color": "#0d0a07",
+  "icons": [
+    { "src": "/logo.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

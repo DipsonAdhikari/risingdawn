@@ -1,7 +1,7 @@
 # Rising Dawn (Clash of Clans FWA family)
 
 Home page for the Rising Dawn FWA clan family, plus the Lazy CWL registration site and staff panel.
-No npm packages needed. Frontend is plain HTML, backend is Vercel serverless functions.
+The only npm package is `web-push` (for notifications); Vercel installs it by itself. Frontend is plain HTML, backend is Vercel serverless functions.
 
 ## Setup (about 20 minutes)
 
@@ -46,6 +46,7 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 ## How it works
 - `/` (`public/index.html`): home page covering FWA, the family clans, giveaways, the Lazy CWL and Discord
 - `/commands` (`public/commands.html`): searchable list of Dusk bot commands; see "Dusk commands page" below
+- `/tracker` (`public/tracker.html`): upgrade tracker, war alerts and notification settings; see "Village tracker and alerts" below
 - `/guide` (`public/guide.html`): member guide with the FWA war base link for each Town Hall (`BASE_IDS`) and the clan rules
 - `/api/family`: live level, members, Capital Hall and war wins for the family clans (cached 5 min); the page falls back to static names and badges if it fails
 - `public/site.css`: shared header, footer and theme; `public/brand.js`: name, Discord link and colors
@@ -78,6 +79,35 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 - Season reset: unassign everyone, or delete all registrations, each behind a typed confirmation.
 
 If you have an older database, run the migration statements in `schema.sql` so the new auth method and ownership verification fields can be saved.
+
+## Village tracker and alerts (`/tracker`)
+Members who sign in with Discord can turn on two kinds of alert:
+- **War alerts**: when war starts (24 hours left) and when 12 hours are left, for every linked account. CWL wars too.
+- **Upgrade alerts**: the member pastes their village data from the game (Settings -> More Settings -> Data Export -> Copy) and is told when each upgrade finishes. Only accounts they have linked can be added.
+
+### Turning it on
+1. On your computer run `npx web-push generate-vapid-keys`. It prints a public and a private key.
+2. Add these in Vercel, then redeploy:
+
+| Name | Value |
+|---|---|
+| `VAPID_PUBLIC_KEY` | the public key from step 1 |
+| `VAPID_PRIVATE_KEY` | the private key from step 1 (keep it secret) |
+| `CRON_SECRET` | a random secret you make up, at least 16 characters |
+| `DISCORD_BOT_TOKEN` | Optional. Also offers alerts by Discord DM. The bot must be in a server the member is in |
+| `VAPID_SUBJECT` | Optional. Contact address for push services (default: the site URL) |
+
+3. Run the latest `schema.sql` in Supabase.
+4. Once the new version is live, paste `cron.sql` into the Supabase SQL Editor, replace `PASTE_CRON_SECRET_HERE` **there** (not in the file), and run it. It calls `/api/notify` every 2 minutes, because Vercel's free plan only allows daily schedules.
+5. Open `/tracker`, turn on notifications and press "Send a test".
+
+Don't change the VAPID keys later: every member would have to turn notifications on again.
+
+### Good to know
+- Upgrade times are a snapshot. After a potion, book, hammer or helper, the member should paste the village again.
+- Wars can only be read when the clan's war log is public.
+- On iPhone, the member must first add the site to their Home Screen and open it from there.
+- Names, levels and upgrade times are in `api/_lib/gamedata.json`, made from [clashy.go](https://github.com/ClashKingInc/clashy.go) (MIT). Pictures in `public/img/game/` are from [ClashKing Assets](https://github.com/ClashKingInc/ClashKingAssets). After a big game update, new items still work but may show without a name or picture until these are refreshed.
 
 ## Dusk commands page (`/commands`)
 The page first asks `/api/commands`, which reads the live list from the Dusk API when `DUSK_API_URL` is set in Vercel:

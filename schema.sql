@@ -49,3 +49,60 @@ create table if not exists staff_log (
 create index if not exists staff_log_at_idx on staff_log (at desc);
 create index if not exists staff_log_ip_action_idx on staff_log (ip, action, at desc);
 alter table staff_log enable row level security;
+
+-- ---------- Upgrade tracker and alerts ----------
+-- What each member wants to be told about. Nothing is sent until they turn it on.
+create table if not exists notify_settings (
+  discord_id text primary key,
+  war        boolean not null default false,
+  upgrades   boolean not null default false,
+  dm         boolean not null default false,
+  tested_at  timestamptz,
+  updated_at timestamptz not null default now()
+);
+
+-- Browsers that agreed to show notifications.
+create table if not exists push_subs (
+  endpoint   text primary key,
+  discord_id text not null,
+  p256dh     text not null,
+  auth       text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists push_subs_discord_id_idx on push_subs (discord_id);
+
+-- Running upgrades from the last village export each member pasted.
+create table if not exists villages (
+  player_tag  text primary key,
+  discord_id  text not null,
+  name        text,
+  town_hall   int,
+  exported_at timestamptz not null,
+  upgrades    jsonb not null default '[]',
+  boosted     boolean not null default false,
+  updated_at  timestamptz not null default now()
+);
+create index if not exists villages_discord_id_idx on villages (discord_id);
+
+-- Alerts waiting to be sent, and recently sent ones so nothing goes out twice.
+create table if not exists notify_queue (
+  id         text primary key,
+  discord_id text not null,
+  kind       text not null,
+  player_tag text,
+  title      text not null,
+  body       text not null,
+  url        text,
+  due_at     timestamptz not null,
+  expires_at timestamptz not null,
+  sent_at    timestamptz,
+  attempts   int not null default 0,
+  created_at timestamptz not null default now()
+);
+create index if not exists notify_queue_due_idx on notify_queue (due_at) where sent_at is null;
+create index if not exists notify_queue_member_idx on notify_queue (discord_id, kind);
+
+alter table notify_settings enable row level security;
+alter table push_subs enable row level security;
+alter table villages enable row level security;
+alter table notify_queue enable row level security;

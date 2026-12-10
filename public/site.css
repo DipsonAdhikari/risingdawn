@@ -55,7 +55,7 @@ img{max-width:100%}
 .acct-out:hover{background:rgba(248,113,113,.1)}
 .site-nav .nav-sm{display:none}
 
-@media (max-width:1140px){
+@media (max-width:1240px){
   .menu-btn{display:grid}
   .site-nav{position:absolute;left:16px;right:16px;top:calc(100% - 4px);flex-direction:column;align-items:stretch;gap:2px;padding:8px;
     background:#16110c;border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 40px rgba(0,0,0,.5);display:none}

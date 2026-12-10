@@ -1,5 +1,6 @@
 {
   "cleanUrls": true,
+  "functions": { "api/notify.js": { "maxDuration": 60 } },
   "rewrites": [
     { "source": "/lazy-cwl", "destination": "/lazy-cwl.html" },
     { "source": "/cwl", "destination": "/lazy-cwl.html" },

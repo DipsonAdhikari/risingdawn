@@ -1,0 +1,201 @@
+// Upgrade tracker and alerts.
+//   GET                                       -> the signed-in member's settings, villages and upcoming war alerts
+//   POST { action: "settings", war, upgrades, dm }
+//   POST { action: "subscribe", subscription } / { action: "unsubscribe", endpoint }  this device's browser notifications
+//   POST { action: "import", data }           -> save a village export (must be an account linked to this member)
+//   POST { action: "forget", tag }            -> stop tracking a village
+//   POST { action: "test" }                   -> send a test alert
+//   POST { action: "tick" }                   -> called every 2 minutes by Supabase (see cron.sql), needs CRON_SECRET
+const crypto = require("node:crypto");
+const { db } = require("./_lib/db");
+const { coc, normTag, validTag, enc } = require("./_lib/coc");
+const { readSession, constantTimeEqual } = require("./_lib/auth");
+const { linksFor, linkFor } = require("./_lib/links");
+const { parseVillage, VillageError } = require("./_lib/village");
+const { pushReady, dmReady, validSubscription, deliver } = require("./_lib/push");
+const { scanWars, pool } = require("./_lib/wars");
+
+const MAX_DEVICES = 10;
+const inList = (values) => `in.(${enc(values.map((v) => `"${v}"`).join(","))})`;
+const upsert = (table, body) => db(table, { method: "POST", body, prefer: "resolution=merge-duplicates,return=minimal" });
+
+async function settingsOf(id) {
+  const [row] = await db(`notify_settings?discord_id=eq.${enc(id)}&select=war,upgrades,dm,tested_at`);
+  return row || { war: false, upgrades: false, dm: false, tested_at: null };
+}
+const subsOf = (id) => db(`push_subs?discord_id=eq.${enc(id)}&select=*`);
+
+async function overview(user) {
+  const now = enc(new Date().toISOString());
+  const [links, settings, subs, villages, wars] = await Promise.all([
+    linksFor(user.id),
+    settingsOf(user.id),
+    subsOf(user.id),
+    db(`villages?discord_id=eq.${enc(user.id)}&select=*&order=town_hall.desc.nullslast`),
+    db(`notify_queue?discord_id=eq.${enc(user.id)}&kind=${inList(["war_start", "war_12h"])}&sent_at=is.null&due_at=gt.${now}&select=title,due_at&order=due_at&limit=10`),
+  ]);
+  const linked = new Set(links.map((l) => l.player_tag));
+  return {
+    user: { id: user.id, username: user.displayName },
+    accounts: links.map((l) => ({ tag: l.player_tag, name: l.name || l.player_tag, th: l.town_hall || null })),
+    settings: { war: settings.war, upgrades: settings.upgrades, dm: settings.dm },
+    endpoints: subs.map((s) => s.endpoint),
+    villages: villages.filter((v) => linked.has(v.player_tag))
+      .map((v) => ({ tag: v.player_tag, name: v.name, th: v.town_hall, exportedAt: v.exported_at, upgrades: v.upgrades, boosted: v.boosted })),
+    wars: settings.war ? wars.map((w) => ({ title: w.title, at: w.due_at })) : [],
+  };
+}
+
+async function importVillage(user, input) {
+  const v = parseVillage(input);
+  const link = await linkFor(user.id, v.tag);
+  if (!link) throw new VillageError(`That village is ${v.tag}, which isn't linked to your Discord yet. Link it first, then paste again.`);
+  const [old] = await db(`villages?player_tag=eq.${enc(v.tag)}&discord_id=eq.${enc(user.id)}&select=exported_at`);
+  if (old && new Date(old.exported_at) > new Date(v.exportedAt)) throw new VillageError("You already pasted newer data for this village. Copy a fresh export from the game.");
+  const name = link.name || (await coc(`/players/${enc(v.tag)}`).catch(() => null))?.name || v.tag;
+
+  await upsert("villages", {
+    player_tag: v.tag, discord_id: user.id, name, town_hall: v.townHall, exported_at: v.exportedAt,
+    upgrades: v.upgrades, boosted: v.boosted, updated_at: new Date().toISOString(),
+  });
+  // The new export replaces every alert still waiting for this village.
+  await db(`notify_queue?player_tag=eq.${enc(v.tag)}&kind=eq.upgrade&sent_at=is.null`, { method: "DELETE" });
+  const rows = v.upgrades.filter((u) => new Date(u.finishAt) > new Date()).map((u) => ({
+    id: `upgrade|${crypto.randomUUID()}`, discord_id: user.id, kind: "upgrade", player_tag: v.tag,
+    title: u.name + (u.to ? ` level ${u.to}` : ""), body: name, url: "/tracker",
+    due_at: u.finishAt, expires_at: new Date(new Date(u.finishAt).getTime() + 12 * 3600 * 1000).toISOString(),
+  }));
+  if (rows.length) await db("notify_queue", { method: "POST", body: rows, prefer: "return=minimal" });
+  return { name, found: rows.length };
+}
+
+// What the member reads. Upgrades of one village that finish together become one alert.
+function messageFor(rows) {
+  const [r] = rows;
+  if (r.kind !== "upgrade") return { title: r.title, body: r.body, url: r.url, tag: r.id };
+  const title = rows.length === 1 ? `🔨 ${r.title} is ready!` : `🔨 ${rows.length} upgrades are ready!`;
+  return { title, body: rows.length === 1 ? r.body : `${r.body}: ${rows.map((x) => x.title).join(", ")}`, url: r.url, tag: r.id };
+}
+
+async function sendDue() {
+  const now = enc(new Date().toISOString());
+  const due = await db(`notify_queue?sent_at=is.null&due_at=lte.${now}&expires_at=gt.${now}&attempts=lt.4&select=*&order=due_at&limit=200`);
+  if (!due.length) return 0;
+
+  const ids = [...new Set(due.map((r) => r.discord_id))];
+  const [settings, subs] = await Promise.all([
+    db(`notify_settings?discord_id=${inList(ids)}&select=*`),
+    db(`push_subs?discord_id=${inList(ids)}&select=*`),
+  ]);
+  const groups = new Map();
+  for (const r of due) {
+    const key = r.kind === "upgrade" ? `${r.discord_id}|${r.player_tag}` : r.id;
+    groups.set(key, [...(groups.get(key) || []), r]);
+  }
+
+  let sent = 0;
+  await pool(groups.values(), 10, async (group) => {
+    // Claim the rows first: if two runs overlap, only one of them gets each alert.
+    const rows = await db(`notify_queue?id=${inList(group.map((r) => r.id))}&sent_at=is.null`, {
+      method: "PATCH", body: { sent_at: new Date().toISOString() }, prefer: "return=representation",
+    });
+    if (!rows || !rows.length) return;
+    const id = rows[0].discord_id, s = settings.find((x) => x.discord_id === id);
+    if (!s || !(rows[0].kind === "upgrade" ? s.upgrades : s.war)) return; // turned off since
+    const result = await deliver({ discordId: id, subs: subs.filter((x) => x.discord_id === id), dm: s.dm }, messageFor(rows));
+    sent += result.sent ? 1 : 0;
+    if (result.retry) {
+      await db(`notify_queue?id=${inList(rows.map((r) => r.id))}`, { method: "PATCH", body: { sent_at: null, attempts: rows[0].attempts + 1 }, prefer: "return=minimal" });
+    }
+  });
+  return sent;
+}
+
+async function tick(now = new Date()) {
+  const iso = enc(now.toISOString());
+  // Look for wars twice an hour, and again right before a 12-hour alert so its attack count is current.
+  const soon = await db(`notify_queue?sent_at=is.null&kind=eq.war_12h&due_at=lte.${iso}&expires_at=gt.${iso}&select=id&limit=1`);
+  if (now.getUTCMinutes() % 30 < 2 || soon.length) await scanWars().catch((e) => console.error("war scan:", e.message));
+  const sent = await sendDue();
+  if (now.getUTCHours() === 4 && now.getUTCMinutes() < 2) {
+    await db(`notify_queue?due_at=lt.${enc(new Date(now - 14 * 86400000).toISOString())}`, { method: "DELETE" });
+  }
+  return { ok: true, sent };
+}
+
+module.exports = async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  try {
+    const features = { vapidKey: pushReady() ? process.env.VAPID_PUBLIC_KEY : null, dm: dmReady() };
+    const user = readSession(req);
+    if (req.method === "GET") return res.status(200).json({ ...features, ...(user ? await overview(user) : { user: null }) });
+
+    if (req.method !== "POST") return res.status(405).json({ error: "GET or POST only" });
+    // JSON only: another website's form can't send this, so it can't act for a signed-in member.
+    if (!String(req.headers["content-type"] || "").includes("application/json")) return res.status(415).json({ error: "Send JSON." });
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+
+    if (body.action === "tick") {
+      const secret = process.env.CRON_SECRET || "";
+      if (secret.length < 16 || !constantTimeEqual(req.headers.authorization, `Bearer ${secret}`)) return res.status(401).json({ error: "Wrong secret." });
+      return res.status(200).json(await tick());
+    }
+
+    if (!user) return res.status(401).json({ error: "Log in with Discord first." });
+    const done = async (extra) => res.status(200).json({ ok: true, ...features, ...(await overview(user)), ...extra });
+
+    switch (body.action) {
+      case "settings": {
+        const now = { ...(await settingsOf(user.id)) };
+        const next = { discord_id: user.id, updated_at: new Date().toISOString() };
+        for (const k of ["war", "upgrades", "dm"]) next[k] = typeof body[k] === "boolean" ? body[k] : now[k];
+        if (next.dm && !dmReady()) next.dm = false;
+        if (next.dm && !now.dm) {
+          const r = await deliver({ discordId: user.id, subs: [], dm: true }, { title: "Rising Dawn alerts are on 🎉", body: "I'll message you here from now on." });
+          if (!r.sent) return res.status(400).json({ error: "Couldn't message you on Discord. Join the Rising Dawn server and allow direct messages from server members, then try again." });
+        }
+        await upsert("notify_settings", next);
+        let privateLogs = [];
+        if (next.war && !now.war) privateLogs = (await scanWars({ onlyUser: user.id })).privateLogs;
+        return done({ privateLogs });
+      }
+      case "subscribe": {
+        const s = body.subscription;
+        if (!pushReady()) return res.status(503).json({ error: "Browser notifications aren't set up on the site yet." });
+        if (!validSubscription(s)) return res.status(400).json({ error: "This browser's notification address isn't supported." });
+        const subs = await subsOf(user.id);
+        if (subs.length >= MAX_DEVICES && !subs.some((x) => x.endpoint === s.endpoint)) return res.status(400).json({ error: `You can use up to ${MAX_DEVICES} devices.` });
+        await upsert("push_subs", { endpoint: s.endpoint, discord_id: user.id, p256dh: s.keys.p256dh, auth: s.keys.auth });
+        return done();
+      }
+      case "unsubscribe":
+        await db(`push_subs?endpoint=eq.${enc(String(body.endpoint || ""))}&discord_id=eq.${enc(user.id)}`, { method: "DELETE" });
+        return done();
+      case "import":
+        return done({ imported: await importVillage(user, body.data) });
+      case "forget": {
+        const tag = normTag(body.tag);
+        if (!validTag(tag)) return res.status(400).json({ error: "That player tag isn't valid." });
+        const mine = `player_tag=eq.${enc(tag)}&discord_id=eq.${enc(user.id)}`;
+        await db(`notify_queue?${mine}&sent_at=is.null`, { method: "DELETE" });
+        await db(`villages?${mine}`, { method: "DELETE" });
+        return done();
+      }
+      case "test": {
+        const s = await settingsOf(user.id);
+        if (s.tested_at && Date.now() - new Date(s.tested_at) < 20000) return res.status(429).json({ error: "Wait a few seconds before sending another test." });
+        await upsert("notify_settings", { discord_id: user.id, war: s.war, upgrades: s.upgrades, dm: s.dm, tested_at: new Date().toISOString() });
+        const r = await deliver({ discordId: user.id, subs: await subsOf(user.id), dm: s.dm }, { title: "🔔 It works!", body: "Your Rising Dawn alerts will look like this.", url: "/tracker", tag: "test" });
+        if (!r.sent) return res.status(400).json({ error: "The test couldn't be delivered. Turn notifications on for this device, then try again." });
+        return res.status(200).json({ ok: true });
+      }
+      default:
+        return res.status(400).json({ error: "Unknown action." });
+    }
+  } catch (e) {
+    if (e instanceof VillageError) return res.status(400).json({ error: e.message });
+    console.error("notify:", e.message);
+    if (/Database \d+/.test(e.message) && /notify_|push_subs|villages/.test(e.message)) return res.status(500).json({ error: "The tracker's database tables are missing. Run the latest schema.sql in Supabase." });
+    return res.status(500).json({ error: "Something went wrong. Please try again." });
+  }
+};

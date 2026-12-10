@@ -108,6 +108,10 @@ async function saveLink(discordUser, player, verifiedAt, source = "api_token") {
 
 async function removeLink(discordId, tag) {
   await db(`player_links?discord_id=eq.${enc(discordId)}&player_tag=eq.${enc(tag)}`, { method: "DELETE" });
+  // Stop tracking its upgrades too (ignored if the tracker's tables don't exist yet).
+  const mine = `discord_id=eq.${enc(discordId)}&player_tag=eq.${enc(tag)}`;
+  await db(`notify_queue?${mine}&sent_at=is.null`, { method: "DELETE" }).catch(() => {});
+  await db(`villages?${mine}`, { method: "DELETE" }).catch(() => {});
 }
 
 // Maps known errors to a JSON response; returns false if the error is unexpected.

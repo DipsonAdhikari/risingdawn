@@ -85,6 +85,7 @@ window.BRAND = {
       btn.title = user ? "Signed in as " + user.username : "";
       panel.innerHTML = user
         ? option("/lazy-cwl#status", "My accounts", "Your linked accounts and CWL status") +
+          option("/tracker", "Tracker and alerts", "Upgrade timers, war and upgrade alerts") +
           option("/staff", "Staff panel", "Needs staff access") +
           '<button type="button" class="acct-out">Log out</button>'
         : option("/api/auth/discord?next=member", "Log in as member", "Use Discord to see your accounts and sign up for CWL") +

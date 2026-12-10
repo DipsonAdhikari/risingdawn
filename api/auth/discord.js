@@ -10,14 +10,14 @@ function redirect(res, location) {
 
 module.exports = async (req, res) => {
   if (req.method !== "GET") return res.status(405).json({ error: "GET only" });
-  // Where to return after sign-in: CWL registration (default), the staff panel, or the member's accounts.
+  // Where to return after sign-in: CWL registration (default), the staff panel, the member's accounts, or the tracker.
   const wanted = new URL(req.url, "https://site.invalid").searchParams.get("next");
-  const next = ["staff", "member"].includes(wanted) ? wanted : "";
+  const next = ["staff", "member", "tracker"].includes(wanted) ? wanted : "";
   const clientId = process.env.DISCORD_CLIENT_ID;
   const redirectUri = process.env.DISCORD_REDIRECT_URI;
   const secret = process.env.SESSION_SECRET;
   if (!clientId || !process.env.DISCORD_CLIENT_SECRET || !redirectUri || !secret || secret.length < 32) {
-    return redirect(res, next === "staff" ? "/staff?auth_error=discord_not_configured" : "/lazy-cwl?auth_error=discord_not_configured#register");
+    return redirect(res, next === "staff" || next === "tracker" ? `/${next}?auth_error=discord_not_configured` : "/lazy-cwl?auth_error=discord_not_configured#register");
   }
 
   const state = crypto.randomBytes(32).toString("base64url");
