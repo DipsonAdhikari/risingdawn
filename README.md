@@ -123,7 +123,7 @@ The page first asks `/api/commands`, which reads the live list from the Dusk API
 
 The `/commands` endpoint can return Discord's own command list (`GET /applications/{id}/commands`, optionally with a `category` field on each command), or `{ "categories": [{ "name", "description", "commands": [{ "name", "description", "options", "permission" }] }] }`. Subcommands are listed separately, and commands with `default_member_permissions` are marked Staff. The result is cached for 10 minutes, and the last good copy is kept for a day if Dusk goes down.
 
-Without `DUSK_API_URL`, the page shows `public/data/commands.json`. It currently holds **example** commands and shows a "Preview" notice while it has `"sample": true`. Replace it with Dusk's real commands and remove that line, or connect the API.
+Without `DUSK_API_URL`, the page shows `public/data/commands.json`, a plain-language version of Dusk's own `commands.md`. There is one command per line: edit the line when Dusk changes, and update the `updated` date at the top. The `permission` badge is only set where Dusk's docs say who can use a command. `/ticket` and `/dusk-admin` are left out on purpose (tickets aren't open to members yet, and the other is internal).
 
 ## Discord account linking
 A Discord sign-in only proves who the Discord user is, not which Clash accounts they own. So each account is linked once:

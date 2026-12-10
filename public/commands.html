@@ -96,7 +96,7 @@
   .state{text-align:center;padding:60px 16px;color:var(--muted)}
   .state b{display:block;color:var(--text);font-size:18px;margin-bottom:6px}
   .src{text-align:center;color:var(--muted);font-size:13px;margin:40px 0 0}
-  .legend{text-align:center;color:var(--muted);font-size:12px;margin:12px 0 0}
+  .legend{text-align:center;color:var(--muted);font-size:12px;line-height:1.9;margin:12px 0 0}
   .legend .opt{font-size:11px;padding:2px 7px}
 </style>
 </head>
@@ -151,7 +151,7 @@
     </label>
     <div class="chips" id="chips" role="tablist" aria-label="Categories"></div>
   </div>
-  <p class="legend"><span class="opt req">option</span> required &nbsp;·&nbsp; <span class="opt">option</span> optional</p>
+  <p class="legend"><span class="opt req">option</span> required &nbsp;·&nbsp; <span class="opt">option</span> optional<br>Some commands need a leader or admin role. Dusk tells you if you can't use one.</p>
   <div id="list" aria-live="polite"><div class="state">Loading commands…</div></div>
   <p class="src" id="src"></p>
 </main>
@@ -191,7 +191,8 @@ async function load(){
   const total = CATS.reduce((a, c) => a + c.commands.length, 0);
   $("nCmd").textContent = total; $("nCat").textContent = CATS.length; $("counts").hidden = !total;
   if(data.sample){ $("notice").hidden = false; $("notice").textContent = "Preview: these are example commands. The full list is coming straight from Dusk soon."; }
-  $("src").textContent = source === "dusk" ? "Loaded live from Dusk, so this list is always up to date." : "";
+  $("src").textContent = source === "dusk" ? "Loaded live from Dusk, so this list is always up to date."
+    : data.updated ? "Last updated " + new Date(data.updated + "T12:00").toLocaleDateString([], {day:"numeric", month:"long", year:"numeric"}) + ". Type /help in Discord for the latest." : "";
   if(!total){ $("list").innerHTML = '<div class="state"><b>No commands yet</b>The list is coming soon.</div>'; return; }
   const want = decodeURIComponent(location.hash.slice(1));
   if(CATS.some(c => slug(c.name) === want)) active = CATS.find(c => slug(c.name) === want).name;
