@@ -1,0 +1,48 @@
+{
+  "sample": true,
+  "note": "EXAMPLE DATA. Replace with Dusk's real commands, or set DUSK_API_URL in Vercel so the page loads them from Dusk automatically. Remove \"sample\": true once the list is real.",
+  "categories": [
+    {
+      "name": "Accounts",
+      "description": "Link your Clash of Clans accounts to your Discord.",
+      "commands": [
+        { "name": "link", "description": "Link a Clash of Clans account to your Discord using its in-game API token.", "options": [
+          { "name": "tag", "description": "Your player tag, e.g. #2PP", "required": true, "type": "text" },
+          { "name": "token", "description": "API token from in-game Settings → More Settings", "required": true, "type": "text" } ] },
+        { "name": "unlink", "description": "Remove a linked account.", "options": [
+          { "name": "tag", "description": "The player tag to unlink", "required": true, "type": "text" } ] },
+        { "name": "accounts", "description": "Show every account linked to you or another member.", "options": [
+          { "name": "user", "description": "Whose accounts to show (default: you)", "required": false, "type": "user" } ] }
+      ]
+    },
+    {
+      "name": "CWL",
+      "description": "Clan War League signups and rosters.",
+      "commands": [
+        { "name": "cwl signup", "description": "Sign up an account for this month's Lazy CWL.", "options": [
+          { "name": "tag", "description": "Which linked account to sign up", "required": true, "type": "text" } ] },
+        { "name": "cwl roster", "description": "Show the CWL roster for a clan.", "options": [
+          { "name": "clan", "description": "The CWL clan", "required": true, "type": "text" } ] },
+        { "name": "cwl attacks", "description": "List members who still have CWL attacks left today." }
+      ]
+    },
+    {
+      "name": "War",
+      "description": "FWA war tools.",
+      "commands": [
+        { "name": "war status", "description": "Current war state, the FWA match result and time remaining." },
+        { "name": "base", "description": "Get the FWA war base for your Town Hall.", "options": [
+          { "name": "townhall", "description": "Town Hall level", "required": true, "type": "number" } ] }
+      ]
+    },
+    {
+      "name": "Staff",
+      "description": "Commands for leaders and co-leaders.",
+      "commands": [
+        { "name": "strike add", "description": "Give a member a strike for breaking the rules.", "permission": "Staff", "options": [
+          { "name": "user", "description": "The member", "required": true, "type": "user" },
+          { "name": "reason", "description": "Why the strike was given", "required": true, "type": "text" } ] }
+      ]
+    }
+  ]
+}

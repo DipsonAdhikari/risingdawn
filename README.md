@@ -45,6 +45,7 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 
 ## How it works
 - `/` (`public/index.html`): home page covering FWA, the family clans, giveaways, the Lazy CWL and Discord
+- `/commands` (`public/commands.html`): searchable list of Dusk bot commands; see "Dusk commands page" below
 - `/guide` (`public/guide.html`): member guide with the FWA war base link for each Town Hall (`BASE_IDS`) and the clan rules
 - `/api/family`: live level, members, Capital Hall and war wins for the family clans (cached 5 min); the page falls back to static names and badges if it fails
 - `public/site.css`: shared header, footer and theme; `public/brand.js`: name, Discord link and colors
@@ -77,6 +78,18 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 - Season reset: unassign everyone, or delete all registrations, each behind a typed confirmation.
 
 If you have an older database, run the migration statements in `schema.sql` so the new auth method and ownership verification fields can be saved.
+
+## Dusk commands page (`/commands`)
+The page first asks `/api/commands`, which reads the live list from the Dusk API when `DUSK_API_URL` is set in Vercel:
+
+| Name | Value |
+|---|---|
+| `DUSK_API_URL` | Base URL of the Dusk API; the site requests `DUSK_API_URL/commands` |
+| `DUSK_API_KEY` | Optional. Sent as `Authorization: Bearer ...` if the API needs a key |
+
+The `/commands` endpoint can return Discord's own command list (`GET /applications/{id}/commands`, optionally with a `category` field on each command), or `{ "categories": [{ "name", "description", "commands": [{ "name", "description", "options", "permission" }] }] }`. Subcommands are listed separately, and commands with `default_member_permissions` are marked Staff. The result is cached for 10 minutes, and the last good copy is kept for a day if Dusk goes down.
+
+Without `DUSK_API_URL`, the page shows `public/data/commands.json`. It currently holds **example** commands and shows a "Preview" notice while it has `"sample": true`. Replace it with Dusk's real commands and remove that line, or connect the API.
 
 ## Discord account linking
 A Discord sign-in only proves who the Discord user is, not which Clash accounts they own. So each account is linked once:
