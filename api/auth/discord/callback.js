@@ -10,7 +10,8 @@ function redirectTo(res, error, next) {
   res.statusCode = 302;
   const base = next === "staff" ? "/staff" : "/lazy-cwl";
   const hash = next === "staff" ? "" : "#register";
-  res.setHeader("Location", error ? `${base}?auth_error=${encodeURIComponent(error)}${hash}` : `${base}?discord=connected${hash}`);
+  if (next === "member" && !error) res.setHeader("Location", "/lazy-cwl#status");
+  else res.setHeader("Location", error ? `${base}?auth_error=${encodeURIComponent(error)}${hash}` : `${base}?discord=connected${hash}`);
   res.setHeader("Cache-Control", "no-store");
   res.end();
 }
@@ -22,7 +23,7 @@ module.exports = async (req, res) => {
   const savedState = readState(req);
   // Saved as "<state>.<verifier>.<next>" (state and verifier are base64url, so they contain no dots).
   const [expectedState = "", verifier = "", savedNext = ""] = savedState.split(".");
-  const next = savedNext === "staff" ? "staff" : "";
+  const next = ["staff", "member"].includes(savedNext) ? savedNext : "";
   const redirect = (r, error) => redirectTo(r, error, next);
   appendCookies(res, [stateCookie(req, "", 0)]);
   if (!expectedState || !verifier || !constantTimeEqual(state, expectedState)) return redirect(res, "discord_state");

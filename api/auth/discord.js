@@ -10,8 +10,9 @@ function redirect(res, location) {
 
 module.exports = async (req, res) => {
   if (req.method !== "GET") return res.status(405).json({ error: "GET only" });
-  // Where to return after sign-in: the CWL page (default) or the staff panel.
-  const next = new URL(req.url, "https://site.invalid").searchParams.get("next") === "staff" ? "staff" : "";
+  // Where to return after sign-in: CWL registration (default), the staff panel, or the member's accounts.
+  const wanted = new URL(req.url, "https://site.invalid").searchParams.get("next");
+  const next = ["staff", "member"].includes(wanted) ? wanted : "";
   const clientId = process.env.DISCORD_CLIENT_ID;
   const redirectUri = process.env.DISCORD_REDIRECT_URI;
   const secret = process.env.SESSION_SECRET;

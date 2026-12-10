@@ -41,7 +41,21 @@ img{max-width:100%}
 .menu-btn{display:none;width:42px;height:42px;border-radius:11px;background:rgba(255,255,255,.07);color:var(--text);place-items:center}
 .menu-btn svg{width:22px;height:22px}
 
-@media (max-width:960px){
+/* Log in button and its panel (added by brand.js) */
+.acct{position:relative}
+.acct-name{max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.acct-panel{position:absolute;right:0;top:calc(100% + 14px);width:min(290px,calc(100vw - 32px));padding:8px;z-index:30;
+  background:#16110c;border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 40px rgba(0,0,0,.5)}
+.acct-panel[hidden]{display:none}
+.acct-panel a{display:block;padding:12px 14px;border-radius:10px;text-decoration:none}
+.acct-panel a:hover,.acct-panel a:focus-visible{background:rgba(240,138,36,.12)}
+.acct-panel b{display:block;font-size:15px}
+.acct-panel span{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--muted)}
+.acct-out{width:100%;margin-top:4px;padding:11px 14px;text-align:left;font-weight:700;font-size:14px;border-radius:10px;background:none;color:var(--red)}
+.acct-out:hover{background:rgba(248,113,113,.1)}
+.site-nav .nav-sm{display:none}
+
+@media (max-width:1140px){
   .menu-btn{display:grid}
   .site-nav{position:absolute;left:16px;right:16px;top:calc(100% - 4px);flex-direction:column;align-items:stretch;gap:2px;padding:8px;
     background:#16110c;border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 40px rgba(0,0,0,.5);display:none}
@@ -49,7 +63,7 @@ img{max-width:100%}
   .site-nav a{padding:12px 14px;font-size:15px}
   .nav-cta .btn.hide-sm{display:none}
 }
-@media (max-width:480px){
+@media (max-width:640px){
   .site-header{padding:10px 10px}
   .site-header .bar-in{gap:8px;padding:7px 8px 8px 9px}
   .brand{gap:9px}
@@ -57,10 +71,22 @@ img{max-width:100%}
   .brand b{font-size:17px}
   .nav-cta{gap:6px}
   .nav-cta .btn{padding:0 12px}
-  /* Discord becomes an icon-only square; the label stays for screen readers. */
-  .nav-cta .btn:has(.lbl){width:42px;padding:0}
-  .nav-cta .btn .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .nav-cta .btn svg{width:20px;height:20px}
+  /* Discord moves into the menu to leave room for Log in. */
+  .nav-cta .btn[data-discord]{display:none}
+  .site-nav .nav-sm{display:block}
+  .acct-name{max-width:84px}
+  .acct{position:static}
+  .acct-panel{left:0;right:0;top:calc(100% + 8px);width:auto}
+  /* Next to another button (Register), Log in becomes an icon; the label stays for screen readers. */
+  .nav-cta:has(.btn.primary:not([data-discord])) .acct-btn{width:42px;padding:0}
+  .nav-cta:has(.btn.primary:not([data-discord])) .acct-name{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}
+@media (max-width:400px){
+  /* Smallest phones: a signed-in member shows as an orange icon instead of a name. */
+  .acct.in .acct-btn{width:42px;padding:0;color:var(--accent2)}
+  .acct.in .acct-name{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  /* With Register in the header too, only the logo fits. */
+  .bar-in:has(.btn.primary:not([data-discord])) .brand b{display:none}
 }
 @media (max-width:340px){ .brand b{font-size:15px;letter-spacing:.03em} .brand img{width:36px;height:36px} }
 

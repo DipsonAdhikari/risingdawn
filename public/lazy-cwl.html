@@ -38,6 +38,7 @@
   .hero-art{position:relative;justify-self:center}
   .hero-art img{width:100%;max-width:360px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6));animation:float 6s ease-in-out infinite}
   @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+  main.wrap{overflow-x:clip} /* the glow below must not make the page scroll sideways */
   .hero-art::before{content:"";position:absolute;inset:-40px;background:radial-gradient(circle,rgba(240,138,36,.35),transparent 65%);z-index:-1}
 
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:34px}
@@ -605,6 +606,7 @@ function signInDiscord(){ window.location.assign("/api/auth/discord"); }
 async function signOut(){
   await fetch("/api/auth/session", {method:"POST"}).catch(() => {});
   ME = {user:null, accounts:[]}; renderMe(); showView("vChoose"); setMsg("Signed out of Discord.");
+  window.refreshAccount?.();
 }
 
 /* ================= GUEST ================= */

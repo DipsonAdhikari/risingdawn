@@ -39,5 +39,73 @@ window.BRAND = {
         if (e.target.closest("a")) { nav.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); }
       });
     }
+    addAccountButton(nav, btn);
   });
+
+  // "Log in" button in the header of every public page: log in as a member or as staff.
+  // Once a member is signed in with Discord it shows their name instead.
+  function addAccountButton(nav, menuBtn) {
+    var cta = document.querySelector(".site-header .nav-cta");
+    if (!cta) return; // the staff panel has its own header
+
+    // Phones have no room for the Discord button as well, so it moves into the menu there.
+    if (nav) {
+      var d = document.createElement("a");
+      d.className = "nav-sm"; d.href = b.discord; d.target = "_blank"; d.rel = "noopener"; d.textContent = "Join our Discord";
+      nav.appendChild(d);
+    }
+
+    var box = document.createElement("div");
+    box.className = "acct";
+    box.innerHTML =
+      '<button type="button" class="btn acct-btn" aria-expanded="false" aria-controls="acctPanel">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.2-3.8 4.3-5.5 8-5.5s6.8 1.7 8 5.5"/></svg>' +
+        '<span class="acct-name">Log in</span></button>' +
+      '<div class="acct-panel" id="acctPanel" hidden></div>';
+    cta.insertBefore(box, cta.querySelector(".menu-btn"));
+    var btn = box.querySelector(".acct-btn"), label = box.querySelector(".acct-name"), panel = box.querySelector(".acct-panel");
+
+    function toggle(open) {
+      panel.hidden = !open;
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open && nav && menuBtn) { nav.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); }
+    }
+    btn.addEventListener("click", function () { toggle(panel.hidden); });
+    document.addEventListener("click", function (e) { if (!box.contains(e.target)) toggle(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !panel.hidden) { toggle(false); btn.focus(); }
+    });
+
+    function option(href, title, text) {
+      return '<a href="' + href + '"><b>' + title + '</b><span>' + text + '</span></a>';
+    }
+    function show(user) {
+      label.textContent = user ? user.username : "Log in";
+      box.classList.toggle("in", !!user);
+      btn.title = user ? "Signed in as " + user.username : "";
+      panel.innerHTML = user
+        ? option("/lazy-cwl#status", "My accounts", "Your linked accounts and CWL status") +
+          option("/staff", "Staff panel", "Needs staff access") +
+          '<button type="button" class="acct-out">Log out</button>'
+        : option("/api/auth/discord?next=member", "Log in as member", "Use Discord to see your accounts and sign up for CWL") +
+          option("/staff", "Log in as staff", "Manage CWL players and rosters");
+      var out = panel.querySelector(".acct-out");
+      if (out) out.addEventListener("click", function () {
+        out.disabled = true;
+        fetch("/api/auth/session", { method: "POST" }).then(function (r) {
+          if (!r.ok) throw new Error();
+          location.reload();
+        }).catch(function () { out.disabled = false; out.textContent = "Couldn't log out, try again"; });
+      });
+      panel.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { toggle(false); }); });
+    }
+
+    // Pages call this after signing someone in or out without a reload.
+    window.refreshAccount = function () {
+      return fetch("/api/auth/session").then(function (r) { return r.ok ? r.json() : {}; })
+        .then(function (d) { show(d.user); }).catch(function () {});
+    };
+    show(null);
+    window.refreshAccount();
+  }
 })();
