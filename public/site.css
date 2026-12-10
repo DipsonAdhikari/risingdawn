@@ -19,15 +19,19 @@ img{max-width:100%}
 .site-header .bar-in{max-width:var(--wrap);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:8px 10px 8px 12px;background:rgba(20,15,10,.72);border:1px solid var(--line);border-radius:16px;
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex:none}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex:0 1 auto;min-width:0}
+.brand img{flex:none}
 .brand img{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#1e1a0f;object-fit:cover}
-.brand b{display:block;font-family:var(--display);font-weight:400;color:var(--accent);letter-spacing:.06em;font-size:19px;line-height:1}
+.brand b{display:block;font-family:var(--display);font-weight:400;color:var(--accent);letter-spacing:.06em;font-size:19px;line-height:1;white-space:nowrap}
 .brand small{color:var(--muted);font-size:12px}
 .site-nav{display:flex;align-items:center;gap:4px}
 .site-nav a{text-decoration:none;font-weight:600;font-size:14px;color:var(--muted);padding:9px 12px;border-radius:10px;transition:color .15s,background .15s}
 .site-nav a:hover{color:var(--text);background:rgba(255,255,255,.06)}
 .site-nav a.active{color:var(--accent2);background:rgba(240,138,36,.1)}
-.nav-cta{display:flex;gap:8px;align-items:center}
+.nav-cta{display:flex;gap:8px;align-items:center;flex:none}
+/* Header buttons all share the menu button's height so nothing pokes out of the bar. */
+.nav-cta .btn{height:42px;padding:0 16px;white-space:nowrap}
+.nav-cta .btn.primary{box-shadow:0 3px 0 #9a4f0c,0 6px 16px rgba(240,138,36,.22)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:11px;
   background:rgba(255,255,255,.07);color:var(--text);transition:filter .15s,background .15s,transform .15s}
 .btn:hover{background:rgba(255,255,255,.12)}
@@ -45,7 +49,20 @@ img{max-width:100%}
   .site-nav a{padding:12px 14px;font-size:15px}
   .nav-cta .btn.hide-sm{display:none}
 }
-@media (max-width:420px){ .brand small{display:none} .nav-cta .btn{padding:10px 12px} }
+@media (max-width:480px){
+  .site-header{padding:10px 10px}
+  .site-header .bar-in{gap:8px;padding:7px 8px 8px 9px}
+  .brand{gap:9px}
+  .brand small{display:none}
+  .brand b{font-size:17px}
+  .nav-cta{gap:6px}
+  .nav-cta .btn{padding:0 12px}
+  /* Discord becomes an icon-only square; the label stays for screen readers. */
+  .nav-cta .btn:has(.lbl){width:42px;padding:0}
+  .nav-cta .btn .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .nav-cta .btn svg{width:20px;height:20px}
+}
+@media (max-width:340px){ .brand b{font-size:15px;letter-spacing:.03em} .brand img{width:36px;height:36px} }
 
 /* ---------- footer ---------- */
 .site-footer{max-width:var(--wrap);margin:40px auto 0;padding:30px 16px 40px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
