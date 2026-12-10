@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Village Tracker · Rising Dawn</title>
-<meta name="description" content="Track your Clash of Clans upgrades and get alerts when they finish, when war starts and when 12 hours are left.">
+<meta name="description" content="Track your Clash of Clans upgrades, wars, raid weekend and clan games, and get reminders before time runs out.">
 <meta property="og:title" content="Village Tracker · Rising Dawn">
-<meta property="og:description" content="Track your Clash of Clans upgrades and get alerts when they finish, when war starts and when 12 hours are left.">
+<meta property="og:description" content="Track your Clash of Clans upgrades, wars, raid weekend and clan games, and get reminders before time runs out.">
 <meta property="og:image" content="/img/badges/rising-dawn.png">
 <meta name="theme-color" content="#0d0a07">
 <link rel="icon" type="image/png" href="/logo.png">
@@ -58,6 +58,24 @@
   .soon{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
   .soon li{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.03);font-size:13px}
   .soon span{color:var(--muted);flex:none;text-align:right}
+
+  /* this week */
+  .week{margin:30px 0 0} .week + .two{margin-top:18px}
+  .events{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  @media (max-width:760px){ .events{grid-template-columns:1fr} }
+  .ev{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);min-width:0}
+  .ev .ico{font-size:26px;line-height:1;flex:none} .ev b{display:block;font-size:14px}
+  .ev .cd{display:block;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:1px} .ev small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .ev.live{border-color:rgba(240,138,36,.55);background:rgba(240,138,36,.07)} .ev.live .cd{color:var(--accent2)}
+  .accs{display:grid;gap:10px;margin-top:14px}
+  .acc{display:grid;grid-template-columns:minmax(130px,1fr) repeat(3,minmax(0,1.2fr));gap:8px 14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
+  .acc .who b{display:block;font-size:15px;overflow-wrap:anywhere} .acc small{display:block;color:var(--muted);font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+  .st b{font-size:14px} .st.todo b{color:var(--gold)} .st.ok b{color:var(--green)} .st.off b{color:var(--muted);font-weight:600}
+  .acc > .wide{grid-column:2/-1;color:var(--muted);font-size:13px}
+  @media (max-width:760px){
+    .acc{grid-template-columns:1fr} .acc > .wide{grid-column:auto}
+    .st{display:grid;grid-template-columns:92px 1fr;gap:0 10px;align-items:baseline} .st .lab{grid-row:1/3}
+  }
 
   /* paste */
   .how{margin:12px 0 14px;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.7} .how b{color:var(--text)}
@@ -115,18 +133,26 @@
 <section class="thero"><div class="wrap">
   <span class="eyebrow">For members</span>
   <h1>Village <span>Tracker</span></h1>
-  <p class="lead">See when your upgrades finish, and get an alert when they're ready, when war starts and when 12 hours are left.</p>
+  <p class="lead">Your upgrades, wars, raid weekend and clan games in one place, with reminders before time runs out.</p>
 </div></section>
 
 <main class="wrap">
   <div class="panel gate" id="gate"><p id="gateText">Loading…</p><div id="gateBtn"></div></div>
 
   <div id="app" hidden>
+    <section class="panel week" aria-labelledby="weekTitle">
+      <h2 id="weekTitle">What's on</h2>
+      <p>Times are in your time zone and follow the usual event schedule.</p>
+      <div class="events" id="events"></div>
+      <div class="accs" id="accs"><p>Checking your accounts…</p></div>
+    </section>
     <div class="two">
       <section class="panel">
         <h2>Alerts</h2>
         <p id="devText"></p>
-        <label class="switch"><span><b>War alerts</b><small>When war starts and when 12 hours are left, for all your linked accounts. CWL too.</small></span><input type="checkbox" role="switch" id="sWar"></label>
+        <label class="switch"><span><b>War alerts</b><small>When war starts and when 12 hours are left. Again at 3 hours if you still have attacks. CWL too.</small></span><input type="checkbox" role="switch" id="sWar"></label>
+        <label class="switch"><span><b>Raid weekend reminders</b><small>12 and 3 hours before it ends, only if you have attacks left.</small></span><input type="checkbox" role="switch" id="sRaid"></label>
+        <label class="switch"><span><b>Clan games reminder</b><small>24 hours before they end, only if you have under 4,000 points.</small></span><input type="checkbox" role="switch" id="sGames"></label>
         <label class="switch"><span><b>Upgrade alerts</b><small>When an upgrade finishes in a village you've pasted below.</small></span><input type="checkbox" role="switch" id="sUpgrades"></label>
         <label class="switch" id="dmRow" hidden><span><b>Discord messages</b><small>Also send alerts to your Discord DMs.</small></span><input type="checkbox" role="switch" id="sDm"></label>
         <div class="row">
@@ -167,12 +193,13 @@
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let S = null, sub = null;
+let S = null, W = null, sub = null;
+const SWITCHES = {war:"sWar", raid:"sRaid", games:"sGames", upgrades:"sUpgrades", dm:"sDm"};
 const canPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-async function api(body){
-  const r = await fetch("/api/notify", body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+async function api(body, query = ""){
+  const r = await fetch("/api/notify" + query, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
   const d = await r.json().catch(() => ({}));
   if(r.status === 401) location.reload();
   if(!r.ok) throw new Error(d.error || "Something went wrong. Please try again.");
@@ -181,10 +208,10 @@ async function api(body){
 function say(id, text, kind = ""){ $(id).textContent = text; $(id).className = "msg " + kind; }
 
 /* ---------- time ---------- */
-function left(ms){
-  if(ms <= 0) return "Finished";
+const left = ms => ms <= 0 ? "Finished" : span(ms) + " left";
+function span(ms){
   const m = Math.ceil(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60);
-  return (d ? `${d}d ${h}h` : h ? `${h}h ${m % 60}m` : `${m}m`) + " left";
+  return d ? `${d}d ${h}h` : h ? `${h}h ${m % 60}m` : `${Math.max(m, 1)}m`;
 }
 const when = iso => new Date(iso).toLocaleString([], {weekday:"short", day:"numeric", month:"short", hour:"numeric", minute:"2-digit"});
 function ago(iso){
@@ -213,21 +240,68 @@ async function turnOnDevice(){
 
 /* ---------- screen ---------- */
 function render(){
-  $("sWar").checked = S.settings.war; $("sUpgrades").checked = S.settings.upgrades; $("sDm").checked = S.settings.dm;
+  for(const [k, id] of Object.entries(SWITCHES)) $(id).checked = S.settings[k];
   $("dmRow").hidden = !S.dm;
-  const on = deviceOn(), wants = S.settings.war || S.settings.upgrades;
+  const on = deviceOn(), wants = ["war","raid","games","upgrades"].some(k => S.settings[k]);
   $("devText").textContent = on ? "Notifications are on for this device." : S.endpoints.length ? "Notifications are on for another device, but not this one." : S.settings.dm ? "Alerts go to your Discord DMs." : "Choose what you want to hear about.";
   $("devOn").hidden = on || !wants || !S.vapidKey || !canPush; $("devOff").hidden = !on; $("test").hidden = !(S.endpoints.length || S.settings.dm);
   const tip = !S.vapidKey && !S.dm ? "Alerts aren't switched on for the site yet. You can still track your upgrades." :
     !canPush && isIos ? "On iPhone: tap Share, then Add to Home Screen. Open Rising Dawn from your Home Screen and turn alerts on there." :
     !canPush ? "This browser can't show notifications. Open this page in Chrome, Edge, Firefox or Safari." : "";
   $("devTip").hidden = !tip; $("devTip").textContent = tip;
-  $("soonBox").hidden = !S.wars.length;
-  $("soon").innerHTML = S.wars.map(w => `<li><b>${esc(w.title)}</b><span>${esc(when(w.at))}</span></li>`).join("");
+  $("soonBox").hidden = !S.alerts.length;
+  $("soon").innerHTML = S.alerts.map(w => `<li><b>${esc(w.title)}</b><span>${esc(when(w.at))}</span></li>`).join("");
   $("linked").innerHTML = S.accounts.length
     ? `Works for your linked accounts: ${S.accounts.map(a => esc(a.name)).join(", ")}. <a href="/lazy-cwl#register">Link another</a>`
     : `You need to link your account first. <a href="/lazy-cwl#register">Link an account</a>`;
   renderVillages();
+}
+
+/* ---------- what's on ---------- */
+function eventCard(icon, name, e, extra){
+  const now = Date.now(), live = now >= e.start;
+  return `<div class="ev ${live ? "live" : ""}"><span class="ico" aria-hidden="true">${icon}</span><div><b>${name}</b>
+    <span class="cd">${extra || (live ? `Ends in ${span(e.end - now)}` : `Starts in ${span(e.start - now)}`)}</span><small>${esc(live ? "Until " + when(e.end) : when(e.start))}</small></div></div>`;
+}
+const PRIVATE = ["off", "Can't see", "The clan's war log is private"], FAILED = ["off", "Couldn't check", "Try again in a few minutes"];
+function warState(w){
+  const now = Date.now();
+  if(!w || w.none) return ["off", w && w.clanAtWar ? "Not in this war" : "No war", ""];
+  if(w.failed) return FAILED; if(w.isPrivate) return PRIVATE;
+  const vs = `${w.cwl ? "CWL " : ""}vs ${w.enemy}`;
+  if(now < w.start) return ["off", "Starts in " + span(w.start - now), vs];
+  if(now >= w.end) return ["off", "War ended", vs];
+  return [w.used >= w.limit ? "ok" : "todo", `${w.used}/${w.limit} attacks${w.used >= w.limit ? " ✓" : ""}`, `${vs} · ${left(w.end - now)}`];
+}
+function raidState(r){
+  if(Date.now() < W.events.raid.start) return ["off", "Not started", ""];
+  if(!r) return ["off", "Can't raid yet", ""];
+  if(r.failed) return FAILED; if(r.isPrivate) return PRIVATE;
+  return [r.used >= r.limit ? "ok" : "todo", `${r.used}/${r.limit} attacks${r.used >= r.limit ? " ✓" : ""}`, r.looted ? `${r.looted.toLocaleString()} capital gold` : ""];
+}
+function gamesState(g){
+  if(Date.now() < W.events.games.start) return ["off", "Not started", ""];
+  if(!g) return ["off", "No points yet", ""];
+  const ok = g.points >= g.goal;
+  return [ok ? "ok" : "todo", `${g.points.toLocaleString()}${ok ? " points ✓" : ` / ${g.goal.toLocaleString()}`}`, g.late ? "Counted since you linked this account" : ok ? "Extra reward earned" : "points for the extra reward"];
+}
+function renderWeek(){
+  if(!W) return;
+  const now = Date.now(), {raid, games, cwl} = W.events;
+  $("events").innerHTML = eventCard("🏰", "Raid weekend", raid) + eventCard("🎮", "Clan games", games)
+    + eventCard("🏆", "Clan War Leagues", now >= cwl.start && now < cwl.signupEnd ? {...cwl, end:cwl.signupEnd} : cwl, now >= cwl.start && now < cwl.signupEnd ? `Sign-up: ${left(cwl.signupEnd - now)}` : now < cwl.start ? `Sign-up in ${span(cwl.start - now)}` : "");
+  const cell = (label, [kind, text, note]) => `<div class="st ${kind}"><small class="lab">${label}</small><b>${esc(text)}</b>${note ? `<small>${esc(note)}</small>` : ""}</div>`;
+  $("accs").innerHTML = W.accounts.length ? W.accounts.map(a => `<div class="acc"><div class="who"><b>${esc(a.name)}</b><small>${esc(a.failed ? a.tag : a.clan || "Not in a clan")}</small></div>${
+    a.failed ? '<span class="wide">Couldn\'t load this account right now. Try again in a few minutes.</span>'
+    : !a.clan ? '<span class="wide">Join a clan to see wars, raids and clan games here.</span>'
+    : cell("War", warState(a.war)) + cell("Raid weekend", raidState(a.raid)) + cell("Clan games", gamesState(a.games))}</div>`).join("")
+    : '<p>Link an account to see its wars, raids and clan games here. <a href="/lazy-cwl#register">Link an account</a></p>';
+}
+let weekAt = 0;
+async function loadWeek(){
+  weekAt = Date.now();
+  try{ W = await api(null, "?week=1"); renderWeek(); }
+  catch(e){ if(!W) $("accs").innerHTML = `<p>${esc(e.message)}</p>`; }
 }
 
 function renderVillages(){
@@ -258,13 +332,11 @@ async function toggle(key, input){
     S = await api({action:"settings", [key]:value});
     const hidden = S.privateLogs || [];
     if(hidden.length) say("aMsg", `${hidden.join(", ")} has a private war log, so its wars can't be seen. A leader can make it public in the clan settings.`, "bad");
-    else if(value) say("aMsg", key === "war" ? (S.wars.length ? "War alerts are on." : "War alerts are on. No upcoming war alerts right now, we'll keep checking.") : key === "dm" ? "Check your Discord DMs." : "Upgrade alerts are on.", "good");
+    else if(value) say("aMsg", key === "raid" ? "Raid weekend reminders are on." : key === "games" ? "Clan games reminder is on." : key === "war" ? (S.alerts.some(a => a.kind.startsWith("war")) ? "War alerts are on." : "War alerts are on. No upcoming war alerts right now, we'll keep checking.") : key === "dm" ? "Check your Discord DMs." : "Upgrade alerts are on.", "good");
   }catch(e){ say("aMsg", e.message, "bad"); }
   input.disabled = false; render();
 }
-$("sWar").onchange = e => toggle("war", e.target);
-$("sUpgrades").onchange = e => toggle("upgrades", e.target);
-$("sDm").onchange = e => toggle("dm", e.target);
+for(const [k, id] of Object.entries(SWITCHES)) $(id).onchange = e => toggle(k, e.target);
 $("devOn").onclick = async () => { try{ await turnOnDevice(); say("aMsg", "Notifications are on for this device.", "good"); }catch(e){ say("aMsg", e.message, "bad"); } render(); };
 $("devOff").onclick = async () => {
   try{ const endpoint = sub.endpoint; S = await api({action:"unsubscribe", endpoint}); await sub.unsubscribe(); sub = null; say("aMsg", "Turned off on this device."); }
@@ -303,7 +375,11 @@ $("villages").addEventListener("click", async e => {
     }
     if(canPush) sub = await navigator.serviceWorker.getRegistration("/").then(r => r ? r.pushManager.getSubscription() : null).catch(() => null);
     $("gate").hidden = true; $("app").hidden = false; render();
-    setInterval(renderVillages, 30000);
+    loadWeek();
+    setInterval(() => {
+      renderVillages(); renderWeek();
+      if(!document.hidden && Date.now() - weekAt > 5 * 60000) loadWeek(); // fresh attack counts every 5 minutes
+    }, 30000);
   }catch(e){ $("gateText").textContent = e.message; }
 })();
 </script>

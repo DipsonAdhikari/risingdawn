@@ -81,8 +81,10 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 If you have an older database, run the migration statements in `schema.sql` so the new auth method and ownership verification fields can be saved.
 
 ## Village tracker and alerts (`/tracker`)
-Members who sign in with Discord can turn on two kinds of alert:
-- **War alerts**: when war starts (24 hours left) and when 12 hours are left, for every linked account. CWL wars too.
+Members who sign in with Discord see what's on (raid weekend, clan games, CWL) and what each linked account has left to do, and can turn on these alerts:
+- **War alerts**: when war starts (24 hours left), when 12 hours are left, and at 3 hours if they still have attacks. CWL wars too.
+- **Raid weekend reminders**: 12 and 3 hours before it ends, only for accounts with attacks left.
+- **Clan games reminder**: 24 hours before they end, only for accounts under 4,000 points (the level that earns the extra reward).
 - **Upgrade alerts**: the member pastes their village data from the game (Settings -> More Settings -> Data Export -> Copy) and is told when each upgrade finishes. Only accounts they have linked can be added.
 
 ### Turning it on
@@ -105,7 +107,9 @@ Don't change the VAPID keys later: every member would have to turn notifications
 
 ### Good to know
 - Upgrade times are a snapshot. After a potion, book, hammer or helper, the member should paste the village again.
-- Wars can only be read when the clan's war log is public.
+- Wars and raid attacks can only be read when the clan's war log is public.
+- Event dates follow the usual schedule (UTC): raids Friday to Monday 07:00, clan games 22nd to 28th 08:00, CWL sign-up from the 1st 08:00. If Supercell moves one, change it in `api/_lib/events.js`.
+- The Clash API only gives lifetime clan games points. The timer saves everyone's total during the two days before the games (table `games_start`) and subtracts it. Accounts linked after the start are counted from then.
 - On iPhone, the member must first add the site to their Home Screen and open it from there.
 - Names, levels and upgrade times are in `api/_lib/gamedata.json`, made from [clashy.go](https://github.com/ClashKingInc/clashy.go) (MIT). Pictures in `public/img/game/` are from [ClashKing Assets](https://github.com/ClashKingInc/ClashKingAssets). After a big game update, new items still work but may show without a name or picture until these are refreshed.
 

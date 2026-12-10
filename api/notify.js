@@ -1,6 +1,7 @@
 // Upgrade tracker and alerts.
-//   GET                                       -> the signed-in member's settings, villages and upcoming war alerts
-//   POST { action: "settings", war, upgrades, dm }
+//   GET                                       -> the signed-in member's settings, villages and upcoming alerts
+//   GET ?week=1                               -> raid weekend, clan games, CWL and war progress of their accounts
+//   POST { action: "settings", war, raid, games, upgrades, dm }
 //   POST { action: "subscribe", subscription } / { action: "unsubscribe", endpoint }  this device's browser notifications
 //   POST { action: "import", data }           -> save a village export (must be an account linked to this member)
 //   POST { action: "forget", tag }            -> stop tracking a village
@@ -14,35 +15,39 @@ const { linksFor, linkFor } = require("./_lib/links");
 const { parseVillage, VillageError } = require("./_lib/village");
 const { pushReady, dmReady, validSubscription, deliver } = require("./_lib/push");
 const { scanWars, pool } = require("./_lib/wars");
+const { thisWeek, queueReminders, reminderBody, saveStartingPoints, settingFor, isReminder } = require("./_lib/events");
 
 const MAX_DEVICES = 10;
+const SWITCHES = ["war", "raid", "games", "upgrades", "dm"];
 const inList = (values) => `in.(${enc(values.map((v) => `"${v}"`).join(","))})`;
 const upsert = (table, body) => db(table, { method: "POST", body, prefer: "resolution=merge-duplicates,return=minimal" });
 
 async function settingsOf(id) {
-  const [row] = await db(`notify_settings?discord_id=eq.${enc(id)}&select=war,upgrades,dm,tested_at`);
-  return row || { war: false, upgrades: false, dm: false, tested_at: null };
+  const [row] = await db(`notify_settings?discord_id=eq.${enc(id)}&select=${SWITCHES},tested_at`);
+  return row || { ...Object.fromEntries(SWITCHES.map((k) => [k, false])), tested_at: null };
 }
 const subsOf = (id) => db(`push_subs?discord_id=eq.${enc(id)}&select=*`);
 
 async function overview(user) {
   const now = enc(new Date().toISOString());
-  const [links, settings, subs, villages, wars] = await Promise.all([
+  const [links, settings, subs, villages, alerts] = await Promise.all([
     linksFor(user.id),
     settingsOf(user.id),
     subsOf(user.id),
     db(`villages?discord_id=eq.${enc(user.id)}&select=*&order=town_hall.desc.nullslast`),
-    db(`notify_queue?discord_id=eq.${enc(user.id)}&kind=${inList(["war_start", "war_12h"])}&sent_at=is.null&due_at=gt.${now}&select=title,due_at&order=due_at&limit=10`),
+    db(`notify_queue?discord_id=eq.${enc(user.id)}&kind=neq.upgrade&sent_at=is.null&due_at=gt.${now}&select=kind,title,body,due_at&order=due_at&limit=30`),
   ]);
   const linked = new Set(links.map((l) => l.player_tag));
   return {
     user: { id: user.id, username: user.displayName },
     accounts: links.map((l) => ({ tag: l.player_tag, name: l.name || l.player_tag, th: l.town_hall || null })),
-    settings: { war: settings.war, upgrades: settings.upgrades, dm: settings.dm },
+    settings: Object.fromEntries(SWITCHES.map((k) => [k, settings[k]])),
     endpoints: subs.map((s) => s.endpoint),
     villages: villages.filter((v) => linked.has(v.player_tag))
       .map((v) => ({ tag: v.player_tag, name: v.name, th: v.town_hall, exportedAt: v.exported_at, upgrades: v.upgrades, boosted: v.boosted })),
-    wars: settings.war ? wars.map((w) => ({ title: w.title, at: w.due_at })) : [],
+    // Leaves out alerts that are switched off, and "3 hours left" when every attack is already done.
+    alerts: alerts.filter((a) => settings[settingFor(a.kind)] && !(a.kind === "war_3h" && !a.body))
+      .slice(0, 8).map((a) => ({ kind: a.kind, title: a.title, at: a.due_at })),
   };
 }
 
@@ -101,24 +106,37 @@ async function sendDue() {
     });
     if (!rows || !rows.length) return;
     const id = rows[0].discord_id, s = settings.find((x) => x.discord_id === id);
-    if (!s || !(rows[0].kind === "upgrade" ? s.upgrades : s.war)) return; // turned off since
+    if (!s || !s[settingFor(rows[0].kind)]) return; // turned off since
+    const tryLater = () => db(`notify_queue?id=${inList(rows.map((r) => r.id))}`, { method: "PATCH", body: { sent_at: null, attempts: rows[0].attempts + 1 }, prefer: "return=minimal" });
+    if (isReminder(rows[0].kind)) {
+      try {
+        rows[0].body = await reminderBody(rows[0].kind, id);
+      } catch (e) {
+        console.error("reminder:", e.message);
+        if (rows[0].attempts < 3) return tryLater();
+        rows[0].body = "Check the game to see if you have anything left to do."; // Clash API still down: better than silence
+      }
+    }
+    if (!rows[0].body) return; // nothing left to do, so no reminder
     const result = await deliver({ discordId: id, subs: subs.filter((x) => x.discord_id === id), dm: s.dm }, messageFor(rows));
     sent += result.sent ? 1 : 0;
-    if (result.retry) {
-      await db(`notify_queue?id=${inList(rows.map((r) => r.id))}`, { method: "PATCH", body: { sent_at: null, attempts: rows[0].attempts + 1 }, prefer: "return=minimal" });
-    }
+    if (result.retry) await tryLater();
   });
   return sent;
 }
 
 async function tick(now = new Date()) {
   const iso = enc(now.toISOString());
-  // Look for wars twice an hour, and again right before a 12-hour alert so its attack count is current.
-  const soon = await db(`notify_queue?sent_at=is.null&kind=eq.war_12h&due_at=lte.${iso}&expires_at=gt.${iso}&select=id&limit=1`);
-  if (now.getUTCMinutes() % 30 < 2 || soon.length) await scanWars().catch((e) => console.error("war scan:", e.message));
+  // Look for wars twice an hour, and again right before a "hours left" alert so its attack count is current.
+  const soon = await db(`notify_queue?sent_at=is.null&kind=${inList(["war_12h", "war_3h"])}&due_at=lte.${iso}&expires_at=gt.${iso}&select=id&limit=1`);
+  const halfHour = now.getUTCMinutes() % 30 < 2;
+  if (halfHour || soon.length) await scanWars().catch((e) => console.error("war scan:", e.message));
+  if (halfHour) await queueReminders().catch((e) => console.error("reminders:", e.message));
   const sent = await sendDue();
+  if (now.getUTCMinutes() % 10 < 2) await saveStartingPoints().catch((e) => console.error("clan games totals:", e.message));
   if (now.getUTCHours() === 4 && now.getUTCMinutes() < 2) {
     await db(`notify_queue?due_at=lt.${enc(new Date(now - 14 * 86400000).toISOString())}`, { method: "DELETE" });
+    await db(`games_start?taken_at=lt.${enc(new Date(now - 60 * 86400000).toISOString())}`, { method: "DELETE" });
   }
   return { ok: true, sent };
 }
@@ -128,6 +146,10 @@ module.exports = async (req, res) => {
   try {
     const features = { vapidKey: pushReady() ? process.env.VAPID_PUBLIC_KEY : null, dm: dmReady() };
     const user = readSession(req);
+    if (req.method === "GET" && new URL(req.url, "http://localhost").searchParams.get("week")) {
+      if (!user) return res.status(401).json({ error: "Log in with Discord first." });
+      return res.status(200).json(await thisWeek(user.id));
+    }
     if (req.method === "GET") return res.status(200).json({ ...features, ...(user ? await overview(user) : { user: null }) });
 
     if (req.method !== "POST") return res.status(405).json({ error: "GET or POST only" });
@@ -148,7 +170,7 @@ module.exports = async (req, res) => {
       case "settings": {
         const now = { ...(await settingsOf(user.id)) };
         const next = { discord_id: user.id, updated_at: new Date().toISOString() };
-        for (const k of ["war", "upgrades", "dm"]) next[k] = typeof body[k] === "boolean" ? body[k] : now[k];
+        for (const k of SWITCHES) next[k] = typeof body[k] === "boolean" ? body[k] : now[k];
         if (next.dm && !dmReady()) next.dm = false;
         if (next.dm && !now.dm) {
           const r = await deliver({ discordId: user.id, subs: [], dm: true }, { title: "Rising Dawn alerts are on 🎉", body: "I'll message you here from now on." });
@@ -157,6 +179,7 @@ module.exports = async (req, res) => {
         await upsert("notify_settings", next);
         let privateLogs = [];
         if (next.war && !now.war) privateLogs = (await scanWars({ onlyUser: user.id })).privateLogs;
+        if ((next.raid && !now.raid) || (next.games && !now.games)) await queueReminders({ onlyUser: user.id });
         return done({ privateLogs });
       }
       case "subscribe": {
@@ -184,7 +207,7 @@ module.exports = async (req, res) => {
       case "test": {
         const s = await settingsOf(user.id);
         if (s.tested_at && Date.now() - new Date(s.tested_at) < 20000) return res.status(429).json({ error: "Wait a few seconds before sending another test." });
-        await upsert("notify_settings", { discord_id: user.id, war: s.war, upgrades: s.upgrades, dm: s.dm, tested_at: new Date().toISOString() });
+        await upsert("notify_settings", { ...s, discord_id: user.id, tested_at: new Date().toISOString() });
         const r = await deliver({ discordId: user.id, subs: await subsOf(user.id), dm: s.dm }, { title: "🔔 It works!", body: "Your Rising Dawn alerts will look like this.", url: "/tracker", tag: "test" });
         if (!r.sent) return res.status(400).json({ error: "The test couldn't be delivered. Turn notifications on for this device, then try again." });
         return res.status(200).json({ ok: true });
@@ -195,7 +218,7 @@ module.exports = async (req, res) => {
   } catch (e) {
     if (e instanceof VillageError) return res.status(400).json({ error: e.message });
     console.error("notify:", e.message);
-    if (/Database \d+/.test(e.message) && /notify_|push_subs|villages/.test(e.message)) return res.status(500).json({ error: "The tracker's database tables are missing. Run the latest schema.sql in Supabase." });
+    if (/Database \d+/.test(e.message) && /notify_|push_subs|villages|games_start/.test(e.message)) return res.status(500).json({ error: "The tracker's database tables are missing. Run the latest schema.sql in Supabase." });
     return res.status(500).json({ error: "Something went wrong. Please try again." });
   }
 };

@@ -1,5 +1,5 @@
-// Finds the wars that members' linked accounts are in and queues two alerts for each:
-// when battle day starts, and when 12 hours are left. Covers normal wars and CWL.
+// Finds the wars that members' linked accounts are in and queues the alerts for each:
+// when battle day starts, when 12 hours are left, and when 3 hours are left if they still have attacks. Covers normal wars and CWL.
 const { coc, enc } = require("./coc");
 const { db } = require("./db");
 const { linksFor } = require("./links");
@@ -66,7 +66,7 @@ function alertsFor(war, clanTag, ownersByTag, now) {
   const warId = (war.warTag || `${ours.tag}-${enemy?.tag}-${String(war.preparationStartTime).slice(0, 8)}`).replace(/#/g, "");
   const versus = `${war.warTag ? "CWL: " : ""}${ours.name} vs ${enemy?.name || "?"}`;
   const url = `https://link.clashofclans.com/en?action=OpenClanProfile&tag=${enc(ours.tag.slice(1))}`;
-  const half = end - 12 * HOUR;
+  const half = end - 12 * HOUR, last = end - 3 * HOUR;
 
   const rows = [];
   for (const [id, accounts] of perUser) {
@@ -82,6 +82,11 @@ function alertsFor(war, clanTag, ownersByTag, now) {
     if (half > start) {
       row("war_12h", half, 3 * HOUR, `⏳ 12 hours left! ${versus}`,
         accounts.map((a) => `${a.name}: ${a.left ? plural(a.left, "attack") + " left" : "all attacks done ✅"}`).join("\n"));
+    }
+    if (last > start) {
+      // An empty body means every attack is done: the row stays, but it isn't sent.
+      row("war_3h", last, 2 * HOUR, `⏰ 3 hours left! ${versus}`,
+        accounts.filter((a) => a.left).map((a) => `${a.name}: ${plural(a.left, "attack")} left`).join("\n"));
     }
   }
   return rows;
@@ -112,4 +117,4 @@ async function scanWars({ onlyUser, now = Date.now() } = {}) {
   return { alerts: rows.size, privateLogs };
 }
 
-module.exports = { scanWars, pool, cocTime };
+module.exports = { scanWars, warsOf, pool, cocTime, plural };

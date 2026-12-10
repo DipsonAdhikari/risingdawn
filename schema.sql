@@ -106,3 +106,17 @@ alter table notify_settings enable row level security;
 alter table push_subs enable row level security;
 alter table villages enable row level security;
 alter table notify_queue enable row level security;
+
+-- ---------- Raid weekend and clan games reminders ----------
+alter table notify_settings add column if not exists raid boolean not null default false;
+alter table notify_settings add column if not exists games boolean not null default false;
+
+-- Each account's lifetime clan games points just before the games start. The game only shares the
+-- lifetime total, so this month's points = total now - this. "late" = first counted after the start.
+create table if not exists games_start (
+  id         text primary key, -- month|player tag, e.g. 2026-12|#ABC123
+  points     int not null,
+  late       boolean not null default false,
+  taken_at   timestamptz not null default now()
+);
+alter table games_start enable row level security;
