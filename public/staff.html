@@ -312,7 +312,7 @@
   <section data-pane="auto" hidden>
     <div class="panel">
       <h3>Auto-assign</h3>
-      <p>Suggests placements for players who are waiting: highest Town Hall first (then weight), filling the chosen clans in order. It follows each clan's player limit, Town Hall range and weight limit. Nothing changes until you press Apply.</p>
+      <p>Suggests placements for players who are waiting: highest Town Hall first (then weight), filling the chosen clans in order. It follows each clan's player limit, Town Hall range and war weight. Nothing changes until you press Apply.</p>
       <div class="opts">
         <div><label>Clans to fill, in this order</label><div class="clan-checks" id="aClans"></div></div>
       </div>
@@ -816,7 +816,7 @@ function clanRow(c = {}){
     <div><label>War size</label><select data-k="size" aria-label="War size"><option>15</option><option ${c.size === 30 ? "selected" : ""}>30</option></select></div>
     <div><label>Players who can sign up: <b data-out></b></label><input type="range" data-k="max" min="15" max="40" value="${c.max || 17}" aria-label="Players who can sign up"><small data-hint style="font-size:11px"></small></div>
     <div><label>Town Hall</label><div class="two"><select data-k="minTh" aria-label="Lowest Town Hall">${th(c.minTh || 1, true)}</select><span class="muted">to</span><select data-k="maxTh" aria-label="Highest Town Hall">${th(c.maxTh || 19)}</select></div></div>
-    <div><label class="wl"><input type="checkbox" data-k="limit" ${limit ? "checked" : ""}> War weight limit</label><div class="two" data-w><input type="number" data-k="minWeight" min="0" max="400000" value="${c.minWeight || ""}" placeholder="From 185000" aria-label="Lowest weight"><input type="number" data-k="maxWeight" min="0" max="400000" value="${c.maxWeight || ""}" placeholder="To (optional)" aria-label="Highest weight"></div></div>
+    <div><label class="wl"><input type="checkbox" data-k="limit" ${limit ? "checked" : ""}> Minimum war weight</label><div class="two" data-w><input type="number" data-k="minWeight" min="0" max="400000" value="${c.minWeight || ""}" placeholder="Min 185000" aria-label="Minimum war weight"><input type="number" data-k="maxWeight" min="0" max="400000" value="${c.maxWeight || ""}" placeholder="Max (optional)" aria-label="Maximum war weight (optional)"></div></div>
     <button type="button" class="del" aria-label="Remove clan" title="Remove clan">✕</button>`;
   return div;
 }
@@ -863,7 +863,7 @@ async function saveSeason(publish){
     return {tag:v("tag"), size:+v("size"), max:+v("max"), minTh:+v("minTh"), maxTh:+v("maxTh"), minWeight:limit ? +v("minWeight") : 0, maxWeight:limit ? +v("maxWeight") : 0, limit};
   });
   $("seaErr").textContent = "";
-  if(clans.some(c => c.limit && !c.minWeight && !c.maxWeight)) return $("seaErr").textContent = "Enter a weight for every clan with a weight limit, or untick it.";
+  if(clans.some(c => c.limit && !c.minWeight && !c.maxWeight)) return $("seaErr").textContent = "Enter the minimum war weight for every ticked clan, or untick it.";
   const id = $("seaMonth").value, isNew = seaMode === "next", fresh = isNew && $("seaFresh").checked;
   if(publish && isNew && !confirm(`Open CWL sign-ups for ${/^\d{4}-\d\d$/.test(id) ? monthName(id) : "this month"} now?` + (fresh && REGS.length ? `\n\nThe ${REGS.length} sign-ups on the current list will be saved in the database and removed from the list.` : ""))) return;
   $("seaPublish").disabled = $("seaDraft").disabled = true;

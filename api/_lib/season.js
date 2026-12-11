@@ -61,7 +61,7 @@ function ruleProblem(clan, th, weight) {
     const range = clan.minTh === clan.maxTh ? `Town Hall ${clan.minTh}` : clan.minTh <= 1 ? `Town Hall ${clan.maxTh} and below` : `Town Hall ${clan.minTh} to ${clan.maxTh}`;
     return `${clan.name} is for ${range} only.`;
   }
-  if ((clan.minWeight || clan.maxWeight) && !weight) return `${clan.name} has a war weight limit, so enter your war weight.`;
+  if ((clan.minWeight || clan.maxWeight) && !weight) return `${clan.name} checks war weight, so enter your war weight.`;
   if (clan.minWeight && weight < clan.minWeight) return `${clan.name} needs a war weight of at least ${k(clan.minWeight)}.`;
   if (clan.maxWeight && weight > clan.maxWeight) return `${clan.name} takes a war weight of ${k(clan.maxWeight)} at most.`;
   return null;

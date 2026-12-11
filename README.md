@@ -81,7 +81,7 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 - Season reset: unassign everyone, or delete all registrations, each behind a typed confirmation. Not needed every month: publishing a new season can start with an empty list.
 
 ### Running a CWL month
-1. **Season -> Publish sign-ups** (around the 28th). Check the dates, and for each clan the tag, war size, number of players (15 to 40), Town Hall range and optional war weight limit. "Start with an empty sign-up list" saves last month's sign-ups in the `cwl_archive` table, then clears the list. "Save draft" keeps it hidden from players.
+1. **Season -> Publish sign-ups** (around the 28th). Check the dates, and for each clan the tag, war size, number of players (15 to 40), Town Hall range and an optional minimum war weight (a maximum can be added too). "Start with an empty sign-up list" saves last month's sign-ups in the `cwl_archive` table, then clears the list. "Save draft" keeps it hidden from players.
 2. Players pick a clan they fit. Sign-ups end by themselves when the closing date passes or every clan is full; staff can also close or reopen them. The page then says "CWL sign-ups are over. See you next month!", which is also what it says when no season is published.
 3. **Board**: drag players between clans (on a phone, tap them and press "Move here"). Staff can ignore the rules and limits here.
 4. **Rotations**: make them for all clans, upload an Excel/CSV file, or paste a Google Sheets link. Press IN or OUT to change a day, then Save. Exactly 15 or 30 players are IN each day, and days off are shared out from the lowest war weight up.
