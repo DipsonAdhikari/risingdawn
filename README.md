@@ -87,6 +87,12 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 4. **Rotations**: make them for all clans, upload an Excel/CSV file, or paste a Google Sheets link. Press IN or OUT to change a day, then Save. Exactly 15 or 30 players are IN each day, and days off are shared out from the lowest war weight up.
 5. **Season -> Confirm: all clans have spun**. Only now do players see the message and the rotations.
 
+**Not enough players.** If a clan has fewer than 15 (or 30) players, staff are told 24 and 12 hours before the CWL spin, and a yellow box in the staff panel lists the clans with a button to add filler accounts. The alerts need the timer (`cron.sql`) and go to:
+- everyone in `STAFF_DISCORD_IDS`: on devices where they turned on notifications on `/tracker`, and by Discord DM if `DISCORD_BOT_TOKEN` is set
+- a Discord channel, if `STAFF_WEBHOOK_URL` is set in Vercel (channel settings -> Integrations -> Webhooks -> Copy URL). Keep this URL secret: anyone who has it can post in the channel
+
+A clan with no more than 15 (or 30) players gets no rotation, because everyone plays every day.
+
 Everyone can play at least 6 days with up to 17 players in a 15v15 clan or 35 in a 30v30 clan. With more than that, edit the "at least six days" line in the message. A season disappears from the site on the 12th of its month.
 
 If you have an older database, run the migration statements in `schema.sql` so the new auth method and ownership verification fields can be saved.

@@ -204,6 +204,8 @@
   </div>
   <div class="caps" id="caps"></div>
 
+  <div class="warn" id="shortBox" role="status" style="margin:14px 0 0" hidden></div>
+
   <nav class="tabs" role="tablist">
     <button data-tab="cwl">Season</button>
     <button data-tab="board">Board</button>
@@ -252,7 +254,7 @@
   <section data-pane="rotations" hidden>
     <div class="panel">
       <h3>Rotations</h3>
-      <p>Who plays on each of the 7 days. Make them from the current clans, or upload a sheet. Press IN or OUT to change a day. Players see them after you confirm that the clans have spun.</p>
+      <p>Who plays on each of the 7 days. Make them from the current clans, or upload a sheet. A clan with no extra players gets no rotation: everyone plays every day. Press IN or OUT to change a day. Players see them after you confirm that the clans have spun.</p>
       <div class="row">
         <button class="btn primary" onclick="rotMake()">Make for all clans</button>
         <label class="btn" style="cursor:pointer">Upload Excel or CSV<input type="file" id="rotFile" accept=".xlsx,.csv" multiple hidden></label>
@@ -763,7 +765,25 @@ Reminders: turn on War alerts on the Tracker page to hear when each war starts a
 
 Confused? Ask us in Discord.`;
 
+// Clans that can't fill their war yet. Shown once sign-ups are over, or a day before the spin, until staff confirm the spin.
+const noRotation = r => r.players.length <= r.size && r.players.every(p => p.days.every(Boolean));
+function renderShort(){
+  const s = SEASON, box = $("shortBox"), now = Date.now();
+  const show = s && !s.spun_at && now < Date.parse(s.id + "-12") && (s.closed_at || new Date(s.signups_close_at) <= now || new Date(s.spin_at) - now < 864e5);
+  const list = show ? s.clans.map(c => ({c, n:inClan(c.tag).length})).filter(x => x.n < x.c.size) : [];
+  box.hidden = !list.length; if(!list.length) return;
+  box.innerHTML = `<b>Not enough players in ${list.length === 1 ? "this clan" : `these ${list.length} clans`}</b>
+    <p style="margin:4px 0 10px">You might need to search for players or add your own filler accounts. CWL spin: ${esc(new Date(s.spin_at).toLocaleString([], {dateStyle:"medium", timeStyle:"short"}))}.</p>
+    <div class="row">${list.map(({c, n}) => `<button class="btn sm" data-fill="${esc(c.tag)}" title="Add players to ${esc(c.name)}">${esc(c.name)} ${n}/${c.size} · add ${c.size - n}</button>`).join("")}</div>`;
+}
+$("shortBox").addEventListener("click", e => {
+  const b = e.target.closest("[data-fill]"); if(!b) return;
+  switchTab("import"); $("impClan").value = b.dataset.fill; $("impText").focus();
+  $("impInfo").textContent = `Paste the player tags to add to ${clanName(b.dataset.fill)}.`;
+});
+
 function renderLive(){
+  renderShort();
   const s = SEASON;
   if(!s){ $("seaLive").innerHTML = '<div><b class="state">No sign-ups published yet</b><small>Players see "CWL sign-ups are over. See you next month!" until you publish.</small></div>'; $("seaSpin").hidden = true; return; }
   const past = new Date(s.signups_close_at) <= new Date(), full = s.clans.every(c => inClan(c.tag).length >= c.max), over = s.spun_at || s.closed_at || past;
@@ -773,7 +793,7 @@ function renderLive(){
   $("seaSpin").hidden = !(over || full);
   const version = s.id + s.message;
   if($("seaMsg").dataset.version !== version){ $("seaMsg").value = s.message || defaultMessage(s.id); $("seaMsg").dataset.version = version; }
-  const missing = s.clans.filter(c => inClan(c.tag).length && (!ROT[c.tag] || rotDirty.has(c.tag))).length;
+  const missing = s.clans.filter(c => inClan(c.tag).length > c.size && (!ROT[c.tag] || rotDirty.has(c.tag))).length;
   $("seaSpinActs").innerHTML = (s.spun_at
     ? `<button class="btn primary" data-sea='{"message":1}'>Save message</button><button class="btn" data-sea='{"spun":false}'>Undo: clans haven't spun</button>`
     : `<button class="btn primary" data-sea='{"spun":true,"message":1}'>Confirm: all clans have spun</button>`)
@@ -919,6 +939,7 @@ function renderRot(){
   if(!c) return $("rotOut").innerHTML = "";
   const again = `<button class="btn sm" data-remake>Make for this clan</button>`;
   if(!r) return $("rotOut").innerHTML = `<p class="muted" style="font-size:14px">No rotation for ${esc(c.name)} yet (${inClan(c.tag).length} players).</p>${again}`;
+  if(noRotation(r)) return $("rotOut").innerHTML = rotProblems(c, r).map(p => `<p class="warn">${esc(p)}</p>`).join("") + `<p style="font-size:14px"><b>No rotation for ${esc(c.name)}.</b> It has ${r.players.length} players for ${r.size}-player wars, so everyone plays all 7 days.</p>${again}`;
   const per = Rotation.perDay(r.players);
   $("rotOut").innerHTML = rotProblems(c, r).map(p => `<p class="warn">${esc(p)}</p>`).join("") + `<div class="tbl"><table class="rot"><thead><tr><th>${esc(c.name)} · ${r.size}v${r.size}</th><th>Wars</th>${per.map((_, d) => `<th>Day ${d + 1}</th>`).join("")}<th></th></tr></thead>
     <tbody>${r.players.map((p, i) => `<tr><td><b>${esc(p.name)}</b><small>${esc(p.tag)}</small></td><td>${Rotation.wars(p)}</td>${p.days.map((d, k) => `<td><button data-day="${i},${k}" class="${d ? "" : "out"}" aria-label="${esc(p.name)} day ${k + 1}: ${d ? "IN" : "OUT"}">${d ? "IN" : "OUT"}</button></td>`).join("")}<td><button class="x" data-drop="${i}" aria-label="Remove ${esc(p.name)}" title="Remove from rotation">✕</button></td></tr>`).join("")}</tbody>
@@ -943,7 +964,9 @@ function rotMake(){
   const list = CLANS.filter(c => inClan(c.tag).length);
   if(!list.length) return toast("No players are placed in a clan yet.", true);
   if(list.some(c => ROT[c.tag]) && !confirm("Replace the rotations you already have?")) return;
-  list.forEach(makeFor); $("rotInfo").textContent = `Made ${list.length} rotation${list.length === 1 ? "" : "s"}. Check them, then press Save.`; renderRot(); renderLive();
+  list.forEach(makeFor);
+  const none = list.filter(c => noRotation(ROT[c.tag])), made = list.length - none.length;
+  $("rotInfo").textContent = `Made ${made} rotation${made === 1 ? "" : "s"}. Check them, then press Save.` + (none.length ? `\nNo rotation, everyone plays all 7 days: ${none.map(c => c.name).join(", ")}.` : ""); renderRot(); renderLive();
 }
 function rotTake(tabs){
   const {found, skipped} = Rotation.fromTabs(tabs, CLANS);

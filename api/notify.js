@@ -10,11 +10,12 @@
 const crypto = require("node:crypto");
 const { db } = require("./_lib/db");
 const { coc, normTag, validTag, enc } = require("./_lib/coc");
-const { readSession, constantTimeEqual } = require("./_lib/auth");
+const { readSession, constantTimeEqual, staffDiscordIds } = require("./_lib/auth");
 const { linksFor, linkFor } = require("./_lib/links");
 const { parseVillage, VillageError } = require("./_lib/village");
-const { pushReady, dmReady, validSubscription, deliver } = require("./_lib/push");
+const { pushReady, dmReady, validSubscription, deliver, staffWebhook, sendToStaffChannel } = require("./_lib/push");
 const { scanWars, pool } = require("./_lib/wars");
+const { currentSeason, takenSpots, shortAlert } = require("./_lib/season");
 const { thisWeek, queueReminders, reminderBody, saveStartingPoints, settingFor, isReminder } = require("./_lib/events");
 
 const MAX_DEVICES = 10;
@@ -82,6 +83,20 @@ function messageFor(rows) {
   return { title, body: rows.length === 1 ? r.body : `${r.body}: ${rows.map((x) => x.title).join(", ")}`, url: r.url, tag: r.id };
 }
 
+// Tells staff when a clan doesn't have enough players for its war, 24 and 12 hours before the CWL spin.
+// Each alert has a fixed ID per person, so it is only queued once.
+const STAFF = "staff", CHANNEL = "staff-channel";
+async function queueStaffAlerts() {
+  const season = await currentSeason();
+  const alert = season && shortAlert(season, await takenSpots());
+  if (!alert) return;
+  const rows = [...staffDiscordIds(), ...(staffWebhook() ? [CHANNEL] : [])].map((id) => ({
+    id: `${STAFF}|${id}|${alert.key}`, discord_id: id, kind: STAFF, player_tag: null, title: alert.title, body: alert.body, url: "/staff",
+    due_at: new Date().toISOString(), expires_at: alert.expiresAt,
+  }));
+  if (rows.length) await db("notify_queue", { method: "POST", body: rows, prefer: "resolution=ignore-duplicates,return=minimal" });
+}
+
 async function sendDue() {
   const now = enc(new Date().toISOString());
   const due = await db(`notify_queue?sent_at=is.null&due_at=lte.${now}&expires_at=gt.${now}&attempts=lt.4&select=*&order=due_at&limit=200`);
@@ -106,7 +121,8 @@ async function sendDue() {
     });
     if (!rows || !rows.length) return;
     const id = rows[0].discord_id, s = settings.find((x) => x.discord_id === id);
-    if (!s || !s[settingFor(rows[0].kind)]) return; // turned off since
+    const forStaff = rows[0].kind === STAFF; // goes to all staff, so it has no on/off switch
+    if (!forStaff && (!s || !s[settingFor(rows[0].kind)])) return; // turned off since
     const tryLater = () => db(`notify_queue?id=${inList(rows.map((r) => r.id))}`, { method: "PATCH", body: { sent_at: null, attempts: rows[0].attempts + 1 }, prefer: "return=minimal" });
     if (isReminder(rows[0].kind)) {
       try {
@@ -118,7 +134,8 @@ async function sendDue() {
       }
     }
     if (!rows[0].body) return; // nothing left to do, so no reminder
-    const result = await deliver({ discordId: id, subs: subs.filter((x) => x.discord_id === id), dm: s.dm }, messageFor(rows));
+    const result = id === CHANNEL ? await sendToStaffChannel(messageFor(rows))
+      : await deliver({ discordId: id, subs: subs.filter((x) => x.discord_id === id), dm: forStaff || s.dm }, messageFor(rows));
     sent += result.sent ? 1 : 0;
     if (result.retry) await tryLater();
   });
@@ -132,6 +149,7 @@ async function tick(now = new Date()) {
   const halfHour = now.getUTCMinutes() % 30 < 2;
   if (halfHour || soon.length) await scanWars().catch((e) => console.error("war scan:", e.message));
   if (halfHour) await queueReminders().catch((e) => console.error("reminders:", e.message));
+  await queueStaffAlerts().catch((e) => console.error("staff alerts:", e.message));
   const sent = await sendDue();
   if (now.getUTCMinutes() % 10 < 2) await saveStartingPoints().catch((e) => console.error("clan games totals:", e.message));
   if (now.getUTCHours() === 4 && now.getUTCMinutes() < 2) {

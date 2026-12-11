@@ -473,13 +473,15 @@ function renderSeason(){
 let ROT_CLAN = "";
 function renderRotations(){
   const s = SEASON, show = !!s && s.state === "spun"; $("rotations").hidden = !show; if(!show) return;
-  const list = s.clans.map(c => ({c, r:s.rotations.find(r => r.clan === c.tag)})).filter(x => x.r), mine = new Map(ME.accounts.map(a => [a.tag, a.name]));
+  // No saved rotation and no extra players: everyone plays every day.
+  const list = s.clans.map(c => ({c, r:s.rotations.find(r => r.clan === c.tag) || (c.taken && c.taken <= c.size ? {size:c.size, players:[]} : null)})).filter(x => x.r), mine = new Map(ME.accounts.map(a => [a.tag, a.name]));
   if(!list.length){ $("rotMine").innerHTML = $("rotPills").innerHTML = ""; $("rotBox").innerHTML = '<p class="empty">The rotations will be here soon.</p>'; return; }
   const own = list.flatMap(({c, r}) => r.players.filter(p => mine.has(p.tag)).map(p => ({c, p})));
   if(!list.some(x => x.c.tag === ROT_CLAN)) ROT_CLAN = (own[0] || list[0]).c.tag;
   $("rotMine").innerHTML = own.map(({c, p}) => { const off = p.days.map((d, i) => d ? 0 : i + 1).filter(Boolean); return `<li><b>${esc(p.name)}</b> in ${esc(c.name)}: ${off.length ? `day${off.length > 1 ? "s" : ""} off: ${off.map(d => "Day " + d).join(", ")}` : "plays all 7 days"}</li>`; }).join("");
   $("rotPills").innerHTML = list.map(({c}) => `<button data-rc="${esc(c.tag)}" class="${c.tag === ROT_CLAN ? "on" : ""}">${esc(c.name)}</button>`).join("");
   const {r} = list.find(x => x.c.tag === ROT_CLAN);
+  if(r.players.length <= r.size && r.players.every(p => p.days.every(Boolean))) return $("rotBox").innerHTML = '<p class="empty">This clan has no rotation. Everyone plays all 7 days.</p>';
   $("rotBox").innerHTML = `<table class="rot"><thead><tr><th>Player</th>${[1,2,3,4,5,6,7].map(d => `<th><span class="dl">Day </span>${d}</th>`).join("")}</tr></thead><tbody>${r.players.map(p => `<tr class="${mine.has(p.tag) ? "me" : ""}"><td title="${esc(p.tag)}">${esc(p.name)}</td>${p.days.map(d => `<td class="${d ? "in" : "out"}">${d ? "IN" : "OUT"}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
 $("rotPills").addEventListener("click", e => { const b = e.target.closest("[data-rc]"); if(b){ ROT_CLAN = b.dataset.rc; renderRotations(); } });

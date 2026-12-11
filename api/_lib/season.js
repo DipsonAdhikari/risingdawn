@@ -35,6 +35,25 @@ async function takenSpots() {
   return taken;
 }
 
+// The warning for staff when clans can't fill their war, in the last 24 hours before the spin. null = no warning.
+// There are two: one from 24 hours before, one from 12 hours before.
+const HOUR = 3600 * 1000;
+function shortAlert(s, taken, now = Date.now()) {
+  const left = s ? new Date(s.spin_at) - now : 0;
+  if (!s || s.spun_at || left <= 0 || left > 24 * HOUR) return null;
+  const short = s.clans.filter((c) => (taken.get(c.tag) || 0) < c.size);
+  if (!short.length) return null;
+  const hours = Math.max(1, Math.round(left / HOUR)), from = left > 12 * HOUR ? 24 : 12, spin = +new Date(s.spin_at);
+  const lines = short.slice(0, 25).map((c) => `${c.name}: ${taken.get(c.tag) || 0} of ${c.size} players (${c.size - (taken.get(c.tag) || 0)} more needed)`);
+  if (short.length > 25) lines.push(`and ${short.length - 25} more`);
+  return {
+    key: `${from}h|${new Date(spin).toISOString()}`,
+    title: `⚠️ CWL spin in ${hours} hour${hours === 1 ? "" : "s"}: ${short.length === 1 ? `${short[0].name} doesn't` : `${short.length} clans don't`} have enough players`,
+    body: lines.join("\n") + "\n\nYou might need to search for players or add your own filler accounts.",
+    expiresAt: new Date(from === 24 ? spin - 12 * HOUR : spin).toISOString(),
+  };
+}
+
 const k = (w) => `${w / 1000}k`;
 // Why this account can't join this clan, or null if it can.
 function ruleProblem(clan, th, weight) {
@@ -64,4 +83,4 @@ async function publicSeason() {
   };
 }
 
-module.exports = { MIN_PLAYERS, MAX_PLAYERS, DEFAULT_CLANS, currentSeason, clanList, stateOf, takenSpots, ruleProblem, rotationsOf, publicSeason };
+module.exports = { MIN_PLAYERS, MAX_PLAYERS, DEFAULT_CLANS, currentSeason, clanList, stateOf, takenSpots, ruleProblem, rotationsOf, publicSeason, shortAlert };
