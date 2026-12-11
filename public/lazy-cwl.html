@@ -159,6 +159,29 @@
     .scroll td.empty{grid-column:1/-1!important;grid-row:auto!important;padding:18px 0!important}
   }
 
+  /* ---------- season: state, dates, message, rotations ---------- */
+  .season{margin-top:26px;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
+  .season.open{border-color:rgba(52,211,153,.45)}
+  .season h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(24px,3.4vw,32px);line-height:1.15;letter-spacing:.01em}
+  .season .sub{margin:6px 0 0;color:var(--muted);line-height:1.5}
+  .season .text{margin:12px 0 0;max-width:760px;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere}
+  .dates{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 0}
+  .dates div{padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025)} .dates .past{opacity:.6}
+  .dates dt{font-size:12px;color:var(--muted)} .dates dd{margin:3px 0 0;font-size:15px;font-weight:700;line-height:1.4} .dates small{display:block;font-weight:600;font-size:13px;color:var(--accent2)}
+  @media (max-width:760px){ .dates{grid-template-columns:1fr} }
+  .pills{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 12px}
+  .pills button{font-size:13px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:99px;padding:7px 12px}
+  .pills button.on{color:#1a0f03;background:var(--accent);border-color:var(--accent)}
+  .rotbox{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
+  .rot{table-layout:fixed} .rot th,.rot td{padding:9px 4px;text-align:center;font-size:13px} .rot th:first-child,.rot td:first-child{width:30%;padding-left:14px;text-align:left;overflow:hidden;text-overflow:ellipsis}
+  .rot td.in{color:var(--green);font-weight:700} .rot td.out{color:#fda4af;font-weight:700;background:rgba(248,113,113,.1)} .rot tr.me td:first-child{color:var(--accent2);font-weight:700;box-shadow:inset 3px 0 var(--accent)}
+  @media (max-width:560px){ .rot th,.rot td{padding:8px 1px;font-size:11px} .rot th:first-child,.rot td:first-child{padding-left:8px} .rot .dl{display:none} }
+  .mine{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px} .mine b{color:var(--accent2)}
+  select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0b0805;color:var(--text);font:inherit;font-size:14px}
+  select:focus{outline:2px solid var(--accent);border-color:transparent}
+  .signup{display:grid;grid-template-columns:1fr 110px auto;gap:8px;margin:-2px 0 6px;padding:0 2px 8px}
+  .signup input{padding:10px} @media (max-width:520px){ .signup{grid-template-columns:1fr 100px} .signup select{grid-column:1/-1} }
+
   /* ---------- forms ---------- */
   label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
   input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0b0805;color:var(--text);font:inherit}
@@ -215,7 +238,7 @@
     </nav>
     <div class="nav-cta">
       <a class="btn hide-sm" data-discord href="#" target="_blank" rel="noopener">Discord</a>
-      <a class="btn primary" href="#register" onclick="openReg();return false">Register</a>
+      <a class="btn primary" id="navReg" href="#register" onclick="openReg();return false">Register</a>
       <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="siteNav">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -231,7 +254,7 @@
       <h1>Lazy <span>CWL</span></h1>
       <p id="heroText">Join a relaxed CWL clan for bonus medals. Register first so leaders can place you.</p>
       <div class="ctas">
-        <button class="btn primary" onclick="openReg()">Register for CWL</button>
+        <button class="btn primary" id="heroReg" onclick="openReg()">Register for CWL</button>
         <a class="btn" href="#status">Check my status</a>
       </div>
     </div>
@@ -245,10 +268,21 @@
     <div class="stat"><b id="stOpen">—</b><span>Open spots</span></div>
   </div>
 
+  <section class="season" id="season" aria-live="polite" hidden></section>
+
+  <section class="sec" id="rotations" hidden>
+    <span class="eyebrow">Who plays when</span>
+    <h2 class="title">CWL <span>rotations</span></h2>
+    <p class="lead">IN means you attack that day. OUT means you have the day off.</p>
+    <ul class="mine" id="rotMine"></ul>
+    <div class="pills" id="rotPills"></div>
+    <div class="rotbox" id="rotBox"></div>
+  </section>
+
   <div class="steps">
-    <div class="step"><img src="/img/th/th17.png" alt=""><div><h4><i>1</i>Register</h4><p>Sign in with Discord or verify as a guest. We read your name and Town Hall from the game.</p></div></div>
-    <div class="step"><img src="/img/icons/clan-castle.png" alt=""><div><h4><i>2</i>Get placed</h4><p>A leader assigns you to one of our CWL clans. Check your status below.</p></div></div>
-    <div class="step"><img src="/img/icons/raid-medal.png" alt=""><div><h4><i>3</i>Join &amp; collect</h4><p>Join your assigned clan in game before CWL starts. Your status turns to Joined.</p></div></div>
+    <div class="step"><img src="/img/th/th17.png" alt=""><div><h4><i>1</i>Register</h4><p>Sign in with Discord or verify as a guest, then pick a clan that takes your Town Hall and war weight.</p></div></div>
+    <div class="step"><img src="/img/icons/clan-castle.png" alt=""><div><h4><i>2</i>Check your clan</h4><p>Leaders may move players to balance the clans, so check your status below before CWL starts.</p></div></div>
+    <div class="step"><img src="/img/icons/raid-medal.png" alt=""><div><h4><i>3</i>Join &amp; collect</h4><p>Join your CWL clan in the game before the date above. Your status turns to Joined.</p></div></div>
   </div>
 
   <!-- ================= STATUS ================= -->
@@ -308,7 +342,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="regTitle">
     <button class="close" onclick="closeReg()" aria-label="Close">✕</button>
     <h3 id="regTitle">Register for CWL</h3>
-    <p>Prove the account is yours, then pick it for this month's CWL.</p>
+    <p id="regLead">Prove the account is yours, then pick a clan for this month's CWL.</p>
 
     <!-- Signed out: choose a method -->
     <div id="vChoose">
@@ -340,7 +374,9 @@
         <label for="gToken">In-game API token</label>
         <input id="gToken" type="password" maxlength="128" autocomplete="off" spellcheck="false" placeholder="Paste your token">
         <p class="help" data-token-help></p>
-        <label for="gWeight">War weight (optional)</label>
+        <label for="gClan">CWL clan</label>
+        <select id="gClan"></select>
+        <label for="gWeight">War weight (needed for clans with a weight limit)</label>
         <input id="gWeight" type="number" min="0" max="400000" placeholder="e.g. 183000">
         <button class="btn primary" id="gGo" style="width:100%;margin-top:14px">Register for CWL</button>
       </div>
@@ -352,7 +388,7 @@
       <div class="who"><div><small>Signed in with Discord as</small><b id="whoName"></b></div><button type="button" onclick="signOut()">Sign out</button></div>
       <div class="box">
         <h4>Your accounts</h4>
-        <p>Pick the accounts you want in CWL this month.</p>
+        <p id="accLead">Pick a clan for each account you want in CWL this month.</p>
         <div class="acc-list" id="accList"></div>
       </div>
       <form class="box" onsubmit="linkAccount(event)">
@@ -394,6 +430,74 @@ async function api(url, opts = {}){
   return d;
 }
 
+/* ================= SEASON ================= */
+let SEASON = null;
+const monthName = id => new Date(id + "-15T12:00").toLocaleString("en-US", {month:"long", year:"numeric"});
+const isOpen = () => !!SEASON && SEASON.state === "open";
+const OVER = "CWL sign-ups are over. See you next month!";
+const kk = n => `${n / 1000}k`;
+const ruleText = c => [c.minTh === c.maxTh ? `TH${c.minTh}` : c.minTh <= 1 ? `TH${c.maxTh} and below` : `TH${c.minTh}-${c.maxTh}`,
+  c.minWeight && c.maxWeight ? `${kk(c.minWeight)}-${kk(c.maxWeight)}` : c.minWeight ? `${kk(c.minWeight)}+` : c.maxWeight ? `up to ${kk(c.maxWeight)}` : ""].filter(Boolean).join(" · ");
+
+function relative(iso){
+  const s = (new Date(iso) - Date.now()) / 1000, f = new Intl.RelativeTimeFormat("en", {numeric:"always"}), a = Math.abs(s);
+  return a >= 86400 ? f.format(Math.trunc(s / 86400), "day") : a >= 3600 ? f.format(Math.trunc(s / 3600), "hour") : f.format(Math.trunc(s / 60) || (s < 0 ? -1 : 1), "minute");
+}
+// In the visitor's own time zone.
+const longDate = iso => new Date(iso).toLocaleString([], {weekday:"long", day:"numeric", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit"});
+
+function renderSeason(){
+  const s = SEASON, box = $("season"); if(!s) return;
+  const open = isOpen(), left = open ? s.clans.reduce((a, c) => a + Math.max(0, c.max - c.taken), 0) : 0;
+  let title = OVER, sub = "", text = "";
+  if(open){ title = `${monthName(s.id)} sign-ups are open`; sub = `${left} spot${left === 1 ? "" : "s"} left. Sign-ups close ${relative(s.closeAt)}.`; }
+  else if(s.state === "full") sub = `Every clan is full for ${monthName(s.id)}. Already signed up? Join your CWL clan in time.`;
+  else if(s.state === "closed") sub = "Already signed up? Join your CWL clan in time.";
+  else if(s.state === "spun"){
+    const [first, ...rest] = (s.message || "").split("\n"); // the first line of the staff's message is its title
+    title = first || `${monthName(s.id)} CWL: all clans have spun!`; text = rest.join("\n").trim();
+  }
+  const early = !open && new Date(s.closeAt) > new Date();   // closed by staff, or full, before the date
+  const dates = [...(early ? [] : [["Sign-ups close", s.closeAt]]), ["Join CWL clan by", s.joinBy], ["CWL spin", s.spinAt]];
+  box.className = "season" + (open ? " open" : ""); box.hidden = false;
+  box.innerHTML = `<h2>${esc(title)}</h2>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}${text ? `<p class="text">${esc(text)}</p>` : ""}
+    ${s.closeAt && s.state !== "spun" ? `<dl class="dates">${dates.map(([n, d]) => `<div class="${new Date(d) < Date.now() ? "past" : ""}"><dt>${n}</dt><dd>${esc(longDate(d))}<small>${relative(d)}</small></dd></div>`).join("")}</dl>` : ""}`;
+  if(s.id) $("month").textContent = monthName(s.id);
+  $("heroReg").textContent = open ? "Register for CWL" : "Your accounts"; $("navReg").textContent = open ? "Register" : "Accounts";
+  $("regTitle").textContent = open ? "Register for CWL" : "Your accounts";
+  $("regLead").textContent = open ? "Prove the account is yours, then pick a clan for this month's CWL." : OVER + " You can still link your accounts now.";
+  $("accLead").textContent = open ? "Pick a clan for each account you want in CWL this month." : "These are linked to your Discord.";
+  renderRotations();
+}
+
+let ROT_CLAN = "";
+function renderRotations(){
+  const s = SEASON, show = !!s && s.state === "spun"; $("rotations").hidden = !show; if(!show) return;
+  const list = s.clans.map(c => ({c, r:s.rotations.find(r => r.clan === c.tag)})).filter(x => x.r), mine = new Map(ME.accounts.map(a => [a.tag, a.name]));
+  if(!list.length){ $("rotMine").innerHTML = $("rotPills").innerHTML = ""; $("rotBox").innerHTML = '<p class="empty">The rotations will be here soon.</p>'; return; }
+  const own = list.flatMap(({c, r}) => r.players.filter(p => mine.has(p.tag)).map(p => ({c, p})));
+  if(!list.some(x => x.c.tag === ROT_CLAN)) ROT_CLAN = (own[0] || list[0]).c.tag;
+  $("rotMine").innerHTML = own.map(({c, p}) => { const off = p.days.map((d, i) => d ? 0 : i + 1).filter(Boolean); return `<li><b>${esc(p.name)}</b> in ${esc(c.name)}: ${off.length ? `day${off.length > 1 ? "s" : ""} off: ${off.map(d => "Day " + d).join(", ")}` : "plays all 7 days"}</li>`; }).join("");
+  $("rotPills").innerHTML = list.map(({c}) => `<button data-rc="${esc(c.tag)}" class="${c.tag === ROT_CLAN ? "on" : ""}">${esc(c.name)}</button>`).join("");
+  const {r} = list.find(x => x.c.tag === ROT_CLAN);
+  $("rotBox").innerHTML = `<table class="rot"><thead><tr><th>Player</th>${[1,2,3,4,5,6,7].map(d => `<th><span class="dl">Day </span>${d}</th>`).join("")}</tr></thead><tbody>${r.players.map(p => `<tr class="${mine.has(p.tag) ? "me" : ""}"><td title="${esc(p.tag)}">${esc(p.name)}</td>${p.days.map(d => `<td class="${d ? "in" : "out"}">${d ? "IN" : "OUT"}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+$("rotPills").addEventListener("click", e => { const b = e.target.closest("[data-rc]"); if(b){ ROT_CLAN = b.dataset.rc; renderRotations(); } });
+
+// The clans an account can pick: right Town Hall, and not full.
+function clanOptions(th){
+  const list = isOpen() ? SEASON.clans.filter(c => th >= c.minTh && th <= c.maxTh) : [], free = list.filter(c => c.taken < c.max);
+  if(!free.length) return "";
+  return (free.length > 1 ? '<option value="">Pick a clan</option>' : "") + list.map(c => `<option value="${esc(c.tag)}" ${c.taken < c.max ? "" : "disabled"}>${esc(c.name)} · ${esc(ruleText(c))} · ${c.taken < c.max ? `${c.max - c.taken} left` : "full"}</option>`).join("");
+}
+const noClan = th => `No CWL clan has room for Town Hall ${esc(th)} right now.`;
+
+async function loadSeason(){
+  try{ SEASON = await api("/api/register"); }
+  catch(e){ $("season").hidden = false; $("season").innerHTML = '<p class="sub">Couldn\'t load the CWL dates. Please refresh the page.</p>'; return; }
+  renderSeason(); renderMe();
+}
+
 /* ================= CLANS ================= */
 let DATA = [];
 let FILTER = "all";
@@ -433,6 +537,7 @@ function card(c, q){
           <h3><a href="${gameLink(c.tag)}" target="_blank" rel="noopener">${esc(c.name)}</a></h3>
           <div class="tag">${esc(c.tag)}</div>
           ${c.league ? `<div class="league">${esc(c.league)}</div>` : ""}
+          ${c.rules ? `<div class="tag" style="margin-top:4px">${c.rules.size}v${c.rules.size} · ${esc(ruleText(c.rules))}</div>` : ""}
         </div>
       </div>
       <span class="badge ${c.inCwl ? "on" : ""}">${c.inCwl ? "In CWL" : "Not in CWL"}</span>
@@ -458,14 +563,13 @@ function card(c, q){
 function render(){
   const q = $("q").value.trim().toLowerCase();
   const html = DATA.map(c => card(c, q)).join("");
-  $("grid").innerHTML = html || `<div class="err" style="border-color:var(--line);color:var(--muted);background:none">No player matches “${esc(q)}”. Not registered yet? <a href="#register" onclick="openReg();return false" style="color:var(--accent2)">Register now</a>.</div>`;
+  $("grid").innerHTML = html || `<div class="err" style="border-color:var(--line);color:var(--muted);background:none">No player matches “${esc(q)}”. ${isOpen() ? 'Not registered yet? <a href="#register" onclick="openReg();return false" style="color:var(--accent2)">Register now</a>.' : ""}</div>`;
 }
 
 async function loadClans(){
   try{
     const d = await api("/api/clans");
-    const [y, mo] = String(d.month).split("-").map(Number);
-    if(y && mo) $("month").textContent = new Date(y, mo - 1, 1).toLocaleString("en-US", {month:"long", year:"numeric"});
+    if(!SEASON || !SEASON.id) $("month").textContent = monthName(d.month);
     DATA = d.clans;
     const sum = k => DATA.reduce((a, c) => a + (c[k] || 0), 0);
     $("stCwl").innerHTML = `${DATA.filter(c => c.inCwl).length}<small>/${DATA.length}</small>`;
@@ -514,7 +618,7 @@ async function lookupStatus(e){
     const d = await api("/api/player?tag=" + encodeURIComponent(tag));
     const reg = "registration" in d ? d.registration : undefined;
     let side = "";
-    if(reg === null) side = `<button class="btn primary" onclick="openReg()">Register</button>`;
+    if(reg === null && isOpen()) side = `<button class="btn primary" onclick="openReg()">Register</button>`;
     else if(reg && reg.assignedClan && !reg.assignedClan.joined) side = `<a class="btn primary" href="${gameLink(reg.assignedClan.tag)}" target="_blank" rel="noopener">Join clan</a>`;
     $("lookResult").innerHTML = playerCard({name:d.player.name, tag:d.player.tag, th:d.player.townHall, clanName:d.player.clan, chips:statusChips(reg, d.player.clanTag), side});
   }catch(err){
@@ -542,7 +646,7 @@ function renderMe(){
       ME.accounts.map(a => playerCard({name:a.name, tag:a.tag, th:a.th, clanName:a.clan && a.clan.name, chips:accountChips(a),
         side: a.registered
           ? (a.assignedClan && !a.assignedClan.joined ? `<a class="btn primary" href="${gameLink(a.assignedClan.tag)}" target="_blank" rel="noopener">Join clan</a>` : "")
-          : `<button class="btn primary" onclick="openReg()">Register</button>`})).join("") + "</div>";
+          : isOpen() ? `<button class="btn primary" onclick="openReg()">Register</button>` : ""})).join("") + "</div>";
   }
 
   // Modal
@@ -551,32 +655,41 @@ function renderMe(){
     $("accList").innerHTML = ME.accounts.length
       ? ME.accounts.map(a => playerCard({name:a.name, tag:a.tag, th:a.th, clanName:a.clan && a.clan.name, chips:accountChips(a),
           side: (a.registered
-            ? `<span class="st j">✓ Registered</span>`
-            : `<input class="sm" type="number" min="0" max="400000" placeholder="Weight" title="War weight (optional)" data-weight="${esc(a.tag)}" aria-label="War weight for ${esc(a.name)}">
-               <button class="btn primary" onclick="discordRegister('${esc(a.tag)}', this)">Register</button>`)
+            ? `<span class="st j">✓ Registered</span>` : "")
             + (a.source === "bot"
               ? `<small class="help" style="margin:0">Linked via Discord bot</small>`
-              : `<button class="x-btn" onclick="unlinkAccount('${esc(a.tag)}')" title="Unlink this account">Unlink</button>`)})).join("")
+              : `<button class="x-btn" onclick="unlinkAccount('${esc(a.tag)}')" title="Unlink this account">Unlink</button>`)}) + signupRow(a)).join("")
       : '<p class="help">No accounts linked yet. Link one below.</p>';
   }
+}
+
+// Clan and weight fields under an account that isn't signed up yet.
+function signupRow(a){
+  if(!isOpen() || (a.registered && a.assignedClan)) return "";
+  const options = clanOptions(a.th);
+  if(!options) return `<p class="help" style="margin:-2px 2px 10px">${noClan(a.th)}</p>`;
+  return `<div class="signup"><select data-clan="${esc(a.tag)}" aria-label="CWL clan for ${esc(a.name)}">${options}</select>
+    <input type="number" min="0" max="400000" placeholder="War weight" value="${a.weight || ""}" data-weight="${esc(a.tag)}" aria-label="War weight for ${esc(a.name)}">
+    <button class="btn primary" onclick="discordRegister('${esc(a.tag)}', this)">Sign up</button></div>`;
 }
 
 async function loadMe(){
   try{ ME = await api("/api/me"); }
   catch(e){ ME = {user:null, accounts:[]}; }
-  renderMe();
+  renderMe(); renderRotations();
 }
 
 function setMsg(text, kind = ""){ $("msg").className = "msg" + (kind ? " " + kind : ""); $("msg").textContent = text; }
 
 async function discordRegister(tag, btn){
-  const w = document.querySelector(`[data-weight="${CSS.escape(tag)}"]`);
+  const w = document.querySelector(`[data-weight="${CSS.escape(tag)}"]`), clan = document.querySelector(`[data-clan="${CSS.escape(tag)}"]`).value;
+  if(!clan) return setMsg("Pick a clan first.", "bad");
   btn.disabled = true; btn.textContent = "Saving…"; setMsg("");
   try{
-    const d = await api("/api/register", {method:"POST", body:JSON.stringify({tag, method:"discord", weight:w ? w.value : ""})});
-    setMsg(`Registered ${d.name} (TH${d.th}) for CWL.`, "good");
-    await Promise.all([loadMe(), loadClans()]);
-  }catch(e){ setMsg(e.message, "bad"); btn.disabled = false; btn.textContent = "Register"; }
+    const d = await api("/api/register", {method:"POST", body:JSON.stringify({tag, method:"discord", clan, weight:w.value})});
+    setMsg(`${d.name} (TH${d.th}) is signed up for ${d.clan}.`, "good");
+    await Promise.all([loadMe(), loadSeason(), loadClans()]);
+  }catch(e){ setMsg(e.message, "bad"); btn.disabled = false; btn.textContent = "Sign up"; if(e.code) loadSeason(); }
 }
 
 async function linkAccount(e){
@@ -589,7 +702,7 @@ async function linkAccount(e){
     const d = await api("/api/me", {method:"POST", body:JSON.stringify({tag, apiToken:token})});
     ME.accounts = d.accounts; renderMe();
     $("lTag").value = "";
-    setMsg(`Linked ${d.name} (TH${d.th}). You can register it above.`, "good");
+    setMsg(`Linked ${d.name} (TH${d.th}). ${isOpen() ? "Pick a clan for it above." : ""}`, "good");
   }catch(err){ setMsg(err.message, "bad"); }
   finally{ $("lToken").value = ""; btn.disabled = false; btn.textContent = "Link account"; }
 }
@@ -623,7 +736,12 @@ async function guestFind(){
     GUEST = d.player;
     $("gPreview").innerHTML = playerCard({name:GUEST.name, tag:GUEST.tag, th:GUEST.townHall, clanName:GUEST.clan,
       chips:statusChips("registration" in d ? d.registration : undefined, GUEST.clanTag)});
-    $("gPreview").hidden = false; $("gVerify").hidden = false;
+    $("gPreview").hidden = false;
+    const options = clanOptions(GUEST.townHall), placed = d.registration && d.registration.assignedClan;
+    if(!isOpen()) return setMsg(OVER, "bad");
+    if(placed) return setMsg("This account is already signed up. Ask a leader if you need to change clans.");
+    if(!options) return setMsg(noClan(GUEST.townHall), "bad");
+    $("gClan").innerHTML = options; $("gVerify").hidden = false;
     setTimeout(() => $("gToken").focus(), 0);
   }catch(e){ setMsg(e.message, "bad"); }
   finally{ btn.disabled = false; btn.textContent = "Find"; }
@@ -634,12 +752,13 @@ async function guestRegister(e){
   if(!GUEST) return guestFind();
   const token = $("gToken").value.trim();
   if(!token) return setMsg("Paste the in-game API token for this account.", "bad");
+  if(!$("gClan").value) return setMsg("Pick a clan first.", "bad");
   const btn = $("gGo"); btn.disabled = true; btn.textContent = "Checking with Supercell…"; setMsg("");
   try{
-    const d = await api("/api/register", {method:"POST", body:JSON.stringify({tag:GUEST.tag, method:"guest", apiToken:token, weight:$("gWeight").value})});
-    setMsg(`Registered ${d.name} (TH${d.th}) for CWL. A leader will place you soon.`, "good");
-    loadClans();
-  }catch(err){ setMsg(err.message, "bad"); }
+    const d = await api("/api/register", {method:"POST", body:JSON.stringify({tag:GUEST.tag, method:"guest", apiToken:token, clan:$("gClan").value, weight:$("gWeight").value})});
+    setMsg(`${d.name} (TH${d.th}) is signed up for ${d.clan}.`, "good");
+    $("gVerify").hidden = true; loadSeason(); loadClans();
+  }catch(err){ setMsg(err.message, "bad"); if(err.code) loadSeason(); }
   finally{ $("gToken").value = ""; btn.disabled = false; btn.textContent = "Register for CWL"; }
 }
 
@@ -669,7 +788,7 @@ async function start(){
   const params = new URLSearchParams(location.search);
   const connected = params.get("discord") === "connected";
   const authError = params.get("auth_error");
-  await loadMe();
+  await Promise.all([loadMe(), loadSeason()]);
   if(connected || authError || location.hash === "#register"){
     openReg();
     const errors = {
@@ -682,7 +801,7 @@ async function start(){
       discord_failed:"Discord sign-in failed. Please try again.",
     };
     if(authError) setMsg(errors[authError] || "Discord sign-in failed. Please try again.", "bad");
-    else if(connected && ME.user) setMsg(ME.accounts.length ? "Signed in. Pick the accounts to register." : "Signed in. Link your first account below.", "good");
+    else if(connected && ME.user) setMsg(ME.accounts.length ? (isOpen() ? "Signed in. Pick a clan for each account." : "Signed in.") : "Signed in. Link your first account below.", "good");
     else if(connected) setMsg("Discord sign-in could not be confirmed. Please try again or register as a guest.", "bad");
     if(connected || authError) history.replaceState({}, "", location.pathname + "#register");
   }

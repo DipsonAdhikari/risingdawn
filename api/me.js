@@ -5,7 +5,7 @@
 const { coc, normTag, validTag, enc } = require("./_lib/coc");
 const { db } = require("./_lib/db");
 const { readSession } = require("./_lib/auth");
-const CLANS = require("./_lib/config");
+const { clanList } = require("./_lib/season");
 const { verifyOwnership, linksFor, saveLink, removeLink, sendKnownError } = require("./_lib/links");
 
 const MAX_LINKS = 20;
@@ -16,7 +16,7 @@ async function accountsFor(discordId) {
   const tags = links.map((l) => `"${l.player_tag}"`).join(",");
   const regs = await db(`registrations?player_tag=in.(${encodeURIComponent(tags)})&select=player_tag,weight,assigned_clan,created_at`);
   const regMap = new Map(regs.map((r) => [r.player_tag, r]));
-  const clanName = new Map(CLANS.map((c) => [c.tag, c.name]));
+  const clanName = new Map((await clanList()).map((c) => [c.tag, c.name]));
 
   return Promise.all(
     links.map(async (l) => {

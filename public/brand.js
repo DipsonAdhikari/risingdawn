@@ -4,7 +4,7 @@ window.BRAND = {
   tagline: "Lazy CWL",          // small text under the name on the CWL page
   homeTagline: "FWA Family",    // small text under the name on the home page
   heroKicker: "LAZY CWL",
-  heroText: "Join a relaxed CWL clan for bonus medals. Register first so leaders can place you.",
+  heroText: "Join a relaxed CWL clan for bonus medals. Pick a clan that fits your Town Hall while there's still room.",
   discord: "https://discord.gg/risingdawn",
   logo: "/logo.png",            // put a bigger/sharper logo at public/logo.png to improve quality
 

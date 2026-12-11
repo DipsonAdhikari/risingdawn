@@ -15,10 +15,10 @@ The only npm package is `web-push` (for notifications); Vercel installs it by it
 2. SQL Editor -> paste the contents of `schema.sql` -> Run
 3. Project Settings -> API: copy the **Project URL** and the **service_role** key (keep it secret)
 
-If the database already exists, run `schema.sql` again. It is safe to re-run and adds anything missing, including the `player_links` table used for Discord account linking.
+If the database already exists, run `schema.sql` again. It is safe to re-run and adds anything missing, including the `player_links` table used for Discord account linking and the CWL season tables. Run it **before** deploying a version that needs new tables.
 
 ### 3. Your clans
-- CWL clans: edit `api/_lib/config.js`.
+- CWL clans: staff set them every month in the staff panel (Season tab). `api/_lib/config.js` only holds the list the first season starts from.
 - FWA family clans on the home page: edit `api/_lib/family.js` **and** the `FAMILY_FALLBACK` list in `public/index.html`. Put each clan's badge at `public/img/badges/<slug>.png`.
 - Clan tiers (Competitive / Active / Chill) and the Founder clan: edit `TIERS` and `FOUNDER` in `public/index.html` (by slug).
 
@@ -53,10 +53,11 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 - `public/img/`: game art (Town Halls, heroes, icons) from the Clash of Clans Fandom wiki, and clan badges
 - `/api/player`: checks a player tag and returns the in-game name, Town Hall, clan and this month's CWL registration status
 - `/api/me`: the signed-in Discord user's linked accounts (GET), link an account with its in-game API token (POST), unlink (DELETE)
-- `/api/register`: saves a registration. Discord registration only works for accounts linked to that Discord user; guest registration verifies the in-game API token every time (and also links the account if the player is signed in with Discord)
+- `/api/register`: GET returns this month's CWL season (dates, open or over, and the message and rotations once the clans have spun). POST saves a sign-up for the chosen clan, if it has room and the account fits its rules. Discord registration only works for accounts linked to that Discord user; guest registration verifies the in-game API token every time (and also links the account if the player is signed in with Discord)
 - `/api/auth/discord`: Discord OAuth sign-in using a state check, PKCE, and a signed HttpOnly session cookie
 - `/api/clans`: for each clan, reads live data from the Clash API and joins it with your assigned players ("Joined" = player is actually in the clan)
 - `/api/staff`: staff login (password or Discord) and the staff tools; see below
+- `public/rotation.js`: makes rotations and reads/writes Excel and CSV files in the browser
 - Responses are cached ~60s to stay inside Clash API limits
 
 ## Notes
@@ -71,12 +72,22 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 **Protection.** After 8 wrong passwords from one IP within 15 minutes, logins from that IP are blocked for 15 minutes. Every login, failed login and change is recorded in the `staff_log` table, shown on the Activity tab. Run the latest `schema.sql` in Supabase to create that table; without it the panel still works but has no activity log or lockout.
 
 **Tools.**
+- Season, Board and Rotations: see "Running a CWL month" below.
 - Dashboard: registered / placed / waiting / joined counts, and a fill bar for each CWL clan (click one to filter).
 - Players: search, filter (waiting, placed, placed but not joined, clan, Town Hall), sort, edit weight and Discord inline, select several to assign / unassign / delete, export CSV.
-- Auto-assign: previews placements for waiting players (highest TH and weight first, filling the clans you tick in order) before anything is saved.
+- Auto-assign: previews placements for waiting players (highest TH and weight first, filling the clans you tick in order, within each clan's rules and player limit) before anything is saved.
 - Rosters: copy a clan's roster as a Discord message, or ping only the players who haven't joined yet.
 - Bulk import: paste a list; tags, weights (`181k`) and Discord usernames are read from each line, and names and Town Hall come from the game.
-- Season reset: unassign everyone, or delete all registrations, each behind a typed confirmation.
+- Season reset: unassign everyone, or delete all registrations, each behind a typed confirmation. Not needed every month: publishing a new season can start with an empty list.
+
+### Running a CWL month
+1. **Season -> Publish sign-ups** (around the 28th). Check the dates, and for each clan the tag, war size, number of players (15 to 40), Town Hall range and optional war weight limit. "Start with an empty sign-up list" saves last month's sign-ups in the `cwl_archive` table, then clears the list. "Save draft" keeps it hidden from players.
+2. Players pick a clan they fit. Sign-ups end by themselves when the closing date passes or every clan is full; staff can also close or reopen them. The page then says "CWL sign-ups are over. See you next month!", which is also what it says when no season is published.
+3. **Board**: drag players between clans (on a phone, tap them and press "Move here"). Staff can ignore the rules and limits here.
+4. **Rotations**: make them for all clans, upload an Excel/CSV file, or paste a Google Sheets link. Press IN or OUT to change a day, then Save. Exactly 15 or 30 players are IN each day, and days off are shared out from the lowest war weight up.
+5. **Season -> Confirm: all clans have spun**. Only now do players see the message and the rotations.
+
+Everyone can play at least 6 days with up to 17 players in a 15v15 clan or 35 in a 30v30 clan. With more than that, edit the "at least six days" line in the message. A season disappears from the site on the 12th of its month.
 
 If you have an older database, run the migration statements in `schema.sql` so the new auth method and ownership verification fields can be saved.
 

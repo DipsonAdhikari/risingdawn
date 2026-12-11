@@ -11,10 +11,15 @@
 //   POST { action: "delete", tags: [] }
 //   POST { action: "import", clan, entries: [] }
 //   POST { action: "reset", mode: "assignments" | "all", confirm }
+//   POST { action: "season-save", season, closeAt, joinBy, spinAt, clans, publish, fresh }
+//   POST { action: "season-state", closed | spun, message }   close / reopen sign-ups, confirm the spin
+//   POST { action: "clan-lookup", tag }
+//   POST { action: "rotations-save", rotations: [{ clan, size, players }] }
+//   POST { action: "sheet", url }              download a shared Google Sheet so the browser can read it
 const crypto = require("node:crypto");
 const { db } = require("./_lib/db");
 const { coc, normTag, validTag, enc } = require("./_lib/coc");
-const CLANS = require("./_lib/config");
+const { MIN_PLAYERS, MAX_PLAYERS, DEFAULT_CLANS, currentSeason, clanList, rotationsOf } = require("./_lib/season");
 const {
   appendCookies, createStaffCookie, readStaffCookie, clearStaffCookie, readSession, staffDiscordIds,
 } = require("./_lib/auth");
@@ -57,7 +62,7 @@ const tagList = (tags) => [...new Set((Array.isArray(tags) ? tags : []).map(norm
 const inList = (tags) => `in.(${encodeURIComponent(tags.map((t) => `"${t}"`).join(","))})`;
 
 // Bulk import: look every player up in the game, then save them all in one go.
-async function importEntries(body) {
+async function importEntries(body, CLANS) {
   const clan = body.clan && CLANS.some((c) => c.tag === body.clan) ? body.clan : null;
   const seen = new Set();
   const queue = [];
@@ -111,6 +116,95 @@ async function importEntries(body) {
   }
   results.sort((a, b) => Number(a.ok) - Number(b.ok));
   return { saved: rows.length, failed: results.filter((r) => !r.ok).length, results, clan };
+}
+
+class BadInput extends Error {}
+
+// Checks the Season form and fills in the clan names from the game.
+async function readSeason(body) {
+  const id = String(body.season || "");
+  if (!/^20\d\d-(0[1-9]|1[0-2])$/.test(id)) throw new BadInput("Choose the CWL month.");
+  const date = (v, name) => {
+    const d = new Date(v || NaN);
+    if (!Number.isFinite(+d)) throw new BadInput(`Enter the date for "${name}".`);
+    return d;
+  };
+  const close = date(body.closeAt, "Sign-ups close"), join = date(body.joinBy, "Join CWL clan by"), spin = date(body.spinAt, "CWL spin");
+  if (close > join || join > spin) throw new BadInput("The dates should go in this order: sign-ups close, join clan, spin.");
+
+  const list = Array.isArray(body.clans) ? body.clans.slice(0, 40) : [];
+  if (!list.length) throw new BadInput("Add at least one clan.");
+  const seen = new Set();
+  const clans = await Promise.all(list.map(async (c) => {
+    const tag = normTag(c.tag), int = (v) => Math.round(Number(v) || 0);
+    if (!validTag(tag)) throw new BadInput(`"${String(c.tag || "").slice(0, 20)}" isn't a valid clan tag.`);
+    if (seen.has(tag)) throw new BadInput(`${tag} is in the list twice.`);
+    seen.add(tag);
+    const info = await coc(`/clans/${enc(tag)}`);
+    if (!info) throw new BadInput(`No clan has the tag ${tag}.`);
+    const out = { tag, name: info.name, size: int(c.size), max: int(c.max), minTh: int(c.minTh), maxTh: int(c.maxTh), minWeight: int(c.minWeight) || null, maxWeight: int(c.maxWeight) || null };
+    if (out.size !== 15 && out.size !== 30) throw new BadInput(`${info.name}: the war size must be 15 or 30.`);
+    if (out.max < MIN_PLAYERS || out.max > MAX_PLAYERS) throw new BadInput(`${info.name}: players must be ${MIN_PLAYERS} to ${MAX_PLAYERS}.`);
+    if (out.max < out.size) throw new BadInput(`${info.name}: ${out.size}-player wars need at least ${out.size} players.`);
+    if (out.minTh < 1 || out.maxTh > 30 || out.minTh > out.maxTh) throw new BadInput(`${info.name}: check the Town Hall range.`);
+    if (out.minWeight && out.maxWeight && out.minWeight > out.maxWeight) throw new BadInput(`${info.name}: the lowest weight is above the highest.`);
+    return out;
+  }));
+  return { id, signups_close_at: close.toISOString(), join_by: join.toISOString(), spin_at: spin.toISOString(), clans, updated_at: new Date().toISOString() };
+}
+
+async function saveSeason(body) {
+  const row = await readSeason(body);
+  const [old] = await db(`cwl_seasons?id=eq.${enc(row.id)}&select=id,published_at`);
+  const current = await currentSeason();
+  if (current && current.id > row.id) throw new BadInput(`A newer season (${current.id}) is already published.`);
+  const starting = !!body.publish && !(old && old.published_at), fresh = starting && !!body.fresh;
+  if (starting && new Date(row.signups_close_at) <= new Date()) throw new BadInput("The sign-up closing date has already passed. Choose a later one.");
+
+  // A clan can't be taken off the list while players are still in it.
+  if (!fresh && (starting || (old && old.published_at))) {
+    const keep = new Set(row.clans.map((c) => c.tag)), names = new Map((current ? current.clans : DEFAULT_CLANS).map((c) => [c.tag, c.name])), stuck = new Map();
+    for (const r of await db("registrations?assigned_clan=not.is.null&select=assigned_clan")) if (!keep.has(r.assigned_clan)) stuck.set(r.assigned_clan, (stuck.get(r.assigned_clan) || 0) + 1);
+    const [first] = stuck;
+    if (first) throw new BadInput(`Move the ${first[1]} player${first[1] === 1 ? "" : "s"} out of ${names.get(first[0]) || first[0]} before removing it.`);
+  }
+  if (fresh) {
+    const regs = await db("registrations?select=*");
+    if (regs.length) {
+      await db("cwl_archive", { method: "POST", body: { season: current ? current.id : null, registrations: regs }, prefer: "return=minimal" });
+      await db("registrations?player_tag=not.is.null", { method: "DELETE" });
+    }
+  }
+  if (starting) row.published_at = new Date().toISOString();
+  await db("cwl_seasons", { method: "POST", body: row, prefer: "resolution=merge-duplicates,return=minimal" });
+  return { id: row.id, clans: row.clans.length, published: starting, fresh };
+}
+
+function readRotations(list, season) {
+  if (!Array.isArray(list) || !list.length || list.length > 40) throw new BadInput("There are no rotations to save.");
+  return list.map((r) => {
+    const clan = season.clans.find((c) => c.tag === r.clan);
+    if (!clan) throw new BadInput(`${String(r.clan || "A clan").slice(0, 20)} isn't in this month's CWL.`);
+    if (r.size !== 15 && r.size !== 30) throw new BadInput(`${clan.name}: the war size must be 15 or 30.`);
+    const players = (Array.isArray(r.players) ? r.players : []).slice(0, 50).map((p) => {
+      const tag = normTag(p.tag);
+      if (!validTag(tag) || !Array.isArray(p.days) || p.days.length !== 7) throw new BadInput(`${clan.name}: a player row isn't valid.`);
+      return { tag, name: String(p.name || tag).slice(0, 40), days: p.days.map(Boolean) };
+    });
+    if (new Set(players.map((p) => p.tag)).size !== players.length) throw new BadInput(`${clan.name}: a player is listed twice.`);
+    return { id: `${season.id}|${clan.tag}`, season: season.id, clan_tag: clan.tag, size: r.size, players, updated_at: new Date().toISOString() };
+  });
+}
+
+// Only Google Sheets links, so this can't be used to reach anything else.
+async function downloadSheet(url) {
+  const m = /^https:\/\/docs\.google\.com\/spreadsheets\/d\/(e\/)?([\w-]{20,200})/.exec(String(url || "").trim());
+  if (!m) throw new BadInput("Paste a Google Sheets link.");
+  const r = await fetch(`https://docs.google.com/spreadsheets/d/${m[1] ? `e/${m[2]}/pub?output=xlsx` : `${m[2]}/export?format=xlsx`}`, { signal: AbortSignal.timeout(20000) }).catch(() => null);
+  if (!r || !r.ok || !/spreadsheetml/.test(r.headers.get("content-type") || "")) throw new BadInput("Couldn't open that sheet. Make sure anyone with the link can view it.");
+  const data = Buffer.from(await r.arrayBuffer());
+  if (data.length > 3e6) throw new BadInput("That sheet is too big.");
+  return data.toString("base64");
 }
 
 module.exports = async (req, res) => {
@@ -170,22 +264,65 @@ module.exports = async (req, res) => {
         const rows = await db("staff_log?select=at,actor,action,detail&order=at.desc&limit=150").catch(() => null);
         return res.status(200).json({ log: rows, missing: rows === null });
       }
-      const rows = await db("registrations?select=*&order=created_at.desc");
+      const [rows, seasons] = await Promise.all([
+        db("registrations?select=*&order=created_at.desc"),
+        db("cwl_seasons?select=*&order=id.desc&limit=2"),
+      ]);
+      const season = seasons.find((s) => s.published_at) || null;
       return res.status(200).json({
         staff,
         registrations: rows,
-        clans: CLANS.map((c) => ({ name: c.name, tag: c.tag })),
-        slots: CLANS.SLOTS,
+        clans: season ? season.clans : DEFAULT_CLANS,
+        season,
+        draft: seasons.find((s) => !s.published_at && (!season || s.id > season.id)) || null,
+        rotations: season ? await rotationsOf(season.id) : [],
       });
     }
 
     if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
+    if (action === "clan-lookup") {
+      const tag = normTag(body.tag), info = validTag(tag) ? await coc(`/clans/${enc(tag)}`) : null;
+      return info ? res.status(200).json({ tag, name: info.name }) : res.status(404).json({ error: "No clan has that tag." });
+    }
+
+    if (action === "season-save") {
+      const result = await saveSeason(body);
+      await log(req, staff.name, "season_save", result);
+      return res.status(200).json({ ok: true, ...result });
+    }
+
+    if (action === "season-state") {
+      const season = await currentSeason();
+      if (!season) return res.status(400).json({ error: "Publish a season first." });
+      const patch = { updated_at: new Date().toISOString() };
+      if (typeof body.closed === "boolean") {
+        if (!body.closed && new Date(season.signups_close_at) <= new Date()) return res.status(400).json({ error: "The closing date has passed. Set a later date and save to reopen." });
+        patch.closed_at = body.closed ? patch.updated_at : null;
+      }
+      if (typeof body.spun === "boolean") patch.spun_at = body.spun ? season.spun_at || patch.updated_at : null;
+      if (typeof body.message === "string") patch.message = body.message.trim().slice(0, 4000);
+      await db(`cwl_seasons?id=eq.${enc(season.id)}`, { method: "PATCH", body: patch, prefer: "return=minimal" });
+      await log(req, staff.name, "season_state", { id: season.id, closed: body.closed, spun: body.spun });
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === "rotations-save") {
+      const season = await currentSeason();
+      if (!season) return res.status(400).json({ error: "Publish a season first." });
+      const rows = readRotations(body.rotations, season);
+      await db("cwl_rotations", { method: "POST", body: rows, prefer: "resolution=merge-duplicates,return=minimal" });
+      await log(req, staff.name, "rotations_save", { clans: rows.map((r) => r.clan_tag) });
+      return res.status(200).json({ ok: true, count: rows.length });
+    }
+
+    if (action === "sheet") return res.status(200).json({ xlsx: await downloadSheet(body.url) });
+
     if (action === "assign") {
       const tags = tagList(body.tags);
       const clan = body.clan || null;
       if (!tags.length) return res.status(400).json({ error: "No players selected." });
-      if (clan && !CLANS.some((c) => c.tag === clan)) return res.status(400).json({ error: "Unknown clan." });
+      if (clan && !(await clanList()).some((c) => c.tag === clan)) return res.status(400).json({ error: "Unknown clan." });
       await db(`registrations?player_tag=${inList(tags)}`, { method: "PATCH", body: { assigned_clan: clan }, prefer: "return=minimal" });
       await log(req, staff.name, clan ? "assign" : "unassign", { tags, clan });
       return res.status(200).json({ ok: true, count: tags.length });
@@ -216,7 +353,7 @@ module.exports = async (req, res) => {
     }
 
     if (action === "import") {
-      const result = await importEntries(body);
+      const result = await importEntries(body, await clanList());
       await log(req, staff.name, "import", { saved: result.saved, failed: result.failed, clan: result.clan });
       return res.status(200).json(result);
     }
@@ -237,6 +374,9 @@ module.exports = async (req, res) => {
 
     return res.status(400).json({ error: "Unknown action." });
   } catch (e) {
+    if (e instanceof BadInput) return res.status(400).json({ error: e.message });
+    console.error("staff:", e.message);
+    if (/Database \d+/.test(e.message || "") && /cwl_/.test(e.message)) return res.status(500).json({ error: "Run the latest schema.sql in Supabase (CWL season tables)." });
     if (/staff_log/i.test(e.message || "")) return res.status(500).json({ error: "Run the latest schema.sql in Supabase (staff_log table)." });
     return res.status(500).json({ error: "Something went wrong. Please try again." });
   }

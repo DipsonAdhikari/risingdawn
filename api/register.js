@@ -2,15 +2,20 @@ const { coc, normTag, validTag, enc } = require("./_lib/coc");
 const { db } = require("./_lib/db");
 const { readSession } = require("./_lib/auth");
 const { verifyOwnership, linkFor, saveLink, sendKnownError } = require("./_lib/links");
+const { currentSeason, stateOf, takenSpots, ruleProblem, publicSeason } = require("./_lib/season");
 
-// Registers a player for CWL.
+const OVER = "CWL sign-ups are over. See you next month!";
+
+// GET: the current CWL season (dates, clans, free spots, and rotations once the clans have spun).
+// POST: signs a player up for one clan, if they fit its rules and it still has room.
 // - method "discord": the signed-in Discord user must already have this account linked
 //   (linking proves ownership once with the in-game API token, see /api/me).
 // - method "guest": ownership is proven right now with the in-game API token.
 module.exports = async (req, res) => {
-  if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   res.setHeader("Cache-Control", "no-store");
   try {
+    if (req.method === "GET") return res.status(200).json(await publicSeason());
+    if (req.method !== "POST") return res.status(405).json({ error: "GET or POST only" });
     const body = req.body && typeof req.body === "object" ? req.body : {};
     const tag = normTag(body.tag);
     if (!validTag(tag)) return res.status(400).json({ error: "That player tag doesn't look valid." });
@@ -29,6 +34,11 @@ module.exports = async (req, res) => {
       return res.status(400).json({ error: "Weight must be a number between 0 and 400000." });
     }
 
+    const season = await currentSeason();
+    if (stateOf(season, season ? await takenSpots() : new Map()) !== "open") return res.status(409).json({ error: OVER, code: "over" });
+    const clan = season.clans.find((c) => c.tag === body.clan);
+    if (!clan) return res.status(400).json({ error: "Choose a CWL clan." });
+
     let ownershipVerifiedAt;
     if (method === "discord") {
       const link = await linkFor(session.id, tag);
@@ -42,6 +52,9 @@ module.exports = async (req, res) => {
     // Look the player up in the game so name and town hall can't be faked.
     const player = await coc(`/players/${enc(tag)}`);
     if (!player) return res.status(404).json({ error: "Player not found in Clash of Clans." });
+
+    const problem = ruleProblem(clan, player.townHallLevel, Math.round(weight));
+    if (problem) return res.status(400).json({ error: problem });
 
     if (method === "guest") {
       ownershipVerifiedAt = await verifyOwnership(tag, body.apiToken);
@@ -63,16 +76,14 @@ module.exports = async (req, res) => {
       row.discord = session.username;
       row.discord_id = session.id;
     }
-    // Upsert so re-registering updates the details but keeps any clan assignment.
-    await db("registrations", {
-      method: "POST",
-      body: row,
-      prefer: "resolution=merge-duplicates,return=minimal",
-    });
+    const result = await db("rpc/cwl_signup", { method: "POST", body: { p_player: row, p_clan: clan.tag, p_max: clan.max, p_clans: season.clans.map((c) => c.tag) } });
+    if (result === "full") return res.status(409).json({ error: `${clan.name} just filled up. Pick another clan.`, code: "full" });
+    if (result === "placed") return res.status(409).json({ error: `${player.name} is already signed up. Ask a leader if you need to change clans.` });
 
-    res.status(200).json({ ok: true, name: player.name, th: player.townHallLevel, method });
+    res.status(200).json({ ok: true, name: player.name, th: player.townHallLevel, clan: clan.name, method });
   } catch (e) {
     if (sendKnownError(res, e)) return;
-    res.status(500).json({ error: "Registration could not be saved. Please try again." });
+    console.error("register:", e.message);
+    res.status(500).json({ error: req.method === "GET" ? "Could not load the CWL season." : "Registration could not be saved. Please try again." });
   }
 };

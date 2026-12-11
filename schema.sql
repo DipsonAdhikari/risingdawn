@@ -120,3 +120,67 @@ create table if not exists games_start (
   taken_at   timestamptz not null default now()
 );
 alter table games_start enable row level security;
+
+-- ---------- CWL seasons: sign-up dates, clan rules and rotations ----------
+create table if not exists cwl_seasons (
+  id               text primary key,   -- month, e.g. 2027-01
+  signups_close_at timestamptz not null,
+  join_by          timestamptz not null,
+  spin_at          timestamptz not null,
+  clans            jsonb not null,     -- [{ tag, name, size, max, minTh, maxTh, minWeight, maxWeight }]
+  published_at     timestamptz,        -- empty = draft, only staff can see it
+  closed_at        timestamptz,        -- staff closed sign-ups early
+  spun_at          timestamptz,        -- staff confirmed that every clan has spun
+  message          text,               -- shown to players once the clans have spun
+  updated_at       timestamptz not null default now()
+);
+
+create table if not exists cwl_rotations (
+  id         text primary key,         -- month|clan tag
+  season     text not null,
+  clan_tag   text not null,
+  size       int  not null,
+  players    jsonb not null,           -- [{ tag, name, days: [true x7] }]
+  updated_at timestamptz not null default now()
+);
+create index if not exists cwl_rotations_season_idx on cwl_rotations (season);
+
+-- Last month's sign-ups, saved here when a new season starts with an empty list.
+create table if not exists cwl_archive (
+  id            bigint generated always as identity primary key,
+  season        text,
+  registrations jsonb not null,
+  saved_at      timestamptz not null default now()
+);
+
+alter table cwl_seasons enable row level security;
+alter table cwl_rotations enable row level security;
+alter table cwl_archive enable row level security;
+
+-- Signs a player up for one clan. Runs one at a time, so two people can't both take the last spot.
+-- Returns ok, full, or placed (already in a clan of this season).
+create or replace function cwl_signup(p_player jsonb, p_clan text, p_max int, p_clans text[]) returns text
+language plpgsql as $$
+declare current_clan text;
+begin
+  perform pg_advisory_xact_lock(hashtext('cwl_signup'));
+  select assigned_clan into current_clan from registrations where player_tag = p_player->>'player_tag';
+  if current_clan = any(p_clans) then return 'placed'; end if;
+  if (select count(*) from registrations where assigned_clan = p_clan) >= p_max then return 'full'; end if;
+  insert into registrations as r (player_tag, name, town_hall, weight, discord, discord_id, auth_method, ownership_verified_at, assigned_clan)
+  values (p_player->>'player_tag', p_player->>'name', (p_player->>'town_hall')::int, coalesce((p_player->>'weight')::int, 0),
+          p_player->>'discord', p_player->>'discord_id', p_player->>'auth_method', (p_player->>'ownership_verified_at')::timestamptz, p_clan)
+  on conflict (player_tag) do update set
+    name = excluded.name, town_hall = excluded.town_hall,
+    weight = case when excluded.weight > 0 then excluded.weight else r.weight end,
+    discord = coalesce(excluded.discord, r.discord), discord_id = coalesce(excluded.discord_id, r.discord_id),
+    auth_method = excluded.auth_method, ownership_verified_at = excluded.ownership_verified_at, assigned_clan = excluded.assigned_clan;
+  return 'ok';
+end $$;
+revoke execute on function cwl_signup(jsonb, text, int, text[]) from public;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    revoke execute on function cwl_signup(jsonb, text, int, text[]) from anon, authenticated;
+    grant execute on function cwl_signup(jsonb, text, int, text[]) to service_role;
+  end if;
+end $$;

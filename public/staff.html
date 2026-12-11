@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/site.css">
 <script src="/brand.js"></script>
+<script src="/rotation.js"></script>
 <style>
   body{background:radial-gradient(900px 420px at 50% -10%,rgba(240,138,36,.16),transparent 70%),var(--bg)}
   .wrap{max-width:1280px;margin:0 auto;padding:0 16px 60px}
@@ -106,6 +107,46 @@
   .group ol li span{color:var(--muted)}
   .group .acts{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 
+  /* ---------- season ---------- */
+  .panel + .panel{margin-top:14px}
+  .live{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .live b.state{display:block;font-size:17px} .live small{color:var(--muted);font-size:13px}
+  .dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+  .dates label,.crow label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+  .dates input{width:100%;color-scheme:dark}
+  .crow{display:grid;grid-template-columns:minmax(150px,1.3fr) 92px minmax(150px,1.1fr) 206px minmax(220px,1.4fr) 34px;gap:12px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+  .crow > *{min-width:0}
+  .crow input,.crow select{padding:8px 10px;font-size:14px} .crow .tagin{width:100%}
+  .crow .cname{min-height:17px;margin-bottom:5px;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .crow input[type=range]{width:100%;padding:0;accent-color:var(--accent)} .crow .two{display:flex;gap:6px;align-items:center} .crow .two > *{min-width:0;flex:1} .crow .two span{flex:none}
+  .crow .wl{display:flex;gap:6px;align-items:center;color:var(--text);cursor:pointer} .crow .wl input{accent-color:var(--accent)}
+  .crow .del{background:none;color:var(--muted);font-size:18px;padding:6px;border-radius:8px} .crow .del:hover{color:#fca5a5}
+  @media (max-width:1100px){ .crow{grid-template-columns:1fr 1fr} .crow .del{justify-self:end} }
+  @media (max-width:560px){ .crow{grid-template-columns:1fr} }
+  .check{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;margin:14px 0;cursor:pointer} .check input{accent-color:var(--accent);margin-top:2px}
+
+  /* ---------- board ---------- */
+  .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-items:start}
+  .col{border:1px solid var(--line);border-radius:14px;background:var(--card);min-width:0}
+  .col.over{border-color:var(--accent);background:rgba(240,138,36,.1)}
+  .col header{padding:10px 12px;border-bottom:1px solid var(--line)} .col header b{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+  .col header small{display:block;color:var(--muted);font-size:12px;margin-top:2px} .col .full{color:var(--gold)} .col .toomany{color:#fda4af}
+  .col .here{width:100%;margin-top:8px}
+  .col ul{list-style:none;margin:0;padding:8px;display:grid;gap:5px;min-height:56px;max-height:420px;overflow:auto;align-content:start}
+  .col li{min-width:0}
+  .pl{display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;padding:7px 9px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);font-size:13px;text-align:left;cursor:grab}
+  .pl span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pl span:last-child{flex:none;color:var(--muted);font-size:12px}
+  .pl.off{border-color:rgba(245,192,74,.5)} .pl.on{border-color:var(--accent);background:rgba(240,138,36,.2)} .pl.drag{opacity:.4}
+
+  /* ---------- rotations ---------- */
+  .pills{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+  .pills button{font-size:13px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:99px;padding:7px 12px}
+  .pills button.on{color:#1a0f03;background:var(--accent);border-color:var(--accent)}
+  .rot{min-width:720px} .rot td,.rot th{text-align:center} .rot td:first-child,.rot th:first-child{text-align:left}
+  .rot button{width:52px;padding:6px 0;border-radius:8px;font-size:12px;font-weight:800;color:var(--green);background:rgba(52,211,153,.12)} .rot button.out{color:#fda4af;background:rgba(248,113,113,.14)}
+  .rot tfoot td{font-weight:700} .rot button.x{width:30px;color:var(--muted);background:none}
+  .warn{padding:10px 12px;border-radius:12px;background:rgba(245,192,74,.08);border:1px solid rgba(245,192,74,.35);color:#fde68a;font-size:13px;margin:0 0 12px}
+
   /* ---------- log ---------- */
   .log{display:grid;gap:6px}
   .log div{display:grid;grid-template-columns:150px 140px 1fr;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px}
@@ -164,6 +205,9 @@
   <div class="caps" id="caps"></div>
 
   <nav class="tabs" role="tablist">
+    <button data-tab="cwl">Season</button>
+    <button data-tab="board">Board</button>
+    <button data-tab="rotations">Rotations</button>
     <button data-tab="players" class="on">Players <span class="n" id="nPlayers">0</span></button>
     <button data-tab="auto">Auto-assign</button>
     <button data-tab="rosters">Rosters</button>
@@ -171,6 +215,56 @@
     <button data-tab="log">Activity</button>
     <button data-tab="season">Season reset</button>
   </nav>
+
+  <!-- Season: dates, clans, publish -->
+  <section data-pane="cwl" hidden>
+    <div class="panel live" id="seaLive"></div>
+    <div class="panel" id="seaSpin" hidden>
+      <h3>CWL has started</h3>
+      <p>Press this once every clan has found its CWL group. Players then see this message and the rotations on the CWL page.</p>
+      <textarea id="seaMsg" rows="14" aria-label="Message for players"></textarea>
+      <div class="row" style="margin-top:10px" id="seaSpinActs"></div>
+    </div>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between"><h3 id="seaTitle">CWL sign-up</h3><select id="seaPick" aria-label="Season to edit" hidden></select></div>
+      <p>Enter times in your own time zone. Every player sees them in theirs.</p>
+      <div class="dates">
+        <div><label for="seaMonth">CWL month</label><input type="month" id="seaMonth" placeholder="2027-01"></div>
+        <div><label for="seaClose">Sign-ups close</label><input type="datetime-local" id="seaClose"></div>
+        <div><label for="seaJoin">Join CWL clan by</label><input type="datetime-local" id="seaJoin"></div>
+        <div><label for="seaSpinAt">CWL spin</label><input type="datetime-local" id="seaSpinAt"></div>
+      </div>
+      <div id="seaClans"></div>
+      <div class="row"><button class="btn sm" onclick="addClan()">+ Add clan</button><span class="muted" id="seaSum" style="font-size:13px"></span></div>
+      <label class="check" id="seaFreshRow"><input type="checkbox" id="seaFresh" checked><span>Start with an empty sign-up list. Last month's sign-ups are saved in the database first.</span></label>
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="seaPublish" onclick="saveSeason(true)">Publish sign-ups</button><button class="btn" id="seaDraft" onclick="saveSeason(false)">Save draft</button><span class="bad" id="seaErr" role="alert" style="font-size:14px"></span></div>
+    </div>
+  </section>
+
+  <!-- Board: drag players between clans -->
+  <section data-pane="board" hidden>
+    <p class="muted" style="margin:0 0 12px;font-size:13px">Drag players between clans. On a phone, tap players to select them, then press "Move here". You can move anyone anywhere: the clan's rules and player limit only apply to sign-ups. A yellow border means the player doesn't fit the clan's rules.</p>
+    <div class="toolbar"><input type="search" id="bq" placeholder="Find a player" autocomplete="off"><span class="muted" id="bSel" style="font-size:13px"></span><button class="btn sm" id="bClear" hidden>Clear selection</button></div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <!-- Rotations -->
+  <section data-pane="rotations" hidden>
+    <div class="panel">
+      <h3>Rotations</h3>
+      <p>Who plays on each of the 7 days. Make them from the current clans, or upload a sheet. Press IN or OUT to change a day. Players see them after you confirm that the clans have spun.</p>
+      <div class="row">
+        <button class="btn primary" onclick="rotMake()">Make for all clans</button>
+        <label class="btn" style="cursor:pointer">Upload Excel or CSV<input type="file" id="rotFile" accept=".xlsx,.csv" multiple hidden></label>
+        <button class="btn" id="rotDl" onclick="rotDownload()">Download Excel</button>
+      </div>
+      <form class="row" style="margin-top:10px" onsubmit="rotLink(event)"><input id="rotUrl" style="flex:1 1 260px" placeholder="Or paste a Google Sheets link" aria-label="Google Sheets link"><button class="btn" id="rotGet">Get sheet</button></form>
+      <p id="rotInfo" role="status" style="margin:10px 0 0;font-size:13px;white-space:pre-line"></p>
+      <div class="pills" id="rotPills"></div>
+      <div id="rotOut"></div>
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="rotSave" onclick="rotSave()" disabled>Save rotations</button><span class="muted" id="rotDirty" style="font-size:13px"></span></div>
+    </div>
+  </section>
 
   <!-- Players -->
   <section data-pane="players">
@@ -216,11 +310,9 @@
   <section data-pane="auto" hidden>
     <div class="panel">
       <h3>Auto-assign</h3>
-      <p>Suggests placements for players who are waiting: highest Town Hall first (then weight), filling the chosen clans in order up to their slots. Nothing changes until you press Apply.</p>
+      <p>Suggests placements for players who are waiting: highest Town Hall first (then weight), filling the chosen clans in order. It follows each clan's player limit, Town Hall range and weight limit. Nothing changes until you press Apply.</p>
       <div class="opts">
         <div><label>Clans to fill, in this order</label><div class="clan-checks" id="aClans"></div></div>
-        <div><label for="aSlots">Slots per clan</label><input id="aSlots" type="number" min="1" max="50" style="width:100px"></div>
-        <div><label for="aMinTh">Only players at or above</label><select id="aMinTh"><option value="0">Any Town Hall</option></select></div>
       </div>
       <div class="row"><button class="btn" onclick="autoPreview()">Preview</button><button class="btn primary" id="aApply" onclick="autoApply()" disabled>Apply</button><span class="muted" id="aInfo"></span></div>
       <div class="groups" id="aOut" style="margin-top:14px"></div>
@@ -292,7 +384,7 @@ const short = n => n >= 1000 ? (Math.round(n / 100) / 10) + "k" : String(n || 0)
 const thImg = n => n >= 9 && n <= 19 ? `<img src="/img/th/th${n}.png" alt="">` : "";
 const METHOD = {discord:"Discord", discord_bot:"Discord bot", guest:"Guest", staff:"Staff import", legacy:"Older"};
 
-let STAFF = null, REGS = [], CLANS = [], SLOTS = 18, LIVE = {}, BADGE = {}, SEL = new Set();
+let STAFF = null, REGS = [], CLANS = [], SEASON = null, DRAFT = null, LIVE = {}, BADGE = {}, SEL = new Set();
 
 function toast(msg, bad){
   const t = $("toast"); t.textContent = msg; t.className = "toast show" + (bad ? " bad" : "");
@@ -340,7 +432,8 @@ async function logout(){
 /* ================= DATA ================= */
 async function loadAll(){
   const d = await api();
-  STAFF = d.staff; REGS = d.registrations; CLANS = d.clans; SLOTS = d.slots || 18;
+  STAFF = d.staff; REGS = d.registrations; CLANS = d.clans; SEASON = d.season; DRAFT = d.draft;
+  if(!rotDirty.size) ROT = Object.fromEntries(d.rotations.map(r => [r.clan_tag, {size:r.size, players:r.players}]));
   $("loginView").hidden = true; $("appView").hidden = false;
   $("whoChip").textContent = `👤 ${STAFF.name}` + (STAFF.via === "discord" ? " · Discord" : "");
   fillSelects();
@@ -371,9 +464,7 @@ function fillSelects(){
   $("impClan").innerHTML = '<option value="">Don\'t assign yet</option>' + CLANS.map(c => `<option value="${esc(c.tag)}">Assign all to ${esc(c.name)}</option>`).join("");
   const ths = [...new Set(REGS.map(r => r.town_hall))].sort((a,b) => b - a);
   $("fTh").innerHTML = '<option value="">Any TH</option>' + ths.map(t => `<option value="${t}">TH${t}</option>`).join("");
-  $("aMinTh").innerHTML = '<option value="0">Any Town Hall</option>' + ths.map(t => `<option value="${t}">TH${t}+</option>`).join("");
-  if(!$("aSlots").value) $("aSlots").value = SLOTS;
-  if(!$("aClans").children.length) $("aClans").innerHTML = CLANS.map(c => `<label><input type="checkbox" value="${esc(c.tag)}" checked> ${esc(c.name)}</label>`).join("");
+  $("aClans").innerHTML = CLANS.map(c => `<label><input type="checkbox" value="${esc(c.tag)}" checked> ${esc(c.name)}</label>`).join("");
 }
 
 /* ================= OVERVIEW ================= */
@@ -383,16 +474,16 @@ function renderStats(){
   $("sAsg").textContent = fmt(placed.length);
   $("sUn").textContent = fmt(REGS.length - placed.length);
   $("sJoin").textContent = Object.keys(LIVE).length ? fmt(placed.filter(r => joined(r)).length) : "—";
-  $("sOpen").textContent = fmt(CLANS.reduce((a, c) => a + Math.max(0, SLOTS - placed.filter(r => r.assigned_clan === c.tag).length), 0));
+  $("sOpen").textContent = fmt(CLANS.reduce((a, c) => a + Math.max(0, c.max - placed.filter(r => r.assigned_clan === c.tag).length), 0));
   $("caps").innerHTML = CLANS.map(c => {
     const a = placed.filter(r => r.assigned_clan === c.tag);
     const j = a.filter(r => joined(r)).length;
-    const pct = n => Math.min(100, Math.round(n / SLOTS * 100));
+    const pct = n => Math.min(100, Math.round(n / c.max * 100));
     return `<button class="cap" data-clan="${esc(c.tag)}" title="Show ${esc(c.name)} players">
       ${BADGE[c.tag] ? `<img src="${esc(BADGE[c.tag])}" alt="">` : ""}
       <div class="info"><div class="nm">${esc(c.name)}</div>
-        <div class="bar ${a.length > SLOTS ? "full" : ""}"><i class="a" style="width:${pct(a.length)}%"></i><i class="j" style="width:${pct(j)}%"></i></div>
-        <small><span>${a.length}/${SLOTS} placed</span><span>${Object.keys(LIVE).length ? j + " joined" : ""}</span></small></div>
+        <div class="bar ${a.length > c.max ? "full" : ""}"><i class="a" style="width:${pct(a.length)}%"></i><i class="j" style="width:${pct(j)}%"></i></div>
+        <small><span>${a.length}/${c.max} placed</span><span>${Object.keys(LIVE).length ? j + " joined" : ""}</span></small></div>
     </button>`;
   }).join("");
 }
@@ -472,7 +563,7 @@ $("rows").addEventListener("change", async e => {
       await api({action:"assign", tags:[tag], clan:e.target.value || null});
       r.assigned_clan = e.target.value || null;
       toast(r.assigned_clan ? `${r.name} → ${clanName(r.assigned_clan)}` : `${r.name} unassigned`);
-      renderStats(); renderRosters();
+      renderStats(); renderRosters(); renderBoard(); renderRot();
     }else if(e.target.dataset.field){
       const field = e.target.dataset.field, value = e.target.value;
       await api({action:"update", tag, [field]: value});
@@ -510,19 +601,18 @@ function exportCsv(){
 let PLAN = null;
 function autoPreview(){
   const order = [...$("aClans").querySelectorAll("input:checked")].map(i => i.value);
-  const slots = Math.max(1, Number($("aSlots").value) || SLOTS), minTh = Number($("aMinTh").value) || 0;
   const count = {}; order.forEach(t => count[t] = REGS.filter(r => r.assigned_clan === t).length);
-  const waiting = REGS.filter(r => !r.assigned_clan && r.town_hall >= minTh).sort((a,b) => b.town_hall - a.town_hall || b.weight - a.weight);
+  const waiting = REGS.filter(r => !r.assigned_clan).sort((a,b) => b.town_hall - a.town_hall || b.weight - a.weight);
   PLAN = {}; let left = 0;
   for(const r of waiting){
-    const t = order.find(t => count[t] < slots);
+    const t = order.find(t => { const c = CLANS.find(x => x.tag === t); return count[t] < c.max && fits(c, r); });
     if(!t){ left++; continue; }
     count[t]++; (PLAN[t] = PLAN[t] || []).push(r);
   }
   const placed = Object.values(PLAN).reduce((a, l) => a + l.length, 0);
-  $("aInfo").textContent = waiting.length ? `${placed} of ${waiting.length} waiting players placed` + (left ? ` · ${left} don't fit (no free slots)` : "") : "Nobody is waiting for a clan.";
+  $("aInfo").textContent = waiting.length ? `${placed} of ${waiting.length} waiting players placed` + (left ? ` · ${left} don't fit any clan` : "") : "Nobody is waiting for a clan.";
   $("aApply").disabled = !placed;
-  $("aOut").innerHTML = Object.entries(PLAN).map(([t, list]) => `<div class="group"><h4><span>${esc(clanName(t))}</span><span class="muted">+${list.length} → ${count[t]}/${slots}</span></h4>
+  $("aOut").innerHTML = Object.entries(PLAN).map(([t, list]) => `<div class="group"><h4><span>${esc(clanName(t))}</span><span class="muted">+${list.length} → ${count[t]}/${CLANS.find(c => c.tag === t).max}</span></h4>
     <ol>${list.map(r => `<li>${esc(r.name)} <span>TH${r.town_hall}${r.weight ? " · " + short(r.weight) : ""}</span></li>`).join("")}</ol></div>`).join("");
 }
 async function autoApply(){
@@ -541,7 +631,7 @@ function renderRosters(){
     const list = REGS.filter(r => r.assigned_clan === c.tag).sort((a,b) => b.town_hall - a.town_hall || b.weight - a.weight);
     const nj = list.filter(r => joined(r) === false).length;
     return `<div class="group">
-      <h4><span>${esc(c.name)}</span><span class="muted">${list.length}/${SLOTS}${Object.keys(LIVE).length ? ` · ${list.length - nj} joined` : ""}</span></h4>
+      <h4><span>${esc(c.name)}</span><span class="muted">${list.length}/${c.max}${Object.keys(LIVE).length ? ` · ${list.length - nj} joined` : ""}</span></h4>
       ${list.length ? `<ol>${list.map(r => `<li>${esc(r.name)} <span>TH${r.town_hall}${r.weight ? " · " + short(r.weight) : ""}${r.discord ? " · @" + esc(r.discord) : ""}${joined(r) === false ? " · not joined" : ""}</span></li>`).join("")}</ol>` : '<p class="muted" style="margin:0;font-size:13px">Nobody placed yet.</p>'}
       <div class="acts">
         <button class="btn sm primary" data-copy="roster" data-clan="${esc(c.tag)}" ${list.length ? "" : "disabled"}>Copy for Discord</button>
@@ -558,7 +648,7 @@ $("rosters").addEventListener("click", async e => {
   const who = r => r.discord ? `@${r.discord}` : r.name;
   const link = "https://link.clashofclans.com/en?action=OpenClanProfile&tag=" + encodeURIComponent(c.tag.slice(1));
   const text = b.dataset.copy === "roster"
-    ? `**${c.name}** \`${c.tag}\` · ${list.length}/${SLOTS} players\n` +
+    ? `**${c.name}** \`${c.tag}\` · ${list.length}/${c.max} players\n` +
       list.map((r, i) => `${i + 1}. ${r.name} · TH${r.town_hall}${r.weight ? " · " + short(r.weight) : ""} · ${who(r)}${joined(r) === true ? " ✅" : joined(r) === false ? " ⏳" : ""}`).join("\n") +
       `\n\nJoin here: ${link}`
     : `**${c.name}**: please join before CWL starts! ${link}\n` + list.filter(r => joined(r) === false).map(who).join(" ");
@@ -614,6 +704,9 @@ function describe(l){
     case "update": return `edited ${esc(d.tag)}${d.weight !== undefined ? ` · weight ${fmt(d.weight)}` : ""}${d.discord !== undefined ? ` · Discord ${esc(d.discord || "cleared")}` : ""}`;
     case "delete": return `<span class="bad">deleted ${n === 1 ? esc(d.tags[0]) : n + " registrations"}</span>`;
     case "import": return `imported ${d.saved} player${d.saved === 1 ? "" : "s"}${d.failed ? ` (${d.failed} failed)` : ""}${d.clan ? ` into <b>${esc(clanName(d.clan))}</b>` : ""}`;
+    case "season_save": return `${d.published ? "<b>published sign-ups</b> for" : "saved the season"} ${esc(d.id)} · ${d.clans} clans`;
+    case "season_state": return d.spun === true ? `confirmed that all clans have spun (${esc(d.id)})` : d.spun === false ? "undid the spin confirmation" : d.closed === true ? "closed sign-ups" : d.closed === false ? "reopened sign-ups" : "edited the CWL message";
+    case "rotations_save": return `saved rotations for ${d.clans.length === 1 ? esc(clanName(d.clans[0])) : d.clans.length + " clans"}`;
     case "reset_assignments": return '<span class="bad">unassigned everyone</span>';
     case "reset_all": return '<span class="bad">deleted all registrations</span>';
     default: return esc(l.action);
@@ -638,6 +731,255 @@ async function reset(mode, inputId){
   }catch(e){ toast(e.message, true); }
 }
 
+/* ================= CLAN RULES ================= */
+const fits = (c, r) => r.town_hall >= c.minTh && r.town_hall <= c.maxTh && (!c.minWeight || r.weight >= c.minWeight) && (!c.maxWeight || (r.weight > 0 && r.weight <= c.maxWeight));
+const ruleText = c => (c.minTh === c.maxTh ? `TH${c.minTh}` : c.minTh <= 1 ? `TH${c.maxTh} and below` : `TH${c.minTh}-${c.maxTh}`)
+  + (c.minWeight && c.maxWeight ? ` · ${short(c.minWeight)}-${short(c.maxWeight)}` : c.minWeight ? ` · ${short(c.minWeight)}+` : c.maxWeight ? ` · up to ${short(c.maxWeight)}` : "");
+const inClan = tag => REGS.filter(r => (r.assigned_clan || "") === tag).sort((a,b) => b.town_hall - a.town_hall || b.weight - a.weight);
+
+/* ================= SEASON ================= */
+let seaFilled = false, seaMode = "";
+const monthName = id => new Date(id + "-15T12:00").toLocaleString("en-US", {month:"long", year:"numeric"});
+const toLocal = iso => { const d = new Date(iso); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+const fromLocal = v => v ? new Date(v).toISOString() : "";
+// Sign-ups normally close on the 1st, so from the 2nd on the next sign-up is for the next month.
+function nextMonth(){
+  const d = new Date(), month = (y, m) => new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7);
+  const id = month(d.getUTCFullYear(), d.getUTCMonth() + (d.getUTCDate() >= 2 ? 1 : 0));
+  if(!SEASON || id > SEASON.id) return id;
+  const [y, m] = SEASON.id.split("-").map(Number); return month(y, m);
+}
+const defaultMessage = id => `${monthName(id)} CWL: all clans have spun!
+
+Move back to your FWA clan. Don't camp in your CWL clan. Only be there when you need to attack (this is for FWA members).
+
+CWL clan → attack → straight back to your FWA clan.
+
+The rotations are on this page. Everyone plays at least six days!
+
+We're doing FWA wars and CWL at the same time. If you're in the RD alliance, only leave your FWA clan briefly for your CWL attack, so you're back when we spin. Keep your war base set to your FWA base.
+
+Reminders: turn on War alerts on the Tracker page to hear when each war starts and when 12 and 3 hours are left. #lazy-cwl in Discord also pings you 24, 12, 6, 2 and 1 hours before the end. Mute that channel if you don't want pings.
+
+Confused? Ask us in Discord.`;
+
+function renderLive(){
+  const s = SEASON;
+  if(!s){ $("seaLive").innerHTML = '<div><b class="state">No sign-ups published yet</b><small>Players see "CWL sign-ups are over. See you next month!" until you publish.</small></div>'; $("seaSpin").hidden = true; return; }
+  const past = new Date(s.signups_close_at) <= new Date(), full = s.clans.every(c => inClan(c.tag).length >= c.max), over = s.spun_at || s.closed_at || past;
+  const state = s.spun_at ? "CWL is running" : s.closed_at ? "Sign-ups closed by staff" : past ? "Sign-ups have closed" : full ? "All clans are full" : "Sign-ups are open";
+  $("seaLive").innerHTML = `<div><b class="state ${over || full ? "" : "good"}">${esc(monthName(s.id))}: ${state}</b><small>${s.clans.reduce((a, c) => a + inClan(c.tag).length, 0)} of ${s.clans.reduce((a, c) => a + c.max, 0)} spots taken · ${past ? "closed" : "closes"} ${esc(new Date(s.signups_close_at).toLocaleString([], {dateStyle:"medium", timeStyle:"short"}))}</small></div>
+    ${s.spun_at || past ? "" : `<button class="btn" data-sea='{"closed":${!s.closed_at}}'>${s.closed_at ? "Reopen sign-ups" : "Close sign-ups now"}</button>`}`;
+  $("seaSpin").hidden = !(over || full);
+  const version = s.id + s.message;
+  if($("seaMsg").dataset.version !== version){ $("seaMsg").value = s.message || defaultMessage(s.id); $("seaMsg").dataset.version = version; }
+  const missing = s.clans.filter(c => inClan(c.tag).length && (!ROT[c.tag] || rotDirty.has(c.tag))).length;
+  $("seaSpinActs").innerHTML = (s.spun_at
+    ? `<button class="btn primary" data-sea='{"message":1}'>Save message</button><button class="btn" data-sea='{"spun":false}'>Undo: clans haven't spun</button>`
+    : `<button class="btn primary" data-sea='{"spun":true,"message":1}'>Confirm: all clans have spun</button>`)
+    + (missing ? `<span class="muted" style="font-size:13px">${missing} clan${missing === 1 ? " has" : "s have"} no saved rotation yet.</span>` : "");
+}
+$("appView").addEventListener("click", async e => {
+  const b = e.target.closest("[data-sea]"); if(!b) return;
+  const change = JSON.parse(b.dataset.sea); if(change.message) change.message = $("seaMsg").value;
+  if(change.spun === true && !confirm("Show the message and the rotations to all players now?")) return;
+  b.disabled = true;
+  try{ await api({action:"season-state", ...change}); toast("Saved"); await loadAll(); }catch(err){ toast(err.message, true); b.disabled = false; }
+});
+
+const THS = [1, ...Array.from({length:14}, (_, i) => i + 7)]; // 1 means no lower limit
+function clanRow(c = {}){
+  const div = document.createElement("div"); div.className = "crow";
+  const th = (v, low) => THS.filter(t => low || t > 1).map(t => `<option value="${t}" ${t === v ? "selected" : ""}>${t === 1 ? "Any" : "TH" + t}</option>`).join("");
+  const limit = c.minWeight || c.maxWeight;
+  div.innerHTML = `<div><div class="cname">${esc(c.name || "New clan")}</div><input class="tagin" data-k="tag" value="${esc(c.tag || "")}" placeholder="#CLANTAG" aria-label="Clan tag"></div>
+    <div><label>War size</label><select data-k="size" aria-label="War size"><option>15</option><option ${c.size === 30 ? "selected" : ""}>30</option></select></div>
+    <div><label>Players who can sign up: <b data-out></b></label><input type="range" data-k="max" min="15" max="40" value="${c.max || 17}" aria-label="Players who can sign up"><small data-hint style="font-size:11px"></small></div>
+    <div><label>Town Hall</label><div class="two"><select data-k="minTh" aria-label="Lowest Town Hall">${th(c.minTh || 1, true)}</select><span class="muted">to</span><select data-k="maxTh" aria-label="Highest Town Hall">${th(c.maxTh || 19)}</select></div></div>
+    <div><label class="wl"><input type="checkbox" data-k="limit" ${limit ? "checked" : ""}> War weight limit</label><div class="two" data-w><input type="number" data-k="minWeight" min="0" max="400000" value="${c.minWeight || ""}" placeholder="From 185000" aria-label="Lowest weight"><input type="number" data-k="maxWeight" min="0" max="400000" value="${c.maxWeight || ""}" placeholder="To (optional)" aria-label="Highest weight"></div></div>
+    <button type="button" class="del" aria-label="Remove clan" title="Remove clan">✕</button>`;
+  return div;
+}
+const field = (row, k) => row.querySelector(`[data-k="${k}"]`);
+function drawRow(row){
+  const size = +field(row, "size").value, max = +field(row, "max").value, six = Math.floor(size * 7 / 6), hint = row.querySelector("[data-hint]");
+  row.querySelector("[data-out]").textContent = max;
+  hint.textContent = max < size ? `Needs at least ${size}` : max <= six ? "Everyone can play 6+ days" : `Over ${six}, some play fewer than 6 days`;
+  hint.className = max < size ? "bad" : "muted";
+  row.querySelector("[data-w]").style.visibility = field(row, "limit").checked ? "" : "hidden";
+}
+function drawSum(){ const rows = [...$("seaClans").children]; $("seaSum").textContent = `${rows.length} clans · ${rows.reduce((a, r) => a + +field(r, "max").value, 0)} spots`; }
+function addClan(c){ const r = clanRow(c); $("seaClans").append(r); drawRow(r); drawSum(); if(!c) field(r, "tag").focus(); }
+
+function fillSeason(mode){
+  seaFilled = true;
+  const over = SEASON && (SEASON.spun_at || SEASON.closed_at || new Date(SEASON.signups_close_at) <= new Date());
+  seaMode = !SEASON ? "next" : mode || (SEASON.spun_at || (DRAFT && over) ? "next" : "live");
+  const s = seaMode === "live" ? SEASON : DRAFT, id = s ? s.id : nextMonth();
+  $("seaPick").hidden = !SEASON;
+  if(SEASON) $("seaPick").innerHTML = `<option value="live">Edit ${esc(monthName(SEASON.id))}</option><option value="next">${DRAFT ? `Draft: ${esc(monthName(DRAFT.id))}` : "Plan next month"}</option>`;
+  $("seaPick").value = seaMode;
+  $("seaTitle").textContent = seaMode === "live" ? "Edit this season" : "New CWL sign-up";
+  $("seaMonth").value = id; $("seaMonth").disabled = seaMode === "live";
+  // Suggested times, based on the December 2026 dates.
+  $("seaClose").value = toLocal(s ? s.signups_close_at : id + "-01T19:00Z"); $("seaJoin").value = toLocal(s ? s.join_by : id + "-02T19:00Z"); $("seaSpinAt").value = toLocal(s ? s.spin_at : id + "-02T23:00Z");
+  $("seaClans").innerHTML = ""; (s ? s.clans : CLANS).forEach(c => addClan(c));
+  $("seaFreshRow").hidden = $("seaDraft").hidden = seaMode === "live";
+  $("seaPublish").textContent = seaMode === "live" ? "Save changes" : "Publish sign-ups";
+  $("seaErr").textContent = "";
+}
+$("seaPick").addEventListener("change", e => fillSeason(e.target.value));
+$("seaClans").addEventListener("input", e => { drawRow(e.target.closest(".crow")); drawSum(); });
+$("seaClans").addEventListener("click", e => { if(e.target.closest(".del")){ e.target.closest(".crow").remove(); drawSum(); } });
+$("seaClans").addEventListener("change", async e => {
+  if(e.target.dataset.k !== "tag") return;
+  const name = e.target.closest(".crow").querySelector(".cname"); name.textContent = "Checking…";
+  try{ const d = await api({action:"clan-lookup", tag:e.target.value}); name.textContent = d.name; e.target.value = d.tag; }catch(err){ name.innerHTML = `<span class="bad">${esc(err.message)}</span>`; }
+});
+
+async function saveSeason(publish){
+  const clans = [...$("seaClans").children].map(r => {
+    const limit = field(r, "limit").checked, v = k => field(r, k).value;
+    return {tag:v("tag"), size:+v("size"), max:+v("max"), minTh:+v("minTh"), maxTh:+v("maxTh"), minWeight:limit ? +v("minWeight") : 0, maxWeight:limit ? +v("maxWeight") : 0, limit};
+  });
+  $("seaErr").textContent = "";
+  if(clans.some(c => c.limit && !c.minWeight && !c.maxWeight)) return $("seaErr").textContent = "Enter a weight for every clan with a weight limit, or untick it.";
+  const id = $("seaMonth").value, isNew = seaMode === "next", fresh = isNew && $("seaFresh").checked;
+  if(publish && isNew && !confirm(`Open CWL sign-ups for ${/^\d{4}-\d\d$/.test(id) ? monthName(id) : "this month"} now?` + (fresh && REGS.length ? `\n\nThe ${REGS.length} sign-ups on the current list will be saved in the database and removed from the list.` : ""))) return;
+  $("seaPublish").disabled = $("seaDraft").disabled = true;
+  try{
+    await api({action:"season-save", season:id, closeAt:fromLocal($("seaClose").value), joinBy:fromLocal($("seaJoin").value), spinAt:fromLocal($("seaSpinAt").value), clans, publish:publish && isNew, fresh});
+    toast(!publish ? "Draft saved" : isNew ? "Sign-ups are open!" : "Saved");
+    if(publish && isNew){ rotDirty.clear(); SEL.clear(); BSEL.clear(); }
+    seaFilled = false; await loadAll();
+  }catch(e){ $("seaErr").textContent = e.message; }
+  $("seaPublish").disabled = $("seaDraft").disabled = false;
+}
+
+/* ================= BOARD ================= */
+const BSEL = new Set(); let dragging = null;
+const isColumn = tag => !tag || CLANS.some(c => c.tag === tag);
+function renderBoard(){
+  const q = $("bq").value.trim().toLowerCase();
+  const other = [...new Set(REGS.map(r => r.assigned_clan).filter(t => !isColumn(t)))].map(t => ({tag:t, name:t, old:true}));
+  const scroll = Object.fromEntries([...document.querySelectorAll("#board .col")].map(c => [c.dataset.col, c.querySelector("ul").scrollTop]));
+  $("board").innerHTML = [{tag:"", name:"Waiting for a clan"}, ...CLANS, ...other].map(c => {
+    const list = inClan(c.tag), n = list.length;
+    return `<section class="col" data-col="${esc(c.tag)}"><header><b><span>${esc(c.name)}</span><span class="${c.max && n > c.max ? "toomany" : c.max && n === c.max ? "full" : "muted"}">${n}${c.max ? "/" + c.max : ""}</span></b>
+      <small>${c.max ? `${c.size}v${c.size} · ${esc(ruleText(c))}` : c.old ? "Not in this month's CWL" : "Not placed yet"}</small>${BSEL.size && !c.old ? `<button class="btn sm primary here" data-here>Move here</button>` : ""}</header>
+      <ul>${list.filter(r => !q || `${r.name} ${r.player_tag} ${r.discord || ""}`.toLowerCase().includes(q)).map(r => `<li><button class="pl ${BSEL.has(r.player_tag) ? "on" : ""} ${c.max && !fits(c, r) ? "off" : ""}" draggable="true" data-pl="${esc(r.player_tag)}" aria-pressed="${BSEL.has(r.player_tag)}" title="${esc(r.player_tag)}${r.discord ? " · @" + esc(r.discord) : ""}"><span>${esc(r.name)}</span><span>TH${r.town_hall}${r.weight ? " · " + short(r.weight) : ""}</span></button></li>`).join("")}</ul></section>`;
+  }).join("");
+  document.querySelectorAll("#board .col").forEach(c => c.querySelector("ul").scrollTop = scroll[c.dataset.col] || 0);
+  $("bSel").textContent = BSEL.size ? `${BSEL.size} selected` : ""; $("bClear").hidden = !BSEL.size;
+}
+async function moveTo(clan, tags){
+  const moving = REGS.filter(r => tags.includes(r.player_tag) && (r.assigned_clan || "") !== clan), before = moving.map(r => r.assigned_clan);
+  BSEL.clear();
+  moving.forEach(r => r.assigned_clan = clan || null); // show it right away, undo if saving fails
+  renderAll();
+  if(!moving.length) return;
+  try{ await api({action:"assign", tags:moving.map(r => r.player_tag), clan:clan || null}); toast(`${moving.length === 1 ? moving[0].name : moving.length + " players"} → ${clan ? clanName(clan) : "Waiting"}`); }
+  catch(e){ moving.forEach((r, i) => r.assigned_clan = before[i]); renderAll(); toast(e.message, true); }
+}
+$("bq").addEventListener("input", renderBoard);
+$("bClear").onclick = () => { BSEL.clear(); renderBoard(); };
+$("board").addEventListener("click", e => {
+  const p = e.target.closest("[data-pl]");
+  if(p){ const t = p.dataset.pl; BSEL.has(t) ? BSEL.delete(t) : BSEL.add(t); return renderBoard(); }
+  if(e.target.closest("[data-here]")) moveTo(e.target.closest(".col").dataset.col, [...BSEL]);
+});
+const overCol = col => document.querySelectorAll("#board .col").forEach(c => c.classList.toggle("over", c === col));
+const dropCol = e => { const c = e.target.closest(".col"); return dragging && c && isColumn(c.dataset.col) ? c : null; };
+$("board").addEventListener("dragstart", e => {
+  const p = e.target.closest("[data-pl]"); if(!p) return;
+  dragging = BSEL.has(p.dataset.pl) ? [...BSEL] : [p.dataset.pl]; // dragging a selected player takes the whole selection
+  e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", p.dataset.pl); p.classList.add("drag");
+});
+$("board").addEventListener("dragover", e => { const c = dropCol(e); if(c) e.preventDefault(); overCol(c); });
+$("board").addEventListener("drop", e => { const c = dropCol(e); if(!c) return; e.preventDefault(); const tags = dragging; dragging = null; moveTo(c.dataset.col, tags); });
+$("board").addEventListener("dragend", e => { dragging = null; overCol(null); e.target.classList?.remove("drag"); });
+
+/* ================= ROTATIONS ================= */
+let ROT = {}, rotClan = ""; const rotDirty = new Set();
+function rotProblems(c, r){
+  const out = [], bad = Rotation.perDay(r.players).map((n, i) => n === r.size ? "" : `Day ${i + 1} (${n})`).filter(Boolean);
+  if(r.players.length < r.size) out.push(`Only ${r.players.length} players for ${r.size}-player wars.`);
+  else if(bad.length) out.push(`These days don't have exactly ${r.size} players IN: ${bad.join(", ")}.`);
+  const now = new Set(inClan(c.tag).map(x => x.player_tag)), then = new Set(r.players.map(p => p.tag));
+  const added = [...now].filter(t => !then.has(t)).length, gone = [...then].filter(t => !now.has(t)).length;
+  if(added || gone) out.push(`The clan's player list is different: ${[added && `${added} not in this rotation`, gone && `${gone} not placed in this clan`].filter(Boolean).join(", ")}. Press "Make for this clan" to start again.`);
+  return out;
+}
+function renderRot(){
+  if(!CLANS.some(c => c.tag === rotClan)) rotClan = (CLANS.find(c => ROT[c.tag]) || CLANS[0] || {}).tag;
+  $("rotPills").innerHTML = CLANS.map(c => `<button data-rc="${esc(c.tag)}" class="${c.tag === rotClan ? "on" : ""}">${ROT[c.tag] ? (rotProblems(c, ROT[c.tag]).length ? "⚠ " : "✓ ") : ""}${esc(c.name)}</button>`).join("");
+  const c = CLANS.find(x => x.tag === rotClan), r = ROT[rotClan];
+  $("rotSave").disabled = !rotDirty.size || !SEASON; $("rotDl").disabled = !Object.keys(ROT).length;
+  $("rotDirty").textContent = !SEASON ? "Publish a season first." : rotDirty.size ? `Not saved yet: ${[...rotDirty].map(clanName).join(", ")}` : "";
+  if(!c) return $("rotOut").innerHTML = "";
+  const again = `<button class="btn sm" data-remake>Make for this clan</button>`;
+  if(!r) return $("rotOut").innerHTML = `<p class="muted" style="font-size:14px">No rotation for ${esc(c.name)} yet (${inClan(c.tag).length} players).</p>${again}`;
+  const per = Rotation.perDay(r.players);
+  $("rotOut").innerHTML = rotProblems(c, r).map(p => `<p class="warn">${esc(p)}</p>`).join("") + `<div class="tbl"><table class="rot"><thead><tr><th>${esc(c.name)} · ${r.size}v${r.size}</th><th>Wars</th>${per.map((_, d) => `<th>Day ${d + 1}</th>`).join("")}<th></th></tr></thead>
+    <tbody>${r.players.map((p, i) => `<tr><td><b>${esc(p.name)}</b><small>${esc(p.tag)}</small></td><td>${Rotation.wars(p)}</td>${p.days.map((d, k) => `<td><button data-day="${i},${k}" class="${d ? "" : "out"}" aria-label="${esc(p.name)} day ${k + 1}: ${d ? "IN" : "OUT"}">${d ? "IN" : "OUT"}</button></td>`).join("")}<td><button class="x" data-drop="${i}" aria-label="Remove ${esc(p.name)}" title="Remove from rotation">✕</button></td></tr>`).join("")}</tbody>
+    <tfoot><tr><td>Players IN</td><td></td>${per.map(n => `<td class="${n === r.size ? "good" : "bad"}">${n}</td>`).join("")}<td></td></tr></tfoot></table></div><div class="row" style="margin-top:10px">${again}</div>`;
+}
+$("rotPills").addEventListener("click", e => { const b = e.target.closest("[data-rc]"); if(b){ rotClan = b.dataset.rc; renderRot(); } });
+const makeFor = c => { ROT[c.tag] = {size:c.size, players:Rotation.make(inClan(c.tag).map(r => ({tag:r.player_tag, name:r.name})), c.size)}; rotDirty.add(c.tag); };
+$("rotOut").addEventListener("click", e => {
+  const day = e.target.closest("[data-day]"), drop = e.target.closest("[data-drop]"), r = ROT[rotClan], scroll = $("rotOut").querySelector(".tbl")?.scrollLeft;
+  if(day){ const [i, k] = day.dataset.day.split(",").map(Number); r.players[i].days[k] = !r.players[i].days[k]; }
+  else if(drop) r.players.splice(+drop.dataset.drop, 1);
+  else if(e.target.closest("[data-remake]")){
+    const c = CLANS.find(x => x.tag === rotClan);
+    if(!inClan(c.tag).length) return toast("No players in this clan yet.", true);
+    if(r && !confirm(`Replace the rotation for ${c.name}?`)) return;
+    makeFor(c);
+  }else return;
+  rotDirty.add(rotClan); renderRot(); renderLive();
+  if(scroll) $("rotOut").querySelector(".tbl").scrollLeft = scroll; // stay on the same day on a phone
+});
+function rotMake(){
+  const list = CLANS.filter(c => inClan(c.tag).length);
+  if(!list.length) return toast("No players are placed in a clan yet.", true);
+  if(list.some(c => ROT[c.tag]) && !confirm("Replace the rotations you already have?")) return;
+  list.forEach(makeFor); $("rotInfo").textContent = `Made ${list.length} rotation${list.length === 1 ? "" : "s"}. Check them, then press Save.`; renderRot(); renderLive();
+}
+function rotTake(tabs){
+  const {found, skipped} = Rotation.fromTabs(tabs, CLANS);
+  for(const f of found){ ROT[f.clan] = {size:f.size, players:f.players}; rotDirty.add(f.clan); }
+  if(found.length) rotClan = found[0].clan;
+  $("rotInfo").textContent = (found.length ? `Read ${found.length} clan${found.length === 1 ? "" : "s"}. Check them, then press Save.` : "No rotation found in that sheet.") + (skipped.length ? `\nSkipped:\n${skipped.join("\n")}` : "");
+  renderRot(); renderLive();
+}
+$("rotFile").addEventListener("change", async e => {
+  try{
+    const tabs = [];
+    for(const f of e.target.files) tabs.push(...(/\.csv$/i.test(f.name) ? [{name:f.name, rows:Rotation.readCsv(await f.text())}] : await Rotation.readXlsx(await f.arrayBuffer())));
+    rotTake(tabs);
+  }catch(err){ $("rotInfo").textContent = "Couldn't read that file. Use .xlsx or .csv."; }
+  e.target.value = "";
+});
+async function rotLink(e){
+  e.preventDefault(); $("rotGet").disabled = true; $("rotInfo").textContent = "Opening the sheet…";
+  try{ const d = await api({action:"sheet", url:$("rotUrl").value}); rotTake(await Rotation.readXlsx(Uint8Array.from(atob(d.xlsx), c => c.charCodeAt(0)).buffer)); }
+  catch(err){ $("rotInfo").textContent = err.message; }
+  $("rotGet").disabled = false;
+}
+async function rotSave(){
+  $("rotSave").disabled = true;
+  try{
+    const d = await api({action:"rotations-save", rotations:[...rotDirty].map(t => ({clan:t, ...ROT[t]}))});
+    rotDirty.clear(); $("rotInfo").textContent = ""; toast(`${d.count} rotation${d.count === 1 ? "" : "s"} saved`); renderLive();
+  }catch(e){ toast(e.message, true); }
+  renderRot();
+}
+function rotDownload(){
+  const id = SEASON ? SEASON.id : "", list = CLANS.filter(c => ROT[c.tag]).map(c => ({clan:c, players:ROT[c.tag].players}));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(Rotation.writeXlsx(id, list)); a.download = `cwl-rotations${id && "-" + id}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+window.addEventListener("beforeunload", e => { if(rotDirty.size) e.preventDefault(); });
+
 /* ================= TABS ================= */
 function switchTab(name){
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
@@ -646,7 +988,7 @@ function switchTab(name){
 }
 document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if(b) switchTab(b.dataset.tab); });
 
-function renderAll(){ renderStats(); renderPlayers(); renderRosters(); }
+function renderAll(){ renderStats(); renderPlayers(); renderRosters(); renderBoard(); renderLive(); renderRot(); if(!seaFilled) fillSeason(); }
 
 /* ================= START ================= */
 (async function start(){

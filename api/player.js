@@ -1,6 +1,6 @@
 const { coc, normTag, validTag, enc } = require("./_lib/coc");
 const { db } = require("./_lib/db");
-const CLANS = require("./_lib/config");
+const { clanList } = require("./_lib/season");
 
 // Public player lookup: in-game name, Town Hall and clan, plus this month's CWL registration status.
 // Registration status is already public on the CWL clan cards, so it is safe to show here.
@@ -17,7 +17,7 @@ module.exports = async (req, res) => {
     try {
       const rows = await db(`registrations?player_tag=eq.${enc(player.tag)}&select=assigned_clan`);
       if (rows[0]) {
-        const clan = rows[0].assigned_clan ? CLANS.find((c) => c.tag === rows[0].assigned_clan) : null;
+        const clan = rows[0].assigned_clan ? (await clanList()).find((c) => c.tag === rows[0].assigned_clan) : null;
         registration = {
           assignedClan: rows[0].assigned_clan
             ? {

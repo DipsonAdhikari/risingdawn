@@ -1,11 +1,11 @@
 const { coc, enc } = require("./_lib/coc");
 const { db } = require("./_lib/db");
-const CLANS = require("./_lib/config");
+const { clanList } = require("./_lib/season");
 
 module.exports = async (req, res) => {
   try {
     // All sign-ups (assigned or not) so we can tell who in a clan has registered.
-    const regs = await db("registrations?select=*");
+    const [regs, CLANS] = await Promise.all([db("registrations?select=*"), clanList()]);
     const regMap = new Map(regs.map((r) => [r.player_tag, r]));
 
     const clans = await Promise.all(
@@ -78,7 +78,8 @@ module.exports = async (req, res) => {
           membersInClan: info ? info.members : 0,
           inCwl: !!group,
           assigned: assigned.length,
-          slots: CLANS.SLOTS,
+          slots: c.max,
+          rules: { size: c.size, minTh: c.minTh, maxTh: c.maxTh, minWeight: c.minWeight || null, maxWeight: c.maxWeight || null },
           joined: assigned.filter((x) => x.inClan).length,
           unregistered: rows.filter((x) => !x.registered).length,
           lineupSize: lineup ? lineup.size : null,
