@@ -75,6 +75,40 @@ function normalize(data) {
   return [...cats].map(([name, commands]) => ({ name, description: descs.get(name) || "", commands: commands.sort((a, b) => a.name.localeCompare(b.name)) }));
 }
 
+// Our plain-language list (also the page's fallback). Dusk decides which commands exist, their
+// options and who may use them; this file gives the friendlier wording and our 15 groups.
+const LOCAL = require("../public/data/commands.json");
+
+function mergeLocal(categories, local = LOCAL) {
+  const mine = new Map(), groupOf = new Map(), votes = new Map();
+  for (const cat of local.categories || []) for (const c of cat.commands || []) {
+    mine.set(c.name, c);
+    groupOf.set(c.name, cat.name);
+    const first = c.name.split(" ")[0], v = votes.get(first) || new Map();
+    v.set(cat.name, (v.get(cat.name) || 0) + 1);
+    votes.set(first, v);
+  }
+  // A new command joins the group most of its siblings (same first word) are in.
+  const guess = (name) => {
+    const v = votes.get(name.split(" ")[0]);
+    return v && [...v].sort((a, b) => b[1] - a[1])[0][0];
+  };
+  const out = new Map((local.categories || []).map((c) => [c.name, { name: c.name, description: c.description || "", commands: [] }]));
+  for (const cat of categories) for (const c of cat.commands) {
+    const m = mine.get(c.name);
+    const group = groupOf.get(c.name) || guess(c.name) || cat.name;
+    if (!out.has(group)) out.set(group, { name: group, description: cat.description, commands: [] });
+    const opt = new Map((m?.options || []).map((o) => [o.name, o]));
+    out.get(group).commands.push({
+      ...c,
+      description: m?.description || c.description,
+      options: c.options.map((o) => ({ ...o, description: opt.get(o.name)?.description || o.description })),
+      permission: c.permission || m?.permission || "",
+    });
+  }
+  return [...out.values()].filter((c) => c.commands.length).map((c) => ({ ...c, commands: c.commands.sort((a, b) => a.name.localeCompare(b.name)) }));
+}
+
 const duskGet = async (path) => {
   const r = await fetch(process.env.DUSK_API_URL.replace(/\/+$/, "") + path, {
     headers: { Accept: "application/json", ...(process.env.DUSK_API_KEY ? { Authorization: `Bearer ${process.env.DUSK_API_KEY}` } : {}) },
@@ -120,7 +154,7 @@ module.exports = async (req, res) => {
   }
   try {
     const data = await duskGet("/commands");
-    const categories = normalize(data);
+    const categories = mergeLocal(normalize(data));
     if (!categories.length) throw new Error("Dusk API returned no commands");
     // Cache at Vercel's edge for 10 min, and keep serving the last good copy for a day if Dusk is down.
     res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=86400");
@@ -134,3 +168,4 @@ module.exports = async (req, res) => {
 
 module.exports.normalize = normalize;
 module.exports.layouts = layouts;
+module.exports.mergeLocal = mergeLocal;
