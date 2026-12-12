@@ -1,4 +1,6 @@
-// Dusk bot command list for the /commands page.
+// Dusk API for the site: the bot command list for /commands, and (with ?type=layouts) the
+// Rising Dawn FWA bases for the "Copy base" buttons on /guide. Both live in one function to
+// stay under Vercel's function limit.
 //
 // When DUSK_API_URL is set, this reads `${DUSK_API_URL}/commands` (sending DUSK_API_KEY as a
 // Bearer token if set) so the list always matches the bot. Without it, it answers
@@ -29,7 +31,8 @@ function command(c, prefix, category) {
     name: str([prefix, c.name].filter(Boolean).join(" "), 80),
     description: str(c.description),
     options: (Array.isArray(c.options) ? c.options : []).filter((o) => o.type !== 1 && o.type !== 2).slice(0, 25).map(option),
-    permission: c.permission ? str(c.permission, 40) : c.default_member_permissions != null ? "Staff" : "",
+    // "Unverified" means Dusk doesn't know who may use it: show no badge rather than a confusing one.
+    permission: c.permission && !/^unverified$/i.test(c.permission) ? str(c.permission, 40) : c.default_member_permissions != null ? "Staff" : "",
     category,
   };
 }
@@ -46,10 +49,13 @@ function expand(c, category) {
   return out;
 }
 
+// Left off the public page on purpose: tickets are still in pilot, Dusk Admin is internal.
+const HIDDEN = /^(ticket|dusk[ -_]?admin)$/i;
+
 function normalize(data) {
   let list = [];
   if (data && Array.isArray(data.categories)) {
-    for (const cat of data.categories) for (const c of cat.commands || []) list.push(...expand(c, title(cat.name) || "General"));
+    for (const cat of data.categories.filter((c) => !HIDDEN.test(str(c.name)))) for (const c of cat.commands || []) list.push(...expand(c, title(cat.name) || "General"));
   } else {
     const arr = Array.isArray(data) ? data : Array.isArray(data?.commands) ? data.commands : [];
     for (const c of arr) {
@@ -58,7 +64,7 @@ function normalize(data) {
       list.push(...expand(c, title(c.category) || (subs ? title(c.name) : "General")));
     }
   }
-  list = list.filter((c) => c.name).slice(0, 500);
+  list = list.filter((c) => c.name && !HIDDEN.test(c.name.split(" ")[0])).slice(0, 500);
   const cats = new Map();
   for (const c of list) {
     if (!cats.has(c.category)) cats.set(c.category, []);
@@ -69,19 +75,51 @@ function normalize(data) {
   return [...cats].map(([name, commands]) => ({ name, description: descs.get(name) || "", commands: commands.sort((a, b) => a.name.localeCompare(b.name)) }));
 }
 
+const duskGet = async (path) => {
+  const r = await fetch(process.env.DUSK_API_URL.replace(/\/+$/, "") + path, {
+    headers: { Accept: "application/json", ...(process.env.DUSK_API_KEY ? { Authorization: `Bearer ${process.env.DUSK_API_KEY}` } : {}) },
+    signal: AbortSignal.timeout(6000),
+  });
+  if (!r.ok) throw new Error(`Dusk API ${r.status}`);
+  return r.json();
+};
+
+// Only the family's own bases, one per Town Hall, and only real Clash of Clans layout links.
+function layouts(data) {
+  const out = {};
+  for (const l of Array.isArray(data?.layouts) ? data.layouts : []) {
+    const th = Number(l.townhall);
+    const link = String(l.link || "");
+    if (String(l.type).toUpperCase() !== "RISINGDAWN" || !Number.isInteger(th) || th < 1 || th > 30) continue;
+    if (!/^https:\/\/link\.clashofclans\.com\/[a-z]{2}\?action=OpenLayout&id=[\w%:-]{10,120}$/.test(link)) continue;
+    out[th] = link;
+  }
+  return out;
+}
+
+async function layoutsHandler(res) {
+  try {
+    const bases = layouts(await duskGet("/fwa/layouts"));
+    if (!Object.keys(bases).length) throw new Error("Dusk API returned no Rising Dawn layouts");
+    res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=86400");
+    return res.status(200).json({ source: "dusk", bases });
+  } catch (e) {
+    console.error("layouts:", e.message);
+    res.setHeader("Cache-Control", "public, s-maxage=60");
+    return res.status(200).json({ source: "none" });
+  }
+}
+
 module.exports = async (req, res) => {
+  if (req.method !== "GET") return res.status(405).json({ error: "GET only" });
   const base = process.env.DUSK_API_URL;
+  if (base && req.query?.type === "layouts") return layoutsHandler(res);
   if (!base) {
     res.setHeader("Cache-Control", "public, s-maxage=300");
     return res.status(200).json({ source: "none" });
   }
   try {
-    const r = await fetch(base.replace(/\/+$/, "") + "/commands", {
-      headers: { Accept: "application/json", ...(process.env.DUSK_API_KEY ? { Authorization: `Bearer ${process.env.DUSK_API_KEY}` } : {}) },
-      signal: AbortSignal.timeout(6000),
-    });
-    if (!r.ok) throw new Error(`Dusk API ${r.status}`);
-    const data = await r.json();
+    const data = await duskGet("/commands");
     const categories = normalize(data);
     if (!categories.length) throw new Error("Dusk API returned no commands");
     // Cache at Vercel's edge for 10 min, and keep serving the last good copy for a day if Dusk is down.
@@ -95,3 +133,4 @@ module.exports = async (req, res) => {
 };
 
 module.exports.normalize = normalize;
+module.exports.layouts = layouts;

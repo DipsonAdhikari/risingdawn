@@ -47,7 +47,7 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 - `/` (`public/index.html`): home page covering FWA, the family clans, giveaways, the Lazy CWL and Discord
 - `/commands` (`public/commands.html`): searchable list of Dusk bot commands; see "Dusk commands page" below
 - `/tracker` (`public/tracker.html`): upgrade tracker, war alerts and notification settings; see "Village tracker and alerts" below
-- `/guide` (`public/guide.html`): member guide with the FWA war base link for each Town Hall (`BASE_IDS`) and the clan rules
+- `/guide` (`public/guide.html`): member guide with the FWA war base link for each Town Hall (live from Dusk, with `BASE_IDS` as the fallback) and the clan rules
 - `/api/family`: live level, members, Capital Hall and war wins for the family clans (cached 5 min); the page falls back to static names and badges if it fails
 - `public/site.css`: shared header, footer and theme; `public/brand.js`: name, Discord link and colors
 - `public/img/`: game art (Town Halls, heroes, icons) from the Clash of Clans Fandom wiki, and clan badges
@@ -130,15 +130,19 @@ Don't change the VAPID keys later: every member would have to turn notifications
 - On iPhone, the member must first add the site to their Home Screen and open it from there.
 - Names, levels and upgrade times are in `api/_lib/gamedata.json`, made from [clashy.go](https://github.com/ClashKingInc/clashy.go) (MIT). Pictures in `public/img/game/` are from [ClashKing Assets](https://github.com/ClashKingInc/ClashKingAssets). After a big game update, new items still work but may show without a name or picture until these are refreshed.
 
-## Dusk commands page (`/commands`)
-The page first asks `/api/commands`, which reads the live list from the Dusk API when `DUSK_API_URL` is set in Vercel:
+## Dusk API (`/commands` and the guide's bases)
+Both come from Dusk's API (`https://api.duskhq.xyz/api/v1`) through one function, `api/commands.js`, when these are set in Vercel:
 
 | Name | Value |
 |---|---|
-| `DUSK_API_URL` | Base URL of the Dusk API; the site requests `DUSK_API_URL/commands` |
-| `DUSK_API_KEY` | Optional. Sent as `Authorization: Bearer ...` if the API needs a key |
+| `DUSK_API_URL` | `https://api.duskhq.xyz/api/v1` |
+| `DUSK_API_KEY` | The service key from Dusk's developer. Sent as `Authorization: Bearer ...`, server-side only |
 
-The `/commands` endpoint can return Discord's own command list (`GET /applications/{id}/commands`, optionally with a `category` field on each command), or `{ "categories": [{ "name", "description", "commands": [{ "name", "description", "options", "permission" }] }] }`. Subcommands are listed separately, and commands with `default_member_permissions` are marked Staff. The result is cached for 10 minutes, and the last good copy is kept for a day if Dusk goes down.
+For local tests, put the same two lines in `.env` (ignored by Git).
+
+**Commands:** `/api/commands` reads `DUSK_API_URL/commands`. The Ticket and Dusk Admin groups are hidden (tickets are still in pilot; the other is internal), and the "Unverified" permission label isn't shown. The endpoint can return Discord's own command list (`GET /applications/{id}/commands`, optionally with a `category` field on each command), or `{ "categories": [{ "name", "description", "commands": [{ "name", "description", "options", "permission" }] }] }`. Subcommands are listed separately, and commands with `default_member_permissions` are marked Staff. The result is cached for 10 minutes, and the last good copy is kept for a day if Dusk goes down.
+
+**FWA bases:** `/guide` asks `/api/commands?type=layouts`, which reads `DUSK_API_URL/fwa/layouts` and passes on only the `RISINGDAWN` base per Town Hall, and only real `link.clashofclans.com` layout links. When Dusk's staff update a base there, the guide's Copy base button follows within 10 minutes. If Dusk can't be reached, the page uses `BASE_IDS` in `public/guide.html`, so keep those roughly current.
 
 Without `DUSK_API_URL`, the page shows `public/data/commands.json`, a plain-language version of Dusk's own `commands.md`. There is one command per line: edit the line when Dusk changes, and update the `updated` date at the top. The `permission` badge is only set where Dusk's docs say who can use a command. `/ticket` and `/dusk-admin` are left out on purpose (tickets aren't open to members yet, and the other is internal).
 

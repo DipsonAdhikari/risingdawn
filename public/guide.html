@@ -189,13 +189,20 @@ const BASE_IDS = {
 };
 const baseLink = id => "https://link.clashofclans.com/en?action=OpenLayout&id=" + encodeURIComponent(id);
 
-// Town Hall strip
-$("thStrip").innerHTML = Array.from({length: 11}, (_, i) => 19 - i).map(n => {
+// Town Hall strip. Drawn at once from BASE_IDS, then redrawn with Dusk's current bases if it answers.
+const drawBases = (links = {}) => $("thStrip").innerHTML = Array.from({length: 11}, (_, i) => 19 - i).map(n => {
   const inner = `<img src="/img/th/th${n}.png" alt="Town Hall ${n}" loading="lazy"><b>TH${n}</b>`;
-  return BASE_IDS[n]
-    ? `<a class="th-card" href="${baseLink(BASE_IDS[n])}" target="_blank" rel="noopener" title="Copy the TH${n} FWA base in Clash of Clans">${inner}<span class="get">Copy base</span></a>`
+  const href = links[n] || (BASE_IDS[n] && baseLink(BASE_IDS[n]));
+  return href
+    ? `<a class="th-card" href="${href}" target="_blank" rel="noopener" title="Copy the TH${n} FWA base in Clash of Clans">${inner}<span class="get">Copy base</span></a>`
     : `<div class="th-card off" title="Ask a leader on Discord for the TH${n} base">${inner}<span class="get">Ask on Discord</span></div>`;
 }).join("");
+drawBases();
+fetch("/api/commands?type=layouts").then(r => r.json()).then(d => {
+  // Only accept real Clash of Clans layout links (the server checks this too).
+  const ok = Object.fromEntries(Object.entries(d.bases || {}).filter(([th, u]) => /^\d+$/.test(th) && /^https:\/\/link\.clashofclans\.com\/[a-z]{2}\?action=OpenLayout&id=[\w%:-]+$/.test(u)));
+  if (d.source === "dusk" && Object.keys(ok).length) drawBases(ok);
+}).catch(() => {});
 
 // Reveal on scroll
 const io = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
