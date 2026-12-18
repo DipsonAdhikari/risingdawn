@@ -7,6 +7,7 @@ const { db } = require("./_lib/db");
 const { readSession } = require("./_lib/auth");
 const { clanList } = require("./_lib/season");
 const { verifyOwnership, linksFor, saveLink, removeLink, sendKnownError } = require("./_lib/links");
+const { fetchOwnMemberContext } = require("./_lib/dusk-member");
 
 const MAX_LINKS = 20;
 
@@ -46,9 +47,17 @@ module.exports = async (req, res) => {
   try {
     if (req.method === "GET") {
       if (!session) return res.status(200).json({ user: null, accounts: [] });
+      const cursors = new URL(req.url, "https://site.invalid").searchParams.getAll("cursor");
+      if (cursors.length > 1 || cursors[0] === "") return res.status(400).json({ error: "Invalid member cursor." });
+      const contextRequest = (process.env.DUSK_MEMBER_API_MODE || "off") === "off"
+        ? Promise.resolve(null)
+        : fetchOwnMemberContext(session, { cursor: cursors[0] }).catch(() => ({ status: "unavailable", discord: null, links: null }));
+      const [accounts, memberContext] = await Promise.all([accountsFor(session.id), contextRequest]);
       return res.status(200).json({
         user: { id: session.id, username: session.displayName, handle: session.username },
-        accounts: await accountsFor(session.id),
+        accounts,
+        // Kept separate from the website's legacy links; no merge or ownership cutover.
+        memberContext,
       });
     }
 
