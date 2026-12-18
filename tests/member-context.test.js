@@ -1,7 +1,7 @@
 const { after, before, test } = require("node:test");
 const assert = require("node:assert/strict");
 const { createHmac } = require("node:crypto");
-const { fetchOwnMemberContext } = require("../api/_lib/dusk-member");
+const { fetchOwnMemberContext, validateMemberContext } = require("../api/_lib/dusk-member");
 const { createLocalVercelServer } = require("./support/local-vercel");
 
 const ORIGINAL_FETCH = global.fetch;
@@ -47,7 +47,7 @@ test("Dusk member adapter and Vercel handlers stay bound to the verified session
       const url = new URL(input);
       assert.equal(url.hostname, "dusk.synthetic.test");
       captured = { url, options };
-      return { ok: true, json: async () => ({ apiVersion: "v1", discord: { userId: "100000000000000001", guildId: "100000000000000002" }, links: { status: "available", profilesStatus: "available", accounts: [], nextCursor: null } }) };
+      return { ok: true, json: async () => ({ apiVersion: "v1", discord: { userId: "100000000000000001", guildId: "100000000000000002", status: "member", roles: [{ id: "100000000000000003", name: "Member" }], checkedAt: null }, links: { status: "available", profilesStatus: "available", accounts: [], nextCursor: null } }) };
     };
     try {
       await fetchOwnMemberContext({ id: "100000000000000001", discord_id: "100000000000000099" }, { cursor });
@@ -74,6 +74,9 @@ test("Dusk member adapter and Vercel handlers stay bound to the verified session
       { ok: true, json: async () => ({ apiVersion: "v1", discord: { userId: "100000000000000099", guildId: "100000000000000002" }, links: { status: "available", accounts: [] } }) },
       { ok: true, json: async () => ({ apiVersion: "v1", discord: { userId: "100000000000000001", guildId: "wrong" }, links: { status: "available", accounts: [] } }) },
       { ok: true, json: async () => ({ apiVersion: "v1", discord: { userId: "100000000000000001", guildId: "100000000000000002" }, links: { status: "available", profilesStatus: "available", accounts: {} } }) },
+      { ok: true, json: async () => ({ apiVersion: "v1", discord: { userId: "100000000000000001", guildId: "100000000000000002", status: "member", roles: [{ name: "Missing role ID" }] }, links: { status: "available", profilesStatus: "available", accounts: [] } }) },
+      { ok: true, json: async () => ({ apiVersion: "v1", discord: { userId: "100000000000000001", guildId: "100000000000000002", status: "member", roles: [] }, links: { status: "available", profilesStatus: "available", accounts: [{ tag: "#SYNTH", trustTier: "verified", verificationStatus: "VERIFIED", ownershipVerified: true, profile: { townHall: "17" } }] } }) },
+      { ok: true, json: async () => ({ apiVersion: "v1", discord: { userId: "100000000000000001", guildId: "100000000000000002", status: "member", roles: [] }, links: { status: "available", profilesStatus: "available", accounts: [{ tag: "#SYNTH", trustTier: "verified", verificationStatus: "VERIFIED", ownershipVerified: true, profile: { townHall: 17, effectiveWeight: "170000" } }] } }) },
       { ok: true, json: async () => { throw new SyntaxError("synthetic malformed JSON"); } },
     ]) {
       global.fetch = async () => response;
@@ -93,7 +96,7 @@ test("Dusk member adapter and Vercel handlers stay bound to the verified session
         duskRequests += 1;
         return duskRequests === 1
           ? { ok: false, status: 503, json: async () => ({}) }
-          : { ok: true, json: async () => ({ apiVersion: "v1", discord: { userId: "100000000000000099", guildId: "100000000000000002" }, links: { status: "available", accounts: [] } }) };
+          : { ok: true, json: async () => ({ apiVersion: "v1", discord: { userId: "100000000000000001", guildId: "100000000000000002", status: "member", roles: [] }, links: { status: "available", profilesStatus: "available", accounts: [{ tag: "#SYNTH", trustTier: "verified", verificationStatus: "VERIFIED", ownershipVerified: true, profile: { townHall: "<svg onload=alert(1)>" } }] } }) };
       }
       return original(input, init);
     };
@@ -116,9 +119,11 @@ test("Dusk member adapter and Vercel handlers stay bound to the verified session
     const pagedCookie = await localSession("paged");
     const first = await (await fetch(`${base}/api/me`, { headers: { Cookie: pagedCookie } })).json();
     assert.deepEqual(first.memberContext.links.accounts.map((a) => a.tag), ["#PYLQ0289"]);
+    assert.equal(first.memberContext.discord.roles[0].name, "Member");
     assert.ok(first.memberContext.links.nextCursor);
     const second = await (await fetch(`${base}/api/me?cursor=${encodeURIComponent(first.memberContext.links.nextCursor)}`, { headers: { Cookie: pagedCookie } })).json();
     assert.deepEqual(second.memberContext.links.accounts.map((a) => a.tag), ["#QGRJ0289"]);
+    assert.equal(second.memberContext.discord.roles[0].name, "Elder", "a page refreshes the Discord role snapshot");
     assert.equal(second.memberContext.links.nextCursor, null);
     const guestCookie = await localSession("guest");
     const empty = await (await fetch(`${base}/api/me`, { headers: { Cookie: guestCookie } })).json();
@@ -163,4 +168,14 @@ test("Dusk member adapter and Vercel handlers stay bound to the verified session
     assert.equal(staff.status, 200);
     assert.equal((await staff.json()).staff.name, "Local staff");
   });
+});
+
+test("member-context validator rejects malformed account and role shapes", () => {
+  const base = { apiVersion: "v1", discord: { userId: "u", guildId: "g", status: "member", roles: [], checkedAt: null }, links: { status: "available", profilesStatus: "available", accounts: [], nextCursor: null } };
+  assert.equal(validateMemberContext(base, "u", "g"), true);
+  assert.equal(validateMemberContext({ ...base, discord: { ...base.discord, roles: [{ name: "No id" }] } }, "u", "g"), false);
+  const account = { tag: "#SYNTH", trustTier: "verified", verificationStatus: "VERIFIED", ownershipVerified: true, linkedAt: null, verifiedAt: null, profile: { townHall: 17, effectiveWeight: 170000, townHallFreshness: { status: "fresh", observedAt: null }, weightFreshness: { status: "fresh", observedAt: null }, clan: null } };
+  assert.equal(validateMemberContext({ ...base, links: { ...base.links, accounts: [account] } }, "u", "g"), true);
+  assert.equal(validateMemberContext({ ...base, links: { ...base.links, accounts: [{ ...account, profile: { ...account.profile, townHall: "17" } }] } }, "u", "g"), false);
+  assert.equal(validateMemberContext({ ...base, links: { ...base.links, accounts: [null] } }, "u", "g"), false);
 });

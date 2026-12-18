@@ -631,6 +631,7 @@ async function lookupStatus(e){
 
 /* ================= DISCORD ACCOUNTS ================= */
 let ME = {user:null, accounts:[]};
+let ME_SESSION_VERSION = 0;
 
 function freshnessText(value){
   const status = value && value.status || "unknown";
@@ -652,8 +653,8 @@ function duskContextHtml(){
   const rows = links.accounts.map(a => {
     const p = a.profile || {}, clan = p.clan || {};
     const ownership = a.ownershipVerified ? `Verified ${a.verifiedAt ? `· ${esc(a.verifiedAt)}` : ""}` : "Not verified for this Discord user";
-    const profile = links.profilesStatus === "unavailable" ? "Profile data unavailable" : `TH${p.townHall ?? "?"} · Clan ${clan.status === "no_clan" ? "none" : clan.name ? esc(clan.name) : "unknown"}`;
-    return `<div class="pcard"><div class="info"><b>${esc(p.name || a.tag)}</b><small>${esc(a.tag)} · ${profile}</small><small class="dusk-meta">Trust: ${esc(a.trustTier || "unknown")} (${esc(a.verificationStatus || "unknown")}) · ${ownership}${a.linkedAt ? ` · linked ${esc(a.linkedAt)}` : ""}</small><small class="dusk-meta">TH freshness: ${esc(freshnessText(p.townHallFreshness))} · Clan freshness: ${esc(freshnessText(clan.freshness))} · Weight freshness: ${esc(freshnessText(p.weightFreshness))}${p.effectiveWeight == null ? "" : ` · Effective weight ${fmt(p.effectiveWeight)}`}</small></div></div>`;
+    const profile = links.profilesStatus === "unavailable" ? "Profile data unavailable" : `TH${esc(p.townHall ?? "?")} · Clan ${clan.status === "no_clan" ? "none" : clan.name ? esc(clan.name) : "unknown"}`;
+    return `<div class="pcard"><div class="info"><b>${esc(p.name || a.tag)}</b><small>${esc(a.tag)} · ${profile}</small><small class="dusk-meta">Trust: ${esc(a.trustTier || "unknown")} (${esc(a.verificationStatus || "unknown")}) · ${ownership}${a.linkedAt ? ` · linked ${esc(a.linkedAt)}` : ""}</small><small class="dusk-meta">TH freshness: ${esc(freshnessText(p.townHallFreshness))} · Clan freshness: ${esc(freshnessText(clan.freshness))} · Weight freshness: ${esc(freshnessText(p.weightFreshness))}${p.effectiveWeight == null ? "" : ` · Effective weight ${esc(fmt(p.effectiveWeight))}`}</small></div></div>`;
   }).join("");
   const empty = links.accounts.length ? "" : `<p class="help">No Dusk-linked accounts were found for this Discord user.</p>`;
   const more = links.nextCursor ? `<button class="btn" style="margin-top:12px" onclick="loadMoreDusk(this)">Load more Dusk accounts</button>` : "";
@@ -662,11 +663,14 @@ function duskContextHtml(){
 }
 
 async function loadMoreDusk(button){
-  const cursor = ME.memberContext?.links?.nextCursor;
+  const started = ME, context = ME.memberContext, userId = ME.user?.id, version = ME_SESSION_VERSION;
+  const cursor = context?.links?.nextCursor;
   if(!cursor) return;
   button.disabled = true; button.textContent = "Loading…"; ME.memberContextPageError = false;
+  const stillCurrent = () => ME_SESSION_VERSION === version && ME === started && ME.memberContext === context && ME.user?.id === userId;
   try{
     const page = await api("/api/me?cursor=" + encodeURIComponent(cursor));
+    if(!stillCurrent()) return;
     const next = page.memberContext;
     if(!next || next.status === "unavailable" || next.links?.status !== "available") throw new Error("Dusk page unavailable");
     const current = ME.memberContext.links;
@@ -674,10 +678,12 @@ async function loadMoreDusk(button){
     current.accounts.push(...next.links.accounts.filter(a => !have.has(a.tag)));
     current.nextCursor = next.links.nextCursor;
     current.profilesStatus = current.profilesStatus === "unavailable" || next.links.profilesStatus === "unavailable" ? "unavailable" : "available";
-    current.discord = next.discord;
+    ME.memberContext.discord = next.discord;
   }catch{
+    if(!stillCurrent()) return;
     ME.memberContextPageError = true;
   }
+  if(!stillCurrent()) return;
   renderMe();
 }
 
@@ -727,6 +733,7 @@ function signupRow(a){
 }
 
 async function loadMe(){
+  ME_SESSION_VERSION++;
   try{ ME = await api("/api/me"); }
   catch(e){ ME = {user:null, accounts:[]}; }
   renderMe(); renderRotations();
@@ -771,6 +778,7 @@ async function unlinkAccount(tag){
 function signInDiscord(){ window.location.assign("/api/auth/discord"); }
 
 async function signOut(){
+  ME_SESSION_VERSION++;
   await fetch("/api/auth/session", {method:"POST"}).catch(() => {});
   ME = {user:null, accounts:[]}; renderMe(); showView("vChoose"); setMsg("Signed out of Discord.");
   window.refreshAccount?.();

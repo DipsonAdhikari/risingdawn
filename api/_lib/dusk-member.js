@@ -7,6 +7,38 @@ const SNOWFLAKE = /^[1-9]\d{14,21}$/;
 const CREDENTIAL = /^[A-Za-z0-9_-]{43}$/;
 const MOCK_CURSOR = `local-page.${"m".repeat(43)}`;
 
+function isRecord(value) { return value !== null && typeof value === "object" && !Array.isArray(value); }
+function optionalString(value) { return value == null || typeof value === "string"; }
+function validFreshness(value) {
+  return value == null || (isRecord(value) && typeof value.status === "string" && optionalString(value.observedAt));
+}
+
+function validateMemberContext(context, subject, guild) {
+  const discord = context?.discord, links = context?.links;
+  if (context?.apiVersion !== "v1" || !isRecord(discord) || discord.userId !== subject || discord.guildId !== guild ||
+      typeof discord.status !== "string" || !discord.status || !Array.isArray(discord.roles) ||
+      !discord.roles.every((role) => isRecord(role) && SNOWFLAKE.test(role.id || "") && typeof role.name === "string" && !!role.name.trim()) ||
+      !optionalString(discord.checkedAt) || !isRecord(links) || !["available", "unavailable"].includes(links.status) ||
+      !["available", "unavailable"].includes(links.profilesStatus) || !Array.isArray(links.accounts) ||
+      (links.nextCursor != null && (typeof links.nextCursor !== "string" || links.nextCursor.length > 998))) return false;
+
+  return links.accounts.every((account) => {
+    if (!isRecord(account) || typeof account.tag !== "string" || !/^#[A-Z0-9]{3,15}$/i.test(account.tag) ||
+        typeof account.trustTier !== "string" || !account.trustTier || typeof account.verificationStatus !== "string" || !account.verificationStatus ||
+        typeof account.ownershipVerified !== "boolean" ||
+        !optionalString(account.linkedAt) || !optionalString(account.verifiedAt)) return false;
+    const profile = account.profile;
+    if (profile == null) return true;
+    if (!isRecord(profile) || !optionalString(profile.name) ||
+        (profile.townHall != null && (!Number.isInteger(profile.townHall) || profile.townHall < 1 || profile.townHall > 100)) ||
+        (profile.effectiveWeight != null && (typeof profile.effectiveWeight !== "number" || !Number.isFinite(profile.effectiveWeight))) ||
+        !validFreshness(profile.townHallFreshness) || !validFreshness(profile.weightFreshness)) return false;
+    const clan = profile.clan;
+    return clan == null || (isRecord(clan) && optionalString(clan.status) && optionalString(clan.tag) &&
+      optionalString(clan.name) && validFreshness(clan.freshness));
+  });
+}
+
 const MOCK_ACCOUNTS = [
   {
     tag: "#PYLQ0289", linkedAt: "2026-12-10T18:00:00.000Z", trustTier: "verified",
@@ -38,7 +70,7 @@ function mockContext(session, cursor) {
   const mode = process.env.DUSK_MEMBER_API_MOCK_CASE || "member";
   const discord = mode === "unavailable"
     ? { userId, guildId: "100000000000000002", status: "unavailable", checkedAt: null, roles: [] }
-    : { userId, guildId: "100000000000000002", status: mode === "guest" ? "nonmember" : "member", checkedAt, roles: mode === "guest" ? [] : [{ id: "100000000000000003", name: "Member" }] };
+    : { userId, guildId: "100000000000000002", status: mode === "guest" ? "nonmember" : "member", checkedAt, roles: mode === "guest" ? [] : [{ id: "100000000000000003", name: mode === "paged" && cursor ? "Elder" : "Member" }] };
   const paged = mode === "paged";
   const links = mode === "unavailable"
     ? { status: "unavailable", nextCursor: null, profilesStatus: "unavailable", accounts: [] }
@@ -85,14 +117,8 @@ async function fetchOwnMemberContext(session, { cursor } = {}) {
   });
   if (!response.ok) throw new Error("Dusk member context is unavailable.");
   const context = await response.json();
-  const links = context?.links;
-  if (context?.apiVersion !== "v1" || context.discord?.userId !== subject || context.discord?.guildId !== guild ||
-      !links || !["available", "unavailable"].includes(links.status) || !Array.isArray(links.accounts) ||
-      !["available", "unavailable"].includes(links.profilesStatus) ||
-      (links.nextCursor != null && (typeof links.nextCursor !== "string" || links.nextCursor.length > 998))) {
-    throw new Error("Dusk member context is unavailable.");
-  }
+  if (!validateMemberContext(context, subject, guild)) throw new Error("Dusk member context is unavailable.");
   return context;
 }
 
-module.exports = { fetchOwnMemberContext };
+module.exports = { fetchOwnMemberContext, validateMemberContext };
