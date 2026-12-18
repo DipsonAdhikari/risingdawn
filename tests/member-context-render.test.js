@@ -56,7 +56,7 @@ test("a late Dusk page cannot mutate a signed-out or replacement session", async
   let pagedRenders = 0;
   const pagedContext = {
     ME: pagedSession, ME_SESSION_VERSION: 9,
-    api: async () => ({ memberContext: { status: "available", discord: { roles: [{ name: "Elder" }] },
+    api: async () => ({ memberContext: { status: "available", discord: { userId: "same-user", roles: [{ name: "Elder" }] },
       links: { status: "available", profilesStatus: "available", accounts: [{ tag: "#SECOND" }], nextCursor: null } } }),
     renderMe: () => { pagedRenders++; }, encodeURIComponent,
   };
@@ -65,6 +65,19 @@ test("a late Dusk page cannot mutate a signed-out or replacement session", async
   assert.deepEqual(pagedSession.memberContext.links.accounts.map(a => a.tag), ["#FIRST", "#SECOND"]);
   assert.equal(pagedSession.memberContext.discord.roles[0].name, "Elder");
   assert.equal(pagedRenders, 1);
+
+  const wrongSubject = { ...pagedSession, memberContext: { ...pagedSession.memberContext,
+    links: { accounts: [{ tag: "#FIRST" }], nextCursor: "next.page", profilesStatus: "available" } } };
+  const wrongSubjectContext = {
+    ME: wrongSubject, ME_SESSION_VERSION: 10,
+    api: async () => ({ memberContext: { status: "available", discord: { userId: "different-user", roles: [] },
+      links: { status: "available", profilesStatus: "available", accounts: [{ tag: "#WRONG" }], nextCursor: null } } }),
+    renderMe: () => {}, encodeURIComponent,
+  };
+  const loadWrongSubject = new vm.Script(`(function(){${handler}; return loadMoreDusk;})()`).runInNewContext(wrongSubjectContext);
+  await loadWrongSubject({ disabled: false, textContent: "Load more" });
+  assert.deepEqual(wrongSubject.memberContext.links.accounts.map(a => a.tag), ["#FIRST"]);
+  assert.equal(wrongSubject.memberContextPageError, true);
 
   for (const replacement of [
     { user: null, accounts: [] },
@@ -94,4 +107,56 @@ test("a late Dusk page cannot mutate a signed-out or replacement session", async
     assert.equal(renders, 0);
     assert.equal(context.ME, replacement);
   }
+});
+
+test("loadMe discards deferred responses after logout and overlapping refreshes", async () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "public", "lazy-cwl.html"), "utf8");
+  const start = html.indexOf("async function loadMe(){");
+  const end = html.indexOf("\nfunction setMsg", start);
+  assert.ok(start >= 0 && end > start, "loadMe handler is present");
+  const source = html.slice(start, end);
+  const createLoadMe = context => new vm.Script(`(function(){${source}; return loadMe;})()`).runInNewContext(context);
+  const signOutStart = html.indexOf("async function signOut(){");
+  const signOutEnd = html.indexOf("\n/* ================= GUEST", signOutStart);
+  assert.ok(signOutStart >= 0 && signOutEnd > signOutStart, "signOut handler is present");
+  const signOutSource = html.slice(signOutStart, signOutEnd);
+
+  let resolveLogout;
+  let meRenders = 0, rotationRenders = 0;
+  const logoutContext = {
+    ME: { user: { id: "member" }, accounts: [], memberContext: { status: "available" } },
+    ME_SESSION_VERSION: 0,
+    api: () => new Promise(resolve => { resolveLogout = resolve; }),
+    renderMe: () => { meRenders++; }, renderRotations: () => { rotationRenders++; },
+    fetch: async () => {}, showView: () => {}, setMsg: () => {}, window: {},
+  };
+  const logoutLoadMe = createLoadMe(logoutContext);
+  const pendingLogout = logoutLoadMe();
+  const signOut = new vm.Script(`(function(){${signOutSource}; return signOut;})()`).runInNewContext(logoutContext);
+  const pendingSignOut = signOut();
+  resolveLogout({ user: { id: "member" }, accounts: [], memberContext: { status: "available" } });
+  await Promise.all([pendingSignOut, pendingLogout]);
+  assert.equal(logoutContext.ME.user, null);
+  assert.equal(logoutContext.ME.accounts.length, 0);
+  assert.equal(meRenders, 1, "only signOut renders the cleared session");
+  assert.equal(rotationRenders, 0);
+
+  const requests = [];
+  meRenders = 0; rotationRenders = 0;
+  const refreshContext = {
+    ME: { user: { id: "old" }, accounts: [] }, ME_SESSION_VERSION: 0,
+    api: () => new Promise(resolve => requests.push(resolve)),
+    renderMe: () => { meRenders++; }, renderRotations: () => { rotationRenders++; },
+  };
+  const refreshLoadMe = createLoadMe(refreshContext);
+  const older = refreshLoadMe();
+  const newer = refreshLoadMe();
+  const newestResponse = { user: { id: "newest" }, accounts: [], memberContext: { status: "available" } };
+  requests[1](newestResponse);
+  await newer;
+  requests[0]({ user: { id: "older" }, accounts: [], memberContext: { status: "available" } });
+  await older;
+  assert.equal(refreshContext.ME, newestResponse);
+  assert.equal(meRenders, 1);
+  assert.equal(rotationRenders, 1);
 });

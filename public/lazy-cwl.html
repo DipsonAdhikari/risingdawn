@@ -672,7 +672,7 @@ async function loadMoreDusk(button){
     const page = await api("/api/me?cursor=" + encodeURIComponent(cursor));
     if(!stillCurrent()) return;
     const next = page.memberContext;
-    if(!next || next.status === "unavailable" || next.links?.status !== "available") throw new Error("Dusk page unavailable");
+    if(!next || next.status === "unavailable" || next.discord?.userId !== userId || next.links?.status !== "available") throw new Error("Dusk page unavailable");
     const current = ME.memberContext.links;
     const have = new Set(current.accounts.map(a => a.tag));
     current.accounts.push(...next.links.accounts.filter(a => !have.has(a.tag)));
@@ -733,9 +733,12 @@ function signupRow(a){
 }
 
 async function loadMe(){
-  ME_SESSION_VERSION++;
-  try{ ME = await api("/api/me"); }
-  catch(e){ ME = {user:null, accounts:[]}; }
+  const version = ++ME_SESSION_VERSION;
+  let next;
+  try{ next = await api("/api/me"); }
+  catch(e){ next = {user:null, accounts:[]}; }
+  if(version !== ME_SESSION_VERSION) return;
+  ME = next;
   renderMe(); renderRotations();
 }
 
