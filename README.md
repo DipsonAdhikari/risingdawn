@@ -152,6 +152,24 @@ the player signs in with Discord, enters the player tag and in-game API token, a
 The link is stored in the `player_links` table (one Discord user per player tag; re-verifying moves the link). After that,
 the player registers that account for CWL in one tap every month. Tokens are never stored.
 
+### Dusk member context (read-only preview)
+
+`GET /api/me` can optionally return a separate `memberContext` from Dusk. It uses only the signed-in user's verified Discord session, and displays Dusk's own link trust, profile freshness and guild membership evidence beside the existing CWL account links. These sources are intentionally not merged. This preview does not change `/api/register` ownership checks, account linking/unlinking, or staff authorization. Dusk roles are display-only.
+
+For a local visual proof, run `npm run dev:local`. This starts the Vercel-style static/API fixture on a loopback port with synthetic credentials and fixtures only; it makes no Dusk or production requests. Visit the `/__local/state?mode=member`, `guest`, or `unavailable` routes to switch the current synthetic session; `paged` exercises the load-more control. `npm test` runs the adapter, handler, and rendering regression checks. Mock mode refuses to run when `NODE_ENV` or `VERCEL_ENV` is `production`.
+
+The live adapter is opt-in with `DUSK_MEMBER_API_MODE=live`. It requires Vercel Node.js 22 and these server-only variables, issued/configured by the Dusk operator:
+
+| Name | Value |
+|---|---|
+| `DUSK_MEMBER_API_MODE` | `live` to enable the protected read; leave unset or `off` until activated |
+| `DUSK_API_URL` | `https://api.duskhq.xyz/api/v1` |
+| `DUSK_MEMBER_API_GUILD_ID` | Configured Rising Dawn Discord guild ID |
+| `DUSK_MEMBER_API_KEY` | Dedicated member-context bearer credential |
+| `DUSK_MEMBER_API_SIGNING_SECRET` | Independent identity assertion signing secret |
+
+The website signs a short-lived identity assertion from `readSession(req)` for every request. Do not expose these values to browser code or use Dusk's direct database credentials. Live mode requires owner activation and credential provisioning; it is not needed for the local mock. A Dusk outage is shown as unavailable and never falls back to merging legacy website or bot links.
+
 ### Later: sharing links with the clan's Discord bot
 Don't share the Supabase service key or the bot's database credentials. Either of these gives full access to everything. Safer options:
 1. **The bot reads this site's links.** Add a small read-only endpoint here (e.g. `/api/links?discord_id=`) protected by a
