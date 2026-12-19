@@ -32,7 +32,7 @@ const subsOf = (id) => db(`push_subs?discord_id=eq.${enc(id)}&select=*`);
 async function overview(user) {
   const now = enc(new Date().toISOString());
   const [links, settings, subs, villages, alerts] = await Promise.all([
-    linksFor(user.id),
+    linksFor(user.id, { dusk: true }),
     settingsOf(user.id),
     subsOf(user.id),
     db(`villages?discord_id=eq.${enc(user.id)}&select=*&order=town_hall.desc.nullslast`),
@@ -54,7 +54,7 @@ async function overview(user) {
 
 async function importVillage(user, input) {
   const v = parseVillage(input);
-  const link = await linkFor(user.id, v.tag);
+  const link = await linkFor(user.id, v.tag, { dusk: true });
   if (!link) throw new VillageError(`That village is ${v.tag}, which isn't linked to your Discord yet. Link it first, then paste again.`);
   const [old] = await db(`villages?player_tag=eq.${enc(v.tag)}&discord_id=eq.${enc(user.id)}&select=exported_at`);
   if (old && new Date(old.exported_at) > new Date(v.exportedAt)) throw new VillageError("You already pasted newer data for this village. Copy a fresh export from the game.");
@@ -166,7 +166,7 @@ module.exports = async (req, res) => {
     const user = readSession(req);
     if (req.method === "GET" && new URL(req.url, "http://localhost").searchParams.get("week")) {
       if (!user) return res.status(401).json({ error: "Log in with Discord first." });
-      return res.status(200).json(await thisWeek(user.id));
+      return res.status(200).json(await thisWeek(user.id, Date.now(), { dusk: true }));
     }
     if (req.method === "GET") return res.status(200).json({ ...features, ...(user ? await overview(user) : { user: null }) });
 

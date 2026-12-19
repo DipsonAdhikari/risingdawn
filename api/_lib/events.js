@@ -130,9 +130,9 @@ async function warProgress(player, now = Date.now()) {
 }
 
 // ---------- The "This week" part of the Tracker page ----------
-async function thisWeek(discordId, now = Date.now()) {
+async function thisWeek(discordId, now = Date.now(), linkOpts = {}) {
   const raid = raidWindow(now), games = gamesWindow(now), cwl = cwlWindow(now);
-  const links = await linksFor(discordId);
+  const links = await linksFor(discordId, linkOpts);
   const base = await startingPoints(links.map((l) => l.player_tag), now);
   const accounts = new Array(links.length);
   await pool(links.entries(), 5, async ([i, l]) => {

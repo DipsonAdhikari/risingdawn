@@ -1,6 +1,7 @@
 // Discord <-> Clash of Clans account links, stored in this site's own database (player_links).
 const { db } = require("./db");
 const { verifyPlayerToken, normTag, validTag, enc } = require("./coc");
+const { fetchOwnMemberContext } = require("./dusk-member");
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -71,8 +72,80 @@ async function botTags(discordId, onlyTag) {
   }
 }
 
-// Links for a Discord user: this site's own links plus any from the bot (own links win).
-async function linksFor(discordId) {
+// ---------- Dusk: accounts this Discord user proved they own in Dusk ----------
+// On when DUSK_MEMBER_API_MODE is "live" (or "mock" for local tests). Dusk's member API answers
+// for one signed-in person at a time and is rate limited, so it is only asked while that member
+// is using the site (opts.dusk). Their Dusk-verified accounts are then copied into player_links
+// with source "dusk", so everything else, including the reminder jobs, just reads our database.
+//  - Only accounts Dusk marks as ownership-verified (in-game API token) are copied.
+//  - If Dusk answered completely, copies it no longer lists as verified are removed.
+//    If Dusk is down or answered only partly, nothing is removed.
+//  - A member's own site links are never replaced. An account linked to someone else here only
+//    moves if Dusk's verification is newer (the account probably changed hands).
+const MAX_DUSK_PAGES = 5; // 20 accounts per page
+
+// { complete, accounts: Map(tag -> { verifiedAt, name, th }) }. Never throws.
+async function readDusk(discordId, firstPage) {
+  const accounts = new Map();
+  let complete = false;
+  try {
+    let ctx = firstPage !== undefined ? firstPage : await fetchOwnMemberContext({ id: discordId });
+    for (let page = 0; ctx && ctx.links && ctx.links.status === "available" && page < MAX_DUSK_PAGES; page++) {
+      if (!ctx.discord || ctx.discord.userId !== discordId) break;
+      for (const a of ctx.links.accounts || []) {
+        const tag = normTag(a.tag);
+        const at = Date.parse(a.verifiedAt);
+        if (a.ownershipVerified === true && a.verificationStatus !== "REVOKED" && a.trustTier !== "revoked" && validTag(tag) && at) {
+          const p = a.profile || {};
+          accounts.set(tag, { verifiedAt: new Date(at).toISOString(), name: typeof p.name === "string" ? p.name.slice(0, 40) : null, th: Number.isInteger(p.townHall) ? p.townHall : null });
+        }
+      }
+      if (!ctx.links.nextCursor) { complete = true; break; }
+      ctx = await fetchOwnMemberContext({ id: discordId }, { cursor: ctx.links.nextCursor });
+    }
+  } catch {
+    // Keep whatever pages already arrived; complete stays false.
+  }
+  return { complete, accounts };
+}
+
+async function syncDusk(discordId, firstPage) {
+  if ((process.env.DUSK_MEMBER_API_MODE || "off") === "off") return;
+  try {
+    const { complete, accounts } = await readDusk(discordId, firstPage);
+    const mine = await db(`player_links?discord_id=eq.${enc(discordId)}&select=player_tag,source,verified_at`);
+    const mineBy = new Map(mine.map((l) => [l.player_tag, l]));
+
+    if (accounts.size) {
+      const tags = [...accounts.keys()].map((t) => `"${t}"`).join(",");
+      const others = await db(`player_links?player_tag=in.(${encodeURIComponent(tags)})&discord_id=neq.${enc(discordId)}&select=player_tag,verified_at`);
+      const othersBy = new Map(others.map((o) => [o.player_tag, o]));
+      for (const [tag, a] of accounts) {
+        const own = mineBy.get(tag), other = othersBy.get(tag);
+        if (own && own.source !== "dusk") continue;                                   // their own site link stays
+        if (own && Date.parse(own.verified_at) === Date.parse(a.verifiedAt)) continue; // already copied
+        if (other && !(Date.parse(a.verifiedAt) > Date.parse(other.verified_at))) continue; // newer link elsewhere wins
+        await db("player_links", {
+          method: "POST",
+          body: { player_tag: tag, discord_id: discordId, discord_username: null, name: a.name, town_hall: a.th, source: "dusk", verified_at: a.verifiedAt },
+          prefer: "resolution=merge-duplicates,return=minimal",
+        });
+      }
+    }
+
+    if (complete) {
+      for (const l of mine) if (l.source === "dusk" && !accounts.has(l.player_tag)) await removeLink(discordId, l.player_tag);
+    }
+  } catch (e) {
+    console.error("dusk sync:", e.message); // members keep the links already saved
+  }
+}
+
+// Links for a Discord user: this site's own links (including copies from Dusk), then the bot's.
+// opts.dusk: refresh the Dusk copies first (only while that member is using the site);
+// opts.duskPage: a first Dusk page already fetched, to save a request.
+async function linksFor(discordId, opts = {}) {
+  if (opts.dusk) await syncDusk(discordId, opts.duskPage);
   const [own, bot] = await Promise.all([
     db(`player_links?discord_id=eq.${enc(discordId)}&select=*&order=town_hall.desc`),
     botTags(discordId),
@@ -83,7 +156,8 @@ async function linksFor(discordId) {
   return [...own, ...fromBot];
 }
 
-async function linkFor(discordId, tag) {
+async function linkFor(discordId, tag, opts = {}) {
+  if (opts.dusk) await syncDusk(discordId);
   const rows = await db(`player_links?discord_id=eq.${enc(discordId)}&player_tag=eq.${enc(tag)}&select=*`);
   if (rows[0]) return rows[0];
   const bot = await botTags(discordId, tag);

@@ -11,8 +11,8 @@ const { fetchOwnMemberContext } = require("./_lib/dusk-member");
 
 const MAX_LINKS = 20;
 
-async function accountsFor(discordId) {
-  const links = await linksFor(discordId);
+async function accountsFor(discordId, opts) {
+  const links = await linksFor(discordId, opts);
   if (!links.length) return [];
   const tags = links.map((l) => `"${l.player_tag}"`).join(",");
   const regs = await db(`registrations?player_tag=in.(${encodeURIComponent(tags)})&select=player_tag,weight,assigned_clan,created_at`);
@@ -30,7 +30,7 @@ async function accountsFor(discordId) {
         th: (p && p.townHallLevel) || l.town_hall,
         clan: p && p.clan ? { name: p.clan.name, tag: p.clan.tag } : null,
         linkedAt: l.verified_at,
-        source: l.source === "bot" ? "bot" : "site",
+        source: l.source === "bot" || l.source === "dusk" ? l.source : "site",
         registered: !!r,
         weight: r ? r.weight : 0,
         assignedClan: r && r.assigned_clan
@@ -52,11 +52,13 @@ module.exports = async (req, res) => {
       const contextRequest = (process.env.DUSK_MEMBER_API_MODE || "off") === "off"
         ? Promise.resolve(null)
         : fetchOwnMemberContext(session, { cursor: cursors[0] }).catch(() => ({ status: "unavailable", discord: null, links: null }));
-      const [accounts, memberContext] = await Promise.all([accountsFor(session.id), contextRequest]);
+      // Dusk-verified accounts join the list as the member's own. The first Dusk page is reused
+      // so this costs no extra request; a "load more" page request leaves the list alone.
+      const memberContext = await contextRequest;
+      const accounts = await accountsFor(session.id, cursors[0] ? {} : { dusk: true, duskPage: memberContext });
       return res.status(200).json({
         user: { id: session.id, username: session.displayName, handle: session.username },
         accounts,
-        // Kept separate from the website's legacy links; no merge or ownership cutover.
         memberContext,
       });
     }
@@ -67,7 +69,7 @@ module.exports = async (req, res) => {
       const body = req.body && typeof req.body === "object" ? req.body : {};
       const tag = normTag(body.tag);
       if (!validTag(tag)) return res.status(400).json({ error: "That player tag doesn't look valid." });
-      const existing = await linksFor(session.id);
+      const existing = await linksFor(session.id);  // the 20-account limit counts saved links, Dusk copies included
       if (existing.length >= MAX_LINKS && !existing.some((l) => l.player_tag === tag)) {
         return res.status(400).json({ error: `You can link up to ${MAX_LINKS} accounts.` });
       }
@@ -75,14 +77,14 @@ module.exports = async (req, res) => {
       if (!player) return res.status(404).json({ error: "Player not found in Clash of Clans." });
       const verifiedAt = await verifyOwnership(tag, body.apiToken);
       await saveLink(session, player, verifiedAt);
-      return res.status(200).json({ ok: true, name: player.name, th: player.townHallLevel, accounts: await accountsFor(session.id) });
+      return res.status(200).json({ ok: true, name: player.name, th: player.townHallLevel, accounts: await accountsFor(session.id, { dusk: true }) });
     }
 
     if (req.method === "DELETE") {
       const tag = normTag(new URL(req.url, "http://localhost").searchParams.get("tag"));
       if (!validTag(tag)) return res.status(400).json({ error: "That player tag doesn't look valid." });
       await removeLink(session.id, tag);
-      return res.status(200).json({ ok: true, accounts: await accountsFor(session.id) });
+      return res.status(200).json({ ok: true, accounts: await accountsFor(session.id, { dusk: true }) });
     }
 
     return res.status(405).json({ error: "GET, POST or DELETE only" });

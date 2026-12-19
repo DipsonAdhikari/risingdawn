@@ -41,12 +41,13 @@ module.exports = async (req, res) => {
 
     let ownershipVerifiedAt;
     if (method === "discord") {
-      const link = await linkFor(session.id, tag);
+      const link = await linkFor(session.id, tag, { dusk: true });
       if (!link) {
         return res.status(403).json({ error: "Link this account to your Discord first (a one-time API token check).", code: "not_linked" });
       }
       ownershipVerifiedAt = link.verified_at || new Date().toISOString();
       if (link.source === "bot") method = "discord_bot"; // linked through the clan Discord bot
+      if (link.source === "dusk") method = "discord_dusk"; // ownership verified in Dusk
     }
 
     // Look the player up in the game so name and town hall can't be faked.

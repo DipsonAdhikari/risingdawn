@@ -659,7 +659,7 @@ function duskContextHtml(){
   const empty = links.accounts.length ? "" : `<p class="help">No Dusk-linked accounts were found for this Discord user.</p>`;
   const more = links.nextCursor ? `<button class="btn" style="margin-top:12px" onclick="loadMoreDusk(this)">Load more Dusk accounts</button>` : "";
   const pageError = ME.memberContextPageError ? `<p class="help" role="status">Couldn't load the next Dusk page. <button class="back" onclick="loadMe()">Refresh Dusk context</button></p>` : "";
-  return `<div class="box" style="margin-top:14px"><h4>Dusk member context · read-only preview</h4><p class="help">Guild: ${esc(member.status || "unknown")} · Approved roles: ${roles}${member.checkedAt ? ` · checked ${esc(member.checkedAt)}` : ""}. Role data is display-only; CWL signup still uses its existing checks.</p>${links.profilesStatus === "unavailable" ? `<p class="help">Account links are available, but profile hydration is unavailable.</p>` : ""}${empty}<div class="acc-list">${rows}</div>${pageError}${more}</div>`;
+  return `<div class="box" style="margin-top:14px"><h4>Dusk member context · read-only preview</h4><p class="help">Guild: ${esc(member.status || "unknown")} · Approved roles: ${roles}${member.checkedAt ? ` · checked ${esc(member.checkedAt)}` : ""}. Role data is display-only. Accounts verified in Dusk are added to your list above and can sign up in one tap; unverified ones still need the token check.</p>${links.profilesStatus === "unavailable" ? `<p class="help">Account links are available, but profile hydration is unavailable.</p>` : ""}${empty}<div class="acc-list">${rows}</div>${pageError}${more}</div>`;
 }
 
 async function loadMoreDusk(button){
@@ -715,8 +715,8 @@ function renderMe(){
       ? ME.accounts.map(a => playerCard({name:a.name, tag:a.tag, th:a.th, clanName:a.clan && a.clan.name, chips:accountChips(a),
           side: (a.registered
             ? `<span class="st j">✓ Registered</span>` : "")
-            + (a.source === "bot"
-              ? `<small class="help" style="margin:0">Linked via Discord bot</small>`
+            + (a.source === "bot" || a.source === "dusk"
+              ? `<small class="help" style="margin:0">${a.source === "dusk" ? "Verified in Dusk" : "Linked via Discord bot"}</small>`
               : `<button class="x-btn" onclick="unlinkAccount('${esc(a.tag)}')" title="Unlink this account">Unlink</button>`)}) + signupRow(a)).join("")
       : '<p class="help">No accounts linked yet. Link one below.</p>';
   }

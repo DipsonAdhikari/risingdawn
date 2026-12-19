@@ -87,7 +87,7 @@
   .thc{display:inline-flex;align-items:center;gap:6px;color:var(--gold);font-weight:700;font-size:13px}
   .thc img{width:26px;height:26px;object-fit:contain}
   .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
-  .tag.discord{color:#a5b4fc;border-color:rgba(165,180,252,.4)} .tag.discord_bot{color:#c4b5fd;border-color:rgba(196,181,253,.4)}
+  .tag.discord{color:#a5b4fc;border-color:rgba(165,180,252,.4)} .tag.discord_bot,.tag.discord_dusk{color:#c4b5fd;border-color:rgba(196,181,253,.4)}
   .tag.guest{color:#93c5fd;border-color:rgba(147,197,253,.4)} .tag.staff{color:var(--gold);border-color:rgba(245,192,74,.4)}
   .tag.j{color:var(--green);border-color:rgba(52,211,153,.5)} .tag.p{color:var(--accent2);border-color:rgba(240,138,36,.5)}
   .saved{animation:flash 1s}
@@ -384,7 +384,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const fmt = n => Number(n || 0).toLocaleString("en-US");
 const short = n => n >= 1000 ? (Math.round(n / 100) / 10) + "k" : String(n || 0);
 const thImg = n => n >= 9 && n <= 19 ? `<img src="/img/th/th${n}.png" alt="">` : "";
-const METHOD = {discord:"Discord", discord_bot:"Discord bot", guest:"Guest", staff:"Staff import", legacy:"Older"};
+const METHOD = {discord:"Discord", discord_bot:"Discord bot", discord_dusk:"Dusk", guest:"Guest", staff:"Staff import", legacy:"Older"};
 
 let STAFF = null, REGS = [], CLANS = [], SEASON = null, DRAFT = null, LIVE = {}, BADGE = {}, SEL = new Set();
 
