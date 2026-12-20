@@ -154,10 +154,13 @@ the player registers that account for CWL in one tap every month. Tokens are nev
 
 ### Dusk member context (read-only preview)
 
-**Verified Dusk accounts count as the member's own.** When member mode is on, every visit by a signed-in member (`/api/me`, `/api/register`, the Tracker) copies the accounts Dusk marks as ownership-verified (`ownershipVerified` with a `verifiedAt`, not revoked) into `player_links` with `source = 'dusk'`. From then on they work like any linked account: shown as "Verified in Dusk", one-tap registration (`auth_method` `discord_dusk`, "Dusk" in the staff panel), and reminders, which read only the database and never call Dusk (its member API is per signed-in person and rate limited).
-- Linked-but-unverified Dusk accounts are never copied.
+**Dusk accounts count as the member's own.** When member mode is on, every visit by a signed-in member (`/api/me`, `/api/register`, the Tracker) copies their Dusk links into `player_links` with `source = 'dusk'`. From then on they work like any linked account: shown as "Linked in Dusk", one-tap registration (`auth_method` `discord_dusk`, "Dusk" in the staff panel), and reminders, which read only the database and never call Dusk (its member API is per signed-in person and rate limited).
+- Every Dusk link is used, verified or not, except revoked ones.
 - When Dusk answers completely and no longer lists a copied account, the copy (and its pending reminders) is removed. If Dusk is down or answers partly, nothing is removed.
-- A member's own site links are never replaced. An account linked here to another Discord user only moves if Dusk's verification is newer.
+- A member's own site links are never replaced. An account linked here to another Discord user only moves if Dusk has it token-verified more recently; an unverified Dusk link never takes an account from anyone.
+- The account panel shows the member's Discord roles from Dusk and each account's name, tag, Town Hall, clan and war weight (the registered weight, else Dusk's `effectiveWeight` when Dusk shares it; it also pre-fills the sign-up form).
+- The last account list is remembered in the browser (`localStorage`, cleared on sign-out) so it shows at once, then refreshes.
+- **Staff panel:** besides `STAFF_DISCORD_IDS`, anyone whose Discord roles (read through Dusk at Discord login) include one in `DUSK_STAFF_ROLES` gets in. Role names or IDs, comma separated; default `Staff`. The staff session lasts 12 hours, so a removed role takes effect at the next login.
 - Code: `syncDusk` in `api/_lib/links.js`; tests: `tests/dusk-links.test.js`.
 
 `GET /api/me` can optionally return a separate `memberContext` from Dusk. It uses only the signed-in user's verified Discord session, and displays Dusk's own link trust, profile freshness and guild membership evidence beside the existing CWL account links. These sources are intentionally not merged. Dusk roles are display-only and staff authorization is unchanged.

@@ -1,7 +1,8 @@
-// Dusk-verified accounts are copied into player_links (source "dusk") while the member uses the
-// site, so they count as the member's own everywhere: the account list, one-tap Discord sign-up,
-// and the reminder jobs (which never call Dusk). Uses the synthetic Dusk mock: #PYLQ0289 is
-// ownership-verified (2026-12-11T18:00Z), #QGRJ0289 is linked in Dusk but not verified.
+// Dusk links are copied into player_links (source "dusk") while the member uses the site, so they
+// count as the member's own everywhere: the account list, one-tap Discord sign-up, and the
+// reminder jobs (which never call Dusk). Uses the synthetic Dusk mock: #PYLQ0289 is
+// ownership-verified (2026-12-11T18:00Z, weight 172,000), #QGRJ0289 is linked (2026-12-11T18:00Z)
+// but not verified. The mock member has the role "Member".
 const { after, before, beforeEach, test } = require("node:test");
 const assert = require("node:assert/strict");
 
@@ -56,35 +57,44 @@ const signUp = (cookie, tag) => fetch(`${base}/api/register`, {
 });
 const reminderLinks = async (id = ME_ID) => (await require("../api/_lib/links").linksFor(id)).map((l) => l.player_tag);
 
-test("a visit copies only the verified Dusk account and lists it as the member's own", async () => {
+test("a visit copies every Dusk link and lists them as the member's own, with roles and weight", async () => {
   const body = await me(await session("member"));
-  assert.deepEqual(body.accounts.filter((a) => a.source === "dusk").map((a) => a.tag), ["#PYLQ0289"]);
-  assert.equal(body.accounts.some((a) => a.tag === "#QGRJ0289"), false, "linked but unverified stays out");
+  assert.deepEqual(body.accounts.filter((a) => a.source === "dusk").map((a) => a.tag).sort(), ["#PYLQ0289", "#QGRJ0289"]);
   const row = LINKS.get("#PYLQ0289");
   assert.equal(row.discord_id, ME_ID);
   assert.equal(row.source, "dusk");
   assert.equal(row.verified_at, "2026-12-11T18:00:00.000Z");
-  assert.equal(LINKS.has("#QGRJ0289"), false);
-  assert.equal(body.memberContext.links.accounts.length, 2, "the preview data is unchanged");
+  assert.equal(LINKS.get("#QGRJ0289").source, "dusk");
+  assert.deepEqual(body.roles, ["Member"]);
+  assert.equal(body.accounts.find((a) => a.tag === "#PYLQ0289").duskWeight, 172000);
+  assert.equal(body.accounts.find((a) => a.tag === "#QGRJ0289").duskWeight, undefined, "withheld weight stays empty");
+});
+
+test("a second visit writes nothing new", async () => {
+  await me(await session("member"));
+  const before = JSON.stringify([...LINKS.values()]);
+  await me(await session("member"));
+  assert.equal(JSON.stringify([...LINKS.values()]), before);
 });
 
 test("reminder jobs then cover it without calling Dusk", async () => {
   await me(await session("member"));
   process.env.DUSK_MEMBER_API_MODE = "mock";
   process.env.DUSK_MEMBER_API_MOCK_CASE = "unavailable"; // Dusk "down" for the background job
-  assert.deepEqual(await reminderLinks(), ["#PYLQ0289"]);
+  assert.deepEqual((await reminderLinks()).sort(), ["#PYLQ0289", "#QGRJ0289"]);
 });
 
-test("a verified Dusk account signs up with one tap; an unverified one doesn't", async () => {
+test("Dusk accounts sign up with one tap, verified or not", async () => {
   const cookie = await session("member");
   const before = server.signupCalls();
   const ok = await signUp(cookie, "#PYLQ0289");
   assert.equal(ok.status, 200, await ok.clone().text());
   assert.equal(server.signupCalls(), before + 1);
   assert.equal(server.lastSignupPayload().p_player.auth_method, "discord_dusk");
-  const no = await signUp(cookie, "#QGRJ0289");
-  assert.equal(no.status, 403);
-  assert.equal((await no.json()).code, "not_linked");
+  const also = await signUp(cookie, "#QGRJ0289");
+  assert.equal(also.status, 200, await also.clone().text());
+  assert.equal(server.lastSignupPayload().p_player.auth_method, "discord_dusk");
+  assert.equal((await signUp(cookie, "#2PP")).status, 403, "an account not linked anywhere still needs the token");
 });
 
 test("someone else can't sign it up", async () => {
@@ -97,14 +107,14 @@ test("removed in Dusk: the copy and its reminders go at the next visit", async (
   await me(await session("member"));
   assert.ok(LINKS.has("#PYLQ0289"));
   await me(await session("guest")); // Dusk answers completely with no accounts
-  assert.equal(LINKS.has("#PYLQ0289"), false);
+  assert.equal(LINKS.size, 0);
   assert.deepEqual(await reminderLinks(), []);
 });
 
 test("Dusk down: nothing is removed, nothing breaks", async () => {
   await me(await session("member"));
   const body = await me(await session("unavailable"));
-  assert.deepEqual(body.accounts.map((a) => a.tag), ["#PYLQ0289"], "the saved copy stays");
+  assert.deepEqual(body.accounts.map((a) => a.tag).sort(), ["#PYLQ0289", "#QGRJ0289"], "the saved copies stay");
   assert.ok(LINKS.has("#PYLQ0289"));
 });
 
@@ -123,6 +133,31 @@ test("linked to someone else here: newer link stays, older link moves", async ()
   await me(await session("member"));
   assert.equal(LINKS.get("#PYLQ0289").discord_id, ME_ID, "Dusk's newer verification moves it");
   assert.deepEqual(await reminderLinks(OTHER), []);
+});
+
+test("an unverified Dusk link never takes an account from someone else", async () => {
+  LINKS.set("#QGRJ0289", { player_tag: "#QGRJ0289", discord_id: OTHER, source: "api_token", verified_at: "2020-01-01T00:00:00.000Z" });
+  await me(await session("member"));
+  assert.equal(LINKS.get("#QGRJ0289").discord_id, OTHER);
+});
+
+test("staff panel: a staff role from Dusk lets someone in; others are refused", async () => {
+  const cookie = await session("member");
+  const staffLogin = () => fetch(`${base}/api/staff`, { method: "POST", headers: { "Content-Type": "application/json", Cookie: cookie }, body: JSON.stringify({ action: "discord-login" }) });
+  const ids = process.env.STAFF_DISCORD_IDS;
+  process.env.STAFF_DISCORD_IDS = "";
+  try {
+    delete process.env.DUSK_STAFF_ROLES; // default "Staff"; the mock member only has "Member"
+    assert.equal((await staffLogin()).status, 403);
+    process.env.DUSK_STAFF_ROLES = "Admin, member";
+    const ok = await staffLogin();
+    assert.equal(ok.status, 200, await ok.clone().text());
+    process.env.DUSK_MEMBER_API_MOCK_CASE = "guest"; // not in the server: no roles
+    assert.equal((await staffLogin()).status, 403);
+  } finally {
+    process.env.STAFF_DISCORD_IDS = ids;
+    delete process.env.DUSK_STAFF_ROLES;
+  }
 });
 
 test("switched off: Dusk is not used and copies aren't touched", async () => {

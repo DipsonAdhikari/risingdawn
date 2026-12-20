@@ -23,6 +23,7 @@ const { MIN_PLAYERS, MAX_PLAYERS, DEFAULT_CLANS, currentSeason, clanList, rotati
 const {
   appendCookies, createStaffCookie, readStaffCookie, clearStaffCookie, readSession, staffDiscordIds,
 } = require("./_lib/auth");
+const { duskStaffRole } = require("./_lib/links");
 
 const MAX_FAILED = 8;          // failed password attempts per IP...
 const LOCK_MINUTES = 15;       // ...within this window lock the login
@@ -239,13 +240,15 @@ module.exports = async (req, res) => {
     if (action === "discord-login") {
       const user = readSession(req);
       if (!user) return res.status(401).json({ error: "Sign in with Discord first." });
-      if (!staffDiscordIds().includes(user.id)) {
+      // Allowed: listed in STAFF_DISCORD_IDS, or holding a staff role in Discord (read through Dusk).
+      const byRole = !staffDiscordIds().includes(user.id) && await duskStaffRole(user.id);
+      if (!staffDiscordIds().includes(user.id) && !byRole) {
         await log(req, user.username, "login_failed", { via: "discord", id: user.id });
-        return res.status(403).json({ error: `${user.displayName} is not on the staff list. Ask an admin to add Discord ID ${user.id} to STAFF_DISCORD_IDS.` });
+        return res.status(403).json({ error: `${user.displayName} doesn't have a staff role in the Rising Dawn Discord.` });
       }
       const staff = { name: user.displayName, via: "discord" };
       appendCookies(res, [createStaffCookie(req, staff)]);
-      await log(req, staff.name, "login", { via: "discord", id: user.id });
+      await log(req, staff.name, "login", { via: byRole ? "discord_role" : "discord", id: user.id });
       return res.status(200).json({ ok: true, staff });
     }
 

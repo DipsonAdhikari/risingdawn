@@ -6,7 +6,7 @@ const { coc, normTag, validTag, enc } = require("./_lib/coc");
 const { db } = require("./_lib/db");
 const { readSession } = require("./_lib/auth");
 const { clanList } = require("./_lib/season");
-const { verifyOwnership, linksFor, saveLink, removeLink, sendKnownError } = require("./_lib/links");
+const { verifyOwnership, linksFor, saveLink, removeLink, sendKnownError, syncDusk } = require("./_lib/links");
 const { fetchOwnMemberContext } = require("./_lib/dusk-member");
 
 const MAX_LINKS = 20;
@@ -52,13 +52,23 @@ module.exports = async (req, res) => {
       const contextRequest = (process.env.DUSK_MEMBER_API_MODE || "off") === "off"
         ? Promise.resolve(null)
         : fetchOwnMemberContext(session, { cursor: cursors[0] }).catch(() => ({ status: "unavailable", discord: null, links: null }));
-      // Dusk-verified accounts join the list as the member's own. The first Dusk page is reused
-      // so this costs no extra request; a "load more" page request leaves the list alone.
-      const memberContext = await contextRequest;
-      const accounts = await accountsFor(session.id, cursors[0] ? {} : { dusk: true, duskPage: memberContext });
+      // Ask Dusk and load the saved accounts at the same time (Dusk takes about a second).
+      // Then copy Dusk's links into our database; only if that changed something is the list
+      // loaded again. A "load more" page request leaves the links alone.
+      const [memberContext, saved] = await Promise.all([contextRequest, accountsFor(session.id)]);
+      let accounts = saved;
+      if (!cursors[0] && memberContext && await syncDusk(session.id, memberContext)) accounts = await accountsFor(session.id);
+      // War weight and roles from Dusk, for display (weight also pre-fills the sign-up form).
+      const duskAccounts = memberContext?.links?.accounts || [];
+      for (const a of accounts) {
+        const w = duskAccounts.find((d) => d.tag === a.tag)?.profile?.effectiveWeight;
+        if (Number.isFinite(w) && w > 0) a.duskWeight = Math.round(w);
+      }
+      const roles = memberContext?.discord?.status === "member" ? memberContext.discord.roles.map((r) => r.name) : [];
       return res.status(200).json({
         user: { id: session.id, username: session.displayName, handle: session.username },
         accounts,
+        roles,
         memberContext,
       });
     }

@@ -77,14 +77,15 @@ async function botTags(discordId, onlyTag) {
 // for one signed-in person at a time and is rate limited, so it is only asked while that member
 // is using the site (opts.dusk). Their Dusk-verified accounts are then copied into player_links
 // with source "dusk", so everything else, including the reminder jobs, just reads our database.
-//  - Only accounts Dusk marks as ownership-verified (in-game API token) are copied.
-//  - If Dusk answered completely, copies it no longer lists as verified are removed.
+//  - Every Dusk link is copied (the community trusts Dusk's links), except revoked ones.
+//  - If Dusk answered completely, copies it no longer lists are removed.
 //    If Dusk is down or answered only partly, nothing is removed.
 //  - A member's own site links are never replaced. An account linked to someone else here only
-//    moves if Dusk's verification is newer (the account probably changed hands).
+//    moves if Dusk has it ownership-verified (in-game API token) more recently than that link;
+//    an unverified Dusk link never takes an account away from anyone.
 const MAX_DUSK_PAGES = 5; // 20 accounts per page
 
-// { complete, accounts: Map(tag -> { verifiedAt, name, th }) }. Never throws.
+// { complete, accounts: Map(tag -> { verified, at, name, th }) }. Never throws.
 async function readDusk(discordId, firstPage) {
   const accounts = new Map();
   let complete = false;
@@ -94,11 +95,13 @@ async function readDusk(discordId, firstPage) {
       if (!ctx.discord || ctx.discord.userId !== discordId) break;
       for (const a of ctx.links.accounts || []) {
         const tag = normTag(a.tag);
-        const at = Date.parse(a.verifiedAt);
-        if (a.ownershipVerified === true && a.verificationStatus !== "REVOKED" && a.trustTier !== "revoked" && validTag(tag) && at) {
-          const p = a.profile || {};
-          accounts.set(tag, { verifiedAt: new Date(at).toISOString(), name: typeof p.name === "string" ? p.name.slice(0, 40) : null, th: Number.isInteger(p.townHall) ? p.townHall : null });
-        }
+        if (a.verificationStatus === "REVOKED" || a.trustTier === "revoked" || !validTag(tag)) continue;
+        const verifiedAt = Date.parse(a.verifiedAt), linkedAt = Date.parse(a.linkedAt);
+        const verified = a.ownershipVerified === true && !!verifiedAt;
+        const at = verified ? verifiedAt : linkedAt;
+        const p = a.profile || {};
+        accounts.set(tag, { verified, at: at ? new Date(at).toISOString() : null,
+          name: typeof p.name === "string" ? p.name.slice(0, 40) : null, th: Number.isInteger(p.townHall) ? p.townHall : null });
       }
       if (!ctx.links.nextCursor) { complete = true; break; }
       ctx = await fetchOwnMemberContext({ id: discordId }, { cursor: ctx.links.nextCursor });
@@ -109,8 +112,10 @@ async function readDusk(discordId, firstPage) {
   return { complete, accounts };
 }
 
+// Returns true when it added, moved or removed a link.
 async function syncDusk(discordId, firstPage) {
-  if ((process.env.DUSK_MEMBER_API_MODE || "off") === "off") return;
+  if ((process.env.DUSK_MEMBER_API_MODE || "off") === "off") return false;
+  let changed = false;
   try {
     const { complete, accounts } = await readDusk(discordId, firstPage);
     const mine = await db(`player_links?discord_id=eq.${enc(discordId)}&select=player_tag,source,verified_at`);
@@ -122,22 +127,38 @@ async function syncDusk(discordId, firstPage) {
       const othersBy = new Map(others.map((o) => [o.player_tag, o]));
       for (const [tag, a] of accounts) {
         const own = mineBy.get(tag), other = othersBy.get(tag);
-        if (own && own.source !== "dusk") continue;                                   // their own site link stays
-        if (own && Date.parse(own.verified_at) === Date.parse(a.verifiedAt)) continue; // already copied
-        if (other && !(Date.parse(a.verifiedAt) > Date.parse(other.verified_at))) continue; // newer link elsewhere wins
+        if (own && own.source !== "dusk") continue;                                    // their own site link stays
+        if (own && (!a.at || Date.parse(own.verified_at) === Date.parse(a.at))) continue; // already copied
+        if (other && !(a.verified && Date.parse(a.at) > Date.parse(other.verified_at))) continue; // never take it from someone without a newer token check
         await db("player_links", {
           method: "POST",
-          body: { player_tag: tag, discord_id: discordId, discord_username: null, name: a.name, town_hall: a.th, source: "dusk", verified_at: a.verifiedAt },
+          body: { player_tag: tag, discord_id: discordId, discord_username: null, name: a.name, town_hall: a.th, source: "dusk", verified_at: a.at || new Date().toISOString() },
           prefer: "resolution=merge-duplicates,return=minimal",
         });
+        changed = true;
       }
     }
 
     if (complete) {
-      for (const l of mine) if (l.source === "dusk" && !accounts.has(l.player_tag)) await removeLink(discordId, l.player_tag);
+      for (const l of mine) if (l.source === "dusk" && !accounts.has(l.player_tag)) { await removeLink(discordId, l.player_tag); changed = true; }
     }
   } catch (e) {
     console.error("dusk sync:", e.message); // members keep the links already saved
+  }
+  return changed;
+}
+
+// Discord roles from Dusk that let someone into the staff panel (env DUSK_STAFF_ROLES: role
+// names or IDs, comma separated; default "Staff"). Never throws; false when Dusk can't say.
+async function duskStaffRole(discordId) {
+  if ((process.env.DUSK_MEMBER_API_MODE || "off") === "off") return false;
+  const wanted = String(process.env.DUSK_STAFF_ROLES || "Staff").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  try {
+    const ctx = await fetchOwnMemberContext({ id: discordId });
+    if (!ctx || !ctx.discord || ctx.discord.userId !== discordId || ctx.discord.status !== "member") return false;
+    return ctx.discord.roles.some((r) => wanted.includes(String(r.id)) || wanted.includes(String(r.name).trim().toLowerCase()));
+  } catch {
+    return false;
   }
 }
 
@@ -209,4 +230,4 @@ function sendKnownError(res, e) {
   return false;
 }
 
-module.exports = { HttpError, verifyOwnership, linksFor, linkFor, saveLink, removeLink, sendKnownError };
+module.exports = { HttpError, verifyOwnership, linksFor, linkFor, saveLink, removeLink, sendKnownError, syncDusk, duskStaffRole };

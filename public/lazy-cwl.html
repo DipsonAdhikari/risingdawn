@@ -77,7 +77,8 @@
   .pcard .side{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:none}
   @media (max-width:520px){ .pcard{flex-wrap:wrap} .pcard .side{width:100%;flex-direction:row;justify-content:flex-end;align-items:center} }
   .acc-list{display:grid;gap:10px}
-  .dusk-meta{display:block;color:var(--muted);font-size:12px;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
+  .roles{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
+  .role{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;color:#c4b5fd;border:1px solid rgba(196,181,253,.4);background:rgba(139,92,246,.08)}
   .signin-box{text-align:center;padding:16px 8px}
   .signin-box p{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 14px}
 
@@ -603,10 +604,10 @@ function statusChips(reg, playerClanTag){
     : `<span class="st p">Placed in ${esc(reg.assignedClan.name)}</span>`;
 }
 
-function playerCard({name, tag, th, clanName, chips, side = ""}){
+function playerCard({name, tag, th, clanName, weight = 0, chips, side = ""}){
   return `<div class="pcard">
     ${th >= 9 && th <= 19 ? `<img class="thimg" src="/img/th/th${th}.png" alt="TH${th}">` : `<span class="thchip st r">TH${esc(th)}</span>`}
-    <div class="info"><b>${esc(name)}</b><small>${esc(tag)} · TH${esc(th)}${clanName ? " · " + esc(clanName) : ""}</small><div class="stline">${chips}</div></div>
+    <div class="info"><b>${esc(name)}</b><small>${esc(tag)} · TH${esc(th)}${clanName ? " · " + esc(clanName) : ""}</small>${weight ? `<small>War weight ${esc(fmt(weight))}</small>` : ""}<div class="stline">${chips}</div></div>
     ${side ? `<div class="side">${side}</div>` : ""}
   </div>`;
 }
@@ -630,62 +631,18 @@ async function lookupStatus(e){
 }
 
 /* ================= DISCORD ACCOUNTS ================= */
-let ME = {user:null, accounts:[]};
+// The last account list is kept in this browser so it shows at once on the next visit, then refreshed.
+const ME_CACHE = "rd_me_v1";
+const cachedMe = () => { try{ const c = JSON.parse(localStorage.getItem(ME_CACHE) || "null"); return c && c.user ? c : null; }catch{ return null; } };
+const saveMe = m => { try{ m && m.user ? localStorage.setItem(ME_CACHE, JSON.stringify({user:m.user, accounts:m.accounts, roles:m.roles || []})) : localStorage.removeItem(ME_CACHE); }catch{} };
+let ME = cachedMe() || {user:null, accounts:[], loading:true};
 let ME_SESSION_VERSION = 0;
 
-function freshnessText(value){
-  const status = value && value.status || "unknown";
-  const at = value && value.observedAt ? ` · observed ${new Date(value.observedAt).toLocaleString()}` : "";
-  return `${status}${at}`;
-}
-
-function duskContextHtml(){
-  const c = ME.memberContext;
-  if(!c) return "";
-  if(c.status === "unavailable" || !c.links)
-    return `<div class="box" style="margin-top:14px"><h4>Dusk member context</h4><p class="help">Dusk-linked accounts are temporarily unavailable. The existing CWL account list and guest registration remain available.</p></div>`;
-  const links = c.links;
-  if(links.status !== "available")
-    return `<div class="box" style="margin-top:14px"><h4>Dusk member context</h4><p class="help">Dusk link data is unavailable. Try again later; no Dusk accounts are being inferred from the website's separate links.</p></div>`;
-  const member = c.discord || {};
-  const roles = Array.isArray(member.roles) && member.roles.length
-    ? member.roles.map(r => esc(r.name)).join(", ") : "None confirmed";
-  const rows = links.accounts.map(a => {
-    const p = a.profile || {}, clan = p.clan || {};
-    const ownership = a.ownershipVerified ? `Verified ${a.verifiedAt ? `· ${esc(a.verifiedAt)}` : ""}` : "Not verified for this Discord user";
-    const profile = links.profilesStatus === "unavailable" ? "Profile data unavailable" : `TH${esc(p.townHall ?? "?")} · Clan ${clan.status === "no_clan" ? "none" : clan.name ? esc(clan.name) : "unknown"}`;
-    return `<div class="pcard"><div class="info"><b>${esc(p.name || a.tag)}</b><small>${esc(a.tag)} · ${profile}</small><small class="dusk-meta">Trust: ${esc(a.trustTier || "unknown")} (${esc(a.verificationStatus || "unknown")}) · ${ownership}${a.linkedAt ? ` · linked ${esc(a.linkedAt)}` : ""}</small><small class="dusk-meta">TH freshness: ${esc(freshnessText(p.townHallFreshness))} · Clan freshness: ${esc(freshnessText(clan.freshness))} · Weight freshness: ${esc(freshnessText(p.weightFreshness))}${p.effectiveWeight == null ? "" : ` · Effective weight ${esc(fmt(p.effectiveWeight))}`}</small></div></div>`;
-  }).join("");
-  const empty = links.accounts.length ? "" : `<p class="help">No Dusk-linked accounts were found for this Discord user.</p>`;
-  const more = links.nextCursor ? `<button class="btn" style="margin-top:12px" onclick="loadMoreDusk(this)">Load more Dusk accounts</button>` : "";
-  const pageError = ME.memberContextPageError ? `<p class="help" role="status">Couldn't load the next Dusk page. <button class="back" onclick="loadMe()">Refresh Dusk context</button></p>` : "";
-  return `<div class="box" style="margin-top:14px"><h4>Dusk member context · read-only preview</h4><p class="help">Guild: ${esc(member.status || "unknown")} · Approved roles: ${roles}${member.checkedAt ? ` · checked ${esc(member.checkedAt)}` : ""}. Role data is display-only. Accounts verified in Dusk are added to your list above and can sign up in one tap; unverified ones still need the token check.</p>${links.profilesStatus === "unavailable" ? `<p class="help">Account links are available, but profile hydration is unavailable.</p>` : ""}${empty}<div class="acc-list">${rows}</div>${pageError}${more}</div>`;
-}
-
-async function loadMoreDusk(button){
-  const started = ME, context = ME.memberContext, userId = ME.user?.id, version = ME_SESSION_VERSION;
-  const cursor = context?.links?.nextCursor;
-  if(!cursor) return;
-  button.disabled = true; button.textContent = "Loading…"; ME.memberContextPageError = false;
-  const stillCurrent = () => ME_SESSION_VERSION === version && ME === started && ME.memberContext === context && ME.user?.id === userId;
-  try{
-    const page = await api("/api/me?cursor=" + encodeURIComponent(cursor));
-    if(!stillCurrent()) return;
-    const next = page.memberContext;
-    if(!next || next.status === "unavailable" || next.discord?.userId !== userId || next.links?.status !== "available") throw new Error("Dusk page unavailable");
-    const current = ME.memberContext.links;
-    const have = new Set(current.accounts.map(a => a.tag));
-    current.accounts.push(...next.links.accounts.filter(a => !have.has(a.tag)));
-    current.nextCursor = next.links.nextCursor;
-    current.profilesStatus = current.profilesStatus === "unavailable" || next.links.profilesStatus === "unavailable" ? "unavailable" : "available";
-    ME.memberContext.discord = next.discord;
-  }catch{
-    if(!stillCurrent()) return;
-    ME.memberContextPageError = true;
-  }
-  if(!stillCurrent()) return;
-  renderMe();
-}
+// War weight: what they registered with, else Dusk's (when Dusk shares it).
+const weightOf = a => a.weight || a.duskWeight || 0;
+// Discord roles from Dusk, shown under "Signed in as".
+const rolesHtml = () => ME.roles && ME.roles.length
+  ? `<div class="roles">${ME.roles.map(r => `<span class="role">${esc(r)}</span>`).join("")}</div>` : "";
 
 function accountChips(a){
   return statusChips(a.registered ? {assignedClan:a.assignedClan} : null, a.clan && a.clan.tag);
@@ -693,30 +650,31 @@ function accountChips(a){
 
 function renderMe(){
   // Status panel on the page
-  if(!ME.user){
+  if(!ME.user && ME.loading){
+    $("meBody").innerHTML = `<p class="help">Loading your accounts…</p>`;
+  }else if(!ME.user){
     $("meBody").innerHTML = `<div class="signin-box"><p>Sign in with Discord to see all your linked accounts and register them in one tap.</p>
       <button class="btn primary discord-btn" onclick="signInDiscord()">Sign in with Discord</button></div>`;
   }else if(!ME.accounts.length){
-    $("meBody").innerHTML = `<p class="help">Signed in as <b>${esc(ME.user.username)}</b>. No accounts linked yet.</p>
+    $("meBody").innerHTML = `<p class="help">Signed in as <b>${esc(ME.user.username)}</b>. No accounts linked yet.</p>${rolesHtml()}
       <button class="btn primary" style="margin-top:12px" onclick="openReg()">Link an account</button>`;
   }else{
-    $("meBody").innerHTML = `<p class="help" style="margin:0 0 12px">Signed in as <b>${esc(ME.user.username)}</b>.</p><div class="acc-list">` +
-      ME.accounts.map(a => playerCard({name:a.name, tag:a.tag, th:a.th, clanName:a.clan && a.clan.name, chips:accountChips(a),
+    $("meBody").innerHTML = `<p class="help" style="margin:0 0 12px">Signed in as <b>${esc(ME.user.username)}</b>.</p>${rolesHtml()}<div class="acc-list">` +
+      ME.accounts.map(a => playerCard({name:a.name, tag:a.tag, th:a.th, clanName:a.clan && a.clan.name, weight:weightOf(a), chips:accountChips(a),
         side: a.registered
           ? (a.assignedClan && !a.assignedClan.joined ? `<a class="btn primary" href="${gameLink(a.assignedClan.tag)}" target="_blank" rel="noopener">Join clan</a>` : "")
           : isOpen() ? `<button class="btn primary" onclick="openReg()">Register</button>` : ""})).join("") + "</div>";
   }
-  if(ME.user) $("meBody").insertAdjacentHTML("beforeend", duskContextHtml());
 
   // Modal
   if(ME.user){
     $("whoName").textContent = ME.user.username;
     $("accList").innerHTML = ME.accounts.length
-      ? ME.accounts.map(a => playerCard({name:a.name, tag:a.tag, th:a.th, clanName:a.clan && a.clan.name, chips:accountChips(a),
+      ? ME.accounts.map(a => playerCard({name:a.name, tag:a.tag, th:a.th, clanName:a.clan && a.clan.name, weight:weightOf(a), chips:accountChips(a),
           side: (a.registered
             ? `<span class="st j">✓ Registered</span>` : "")
             + (a.source === "bot" || a.source === "dusk"
-              ? `<small class="help" style="margin:0">${a.source === "dusk" ? "Verified in Dusk" : "Linked via Discord bot"}</small>`
+              ? `<small class="help" style="margin:0">${a.source === "dusk" ? "Linked in Dusk" : "Linked via Discord bot"}</small>`
               : `<button class="x-btn" onclick="unlinkAccount('${esc(a.tag)}')" title="Unlink this account">Unlink</button>`)}) + signupRow(a)).join("")
       : '<p class="help">No accounts linked yet. Link one below.</p>';
   }
@@ -728,7 +686,7 @@ function signupRow(a){
   const options = clanOptions(a.th);
   if(!options) return `<p class="help" style="margin:-2px 2px 10px">${noClan(a.th)}</p>`;
   return `<div class="signup"><select data-clan="${esc(a.tag)}" aria-label="CWL clan for ${esc(a.name)}">${options}</select>
-    <input type="number" min="0" max="400000" placeholder="War weight" value="${a.weight || ""}" data-weight="${esc(a.tag)}" aria-label="War weight for ${esc(a.name)}">
+    <input type="number" min="0" max="400000" placeholder="War weight" value="${weightOf(a) || ""}" data-weight="${esc(a.tag)}" aria-label="War weight for ${esc(a.name)}">
     <button class="btn primary" onclick="discordRegister('${esc(a.tag)}', this)">Sign up</button></div>`;
 }
 
@@ -739,6 +697,7 @@ async function loadMe(){
   catch(e){ next = {user:null, accounts:[]}; }
   if(version !== ME_SESSION_VERSION) return;
   ME = next;
+  if(typeof saveMe === "function") saveMe(ME);
   renderMe(); renderRotations();
 }
 
@@ -783,7 +742,7 @@ function signInDiscord(){ window.location.assign("/api/auth/discord"); }
 async function signOut(){
   ME_SESSION_VERSION++;
   await fetch("/api/auth/session", {method:"POST"}).catch(() => {});
-  ME = {user:null, accounts:[]}; renderMe(); showView("vChoose"); setMsg("Signed out of Discord.");
+  ME = {user:null, accounts:[]}; if(typeof saveMe === "function") saveMe(ME); renderMe(); showView("vChoose"); setMsg("Signed out of Discord.");
   window.refreshAccount?.();
 }
 
