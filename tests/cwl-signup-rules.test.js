@@ -95,22 +95,39 @@ test("member types: family clan or Member role = member; in Discord = visitor; n
   assert.equal(tierLimit({ visitor_limit: 5 }, "member"), null, "members are never limited");
 });
 
-test("weight: Dusk's wins over what the member typed", async () => {
+const weightedClan = (min, max = null) => ({ clans: [{ name: "Synthetic CWL", tag: CLAN, size: 15, max: 40, minTh: 1, maxTh: 30, minWeight: min, maxWeight: max }] });
+
+test("weight: only Dusk's or staff's counts; a typed weight is ignored", async () => {
   const r = await signUp(await session(), "#PYLQ0289", 99999);
   assert.equal(r.status, 200, await r.clone().text());
   assert.equal(sent().p_player.weight, 172000);
   assert.equal(sent().p_player.weight_source, "dusk");
   assert.equal(sent().p_player.tier, "member");
   assert.equal(sent().p_tier_max, null);
+  assert.equal((await signUp(await session(), "#QGRJ0289", 150000)).status, 200, "no weight: a clan without a limit is fine");
+  assert.equal(sent().p_player.weight, 0, "the typed 150000 is not used");
+  assert.equal(sent().p_player.weight_source, null);
 });
 
-test("weight: without a Dusk weight the member's own is used, but a staff weight is kept", async () => {
+test("weight-limited clans need a verified weight", async () => {
+  SEASON_PATCH = weightedClan(170000);
   const cookie = await session();
-  assert.equal((await signUp(cookie, "#QGRJ0289", 150000)).status, 200);
-  assert.equal(sent().p_player.weight, 150000);
-  assert.equal(sent().p_player.weight_source, "member");
+  const before = server.signupCalls();
+  const r = await signUp(cookie, "#QGRJ0289", 190000);
+  assert.equal(r.status, 400);
+  const body = await r.json();
+  assert.equal(body.code, "weight_needed");
+  assert.match(body.error, /ticket/);
+  assert.equal(server.signupCalls(), before, "nothing saved");
+  assert.equal((await signUp(cookie, "#PYLQ0289")).status, 200, "Dusk weight 172,000 fits 170k+");
+  SEASON_PATCH = weightedClan(180000);
+  assert.equal((await signUp(cookie, "#PYLQ0289")).status, 400, "and must still fit the limit");
+});
+
+test("a weight set by staff counts and is kept", async () => {
+  SEASON_PATCH = weightedClan(150000);
   DATA.registrations.push({ player_tag: "#QGRJ0289", weight: 160000, weight_source: "staff", discord_id: ME_ID });
-  assert.equal((await signUp(cookie, "#QGRJ0289", 150000)).status, 200);
+  assert.equal((await signUp(await session(), "#QGRJ0289")).status, 200);
   assert.equal(sent().p_player.weight, 160000);
   assert.equal(sent().p_player.weight_source, "staff");
 });

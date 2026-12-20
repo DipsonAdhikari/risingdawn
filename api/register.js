@@ -10,12 +10,12 @@ const OVER = "CWL sign-ups are over. See you next month!";
 const duskOn = () => (process.env.DUSK_MEMBER_API_MODE || "off") !== "off";
 
 // GET: the current CWL season (dates, clans, free spots, and rotations once the clans have spun).
-// POST { tag, clan, weight }: signs up one of the signed-in Discord user's linked accounts
+// POST { tag, clan }: signs up one of the signed-in Discord user's linked accounts
 //   (linked here with its API token, or in Discord through Dusk). Everyone signs in with Discord.
 //   - Member type: clan member, visitor or guest (see _lib/cwl-people.js). Staff can limit how
 //     many visitors and guests get a place; members always can.
-//   - War weight: Dusk's when Dusk has it, otherwise what the member typed. A weight staff set
-//     is kept.
+//   - War weight: set by staff, else Dusk's. Players can't type one. Without a verified weight
+//     an account can only join clans that have no weight limit.
 // DELETE ?tag=#TAG: the member cancels that account's sign-up. Staff are told.
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
@@ -29,11 +29,6 @@ module.exports = async (req, res) => {
 
     const session = readSession(req);
     if (!session) return res.status(401).json({ error: "Sign in with Discord to register for CWL." });
-
-    let typed = body.weight === "" || body.weight == null ? 0 : Number(body.weight);
-    if (!Number.isFinite(typed) || typed < 0 || typed > 400000) {
-      return res.status(400).json({ error: "Weight must be a number between 0 and 400000." });
-    }
 
     const season = await currentSeason();
     if (stateOf(season, season ? await takenSpots() : new Map()) !== "open") return res.status(409).json({ error: OVER, code: "over" });
@@ -55,10 +50,14 @@ module.exports = async (req, res) => {
 
     const [old] = await db(`registrations?player_tag=eq.${enc(tag)}&select=weight,weight_source`);
     const fromDusk = (ctx?.links?.accounts || []).find((a) => a.tag === tag)?.profile?.effectiveWeight;
-    let weight = Math.round(typed), source = weight > 0 ? "member" : null;
+    let weight = 0, source = null;
     if (Number.isFinite(fromDusk) && fromDusk > 0) { weight = Math.round(fromDusk); source = "dusk"; }
-    if (old && old.weight_source === "staff") { weight = old.weight; source = "staff"; }
+    if (old && old.weight_source === "staff" && old.weight > 0) { weight = old.weight; source = "staff"; }
 
+    if ((clan.minWeight || clan.maxWeight) && !weight) {
+      return res.status(400).json({ code: "weight_needed",
+        error: `${clan.name} has a war weight limit, so it needs a verified weight. Join our Discord, link the account with Dusk and open a ticket so staff can verify it. Until then, pick a clan without a weight limit.` });
+    }
     const problem = ruleProblem(clan, player.townHallLevel, weight);
     if (problem) return res.status(400).json({ error: problem });
 

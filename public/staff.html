@@ -538,7 +538,7 @@ function renderPlayers(){
       <td><input type="checkbox" class="pick" ${SEL.has(r.player_tag) ? "checked" : ""} aria-label="Select ${esc(r.name)}"></td>
       <td><b>${esc(r.name)}</b><small>${esc(r.player_tag)}</small></td>
       <td><span class="thc">${thImg(r.town_hall)}TH${esc(r.town_hall)}</span></td>
-      <td><input class="w" type="number" min="0" max="400000" value="${r.weight || ""}" placeholder="—" data-field="weight" aria-label="Weight"></td>
+      <td><input class="w" type="number" min="0" max="400000" value="${r.weight || ""}" placeholder="—" data-field="weight" aria-label="Weight">${r.weight_source === "dusk" ? '<small class="muted">Dusk</small>' : ""}</td>
       <td><input class="d" value="${esc(r.discord || "")}" placeholder="—" data-field="discord" aria-label="Discord"></td>
       <td>${tierTag(r)}</td>
       <td><span class="tag ${esc(r.auth_method)}">${esc(METHOD[r.auth_method] || r.auth_method || "—")}</span></td>
@@ -574,6 +574,7 @@ $("rows").addEventListener("change", async e => {
       const field = e.target.dataset.field, value = e.target.value;
       await api({action:"update", tag, [field]: value});
       r[field] = field === "weight" ? Number(value || 0) : (value.trim() || null);
+      if(field === "weight"){ r.weight_source = "staff"; renderPlayers(); }
       e.target.classList.add("saved"); setTimeout(() => e.target.classList.remove("saved"), 1000);
     }
   }catch(err){ toast(err.message, true); }

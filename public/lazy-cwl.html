@@ -464,10 +464,15 @@ function renderRotations(){
 $("rotPills").addEventListener("click", e => { const b = e.target.closest("[data-rc]"); if(b){ ROT_CLAN = b.dataset.rc; renderRotations(); } });
 
 // The clans an account can pick: right Town Hall, and not full.
-function clanOptions(th){
-  const list = isOpen() ? SEASON.clans.filter(c => th >= c.minTh && th <= c.maxTh) : [], free = list.filter(c => c.taken < c.max);
+// Clans with a weight limit need a verified weight (from Dusk, or set by staff); 0 = none.
+const weighted = c => !!(c.minWeight || c.maxWeight);
+const weightFits = (c, w) => !weighted(c) || (w > 0 && (!c.minWeight || w >= c.minWeight) && (!c.maxWeight || w <= c.maxWeight));
+function clanOptions(th, weight = 0){
+  const list = isOpen() ? SEASON.clans.filter(c => th >= c.minTh && th <= c.maxTh) : [];
+  const why = c => c.taken >= c.max ? "full" : !weightFits(c, weight) ? (weight ? "weight doesn't fit" : "needs a verified weight") : "";
+  const free = list.filter(c => !why(c));
   if(!free.length) return "";
-  return (free.length > 1 ? '<option value="">Pick a clan</option>' : "") + list.map(c => `<option value="${esc(c.tag)}" ${c.taken < c.max ? "" : "disabled"}>${esc(c.name)} · ${esc(ruleText(c))} · ${c.taken < c.max ? `${c.max - c.taken} left` : "full"}</option>`).join("");
+  return (free.length > 1 ? '<option value="">Pick a clan</option>' : "") + list.map(c => `<option value="${esc(c.tag)}" ${why(c) ? "disabled" : ""}>${esc(c.name)} · ${esc(ruleText(c))} · ${why(c) || `${c.max - c.taken} left`}</option>`).join("");
 }
 const noClan = th => `No CWL clan has room for Town Hall ${esc(th)} right now.`;
 
@@ -615,8 +620,8 @@ let ME_SESSION_VERSION = 0;
 
 // War weight: what they registered with, else Dusk's (when Dusk shares it).
 const weightOf = a => a.weight || a.duskWeight || 0;
-// Members can only type a weight when neither Dusk nor staff gave one.
-const weightLocked = a => a.weightBy === "staff" || !!a.duskWeight;
+// The weight that counts for weight-limited clans: set by staff, else Dusk's. Never typed by the player.
+const knownWeight = a => (a.weightBy === "staff" && a.weight) || a.duskWeight || 0;
 // Sign-ups can be cancelled until the clans spin.
 const canCancel = a => a.registered && SEASON && SEASON.state !== "spun";
 const joinNote = () => `<h4>Join our Discord server</h4><p>You're not in the Rising Dawn server. You can still sign up for CWL here, but in the server you get your roles, a spot in our clans, war chat and the fun stuff.</p>
@@ -667,13 +672,13 @@ function renderMe(){
 // Clan and weight fields under an account that isn't signed up yet.
 function signupRow(a){
   if(!isOpen() || (a.registered && a.assignedClan)) return "";
-  const options = clanOptions(a.th);
-  if(!options) return `<p class="help" style="margin:-2px 2px 10px">${noClan(a.th)}</p>`;
+  const w = knownWeight(a), options = clanOptions(a.th, w);
+  const lockedOut = !w && SEASON.clans.some(c => weighted(c) && a.th >= c.minTh && a.th <= c.maxTh);
+  const note = lockedOut ? `<p class="help weight-note" style="margin:-2px 2px 10px">Clans with a war weight limit need a verified weight. Join our Discord, link this account with Dusk and open a ticket so staff can verify it.</p>` : "";
+  if(!options) return (lockedOut ? "" : `<p class="help" style="margin:-2px 2px 10px">${noClan(a.th)}</p>`) + note;
   return `<div class="signup"><select data-clan="${esc(a.tag)}" aria-label="CWL clan for ${esc(a.name)}">${options}</select>
-    ${weightLocked(a)
-      ? `<span class="help" style="margin:0;align-self:center">Weight ${fmt(weightOf(a))}${a.weightBy === "staff" ? " (set by staff)" : " (from Dusk)"}</span>`
-      : `<input type="number" min="0" max="400000" placeholder="War weight" value="${weightOf(a) || ""}" data-weight="${esc(a.tag)}" aria-label="War weight for ${esc(a.name)}">`}
-    <button class="btn primary" onclick="discordRegister('${esc(a.tag)}', this)">Sign up</button></div>`;
+    ${w ? `<span class="help" style="margin:0;align-self:center">Weight ${fmt(w)}${a.weightBy === "staff" ? " (set by staff)" : " (from Dusk)"}</span>` : ""}
+    <button class="btn primary" onclick="discordRegister('${esc(a.tag)}', this)">Sign up</button></div>` + note;
 }
 
 async function loadMe(){
@@ -690,11 +695,11 @@ async function loadMe(){
 function setMsg(text, kind = ""){ $("msg").className = "msg" + (kind ? " " + kind : ""); $("msg").textContent = text; }
 
 async function discordRegister(tag, btn){
-  const w = document.querySelector(`[data-weight="${CSS.escape(tag)}"]`) || {value:""}, clan = document.querySelector(`[data-clan="${CSS.escape(tag)}"]`).value;
+  const clan = document.querySelector(`[data-clan="${CSS.escape(tag)}"]`).value;
   if(!clan) return setMsg("Pick a clan first.", "bad");
   btn.disabled = true; btn.textContent = "Saving…"; setMsg("");
   try{
-    const d = await api("/api/register", {method:"POST", body:JSON.stringify({tag, clan, weight:w.value})});
+    const d = await api("/api/register", {method:"POST", body:JSON.stringify({tag, clan})});
     setMsg(`${d.name} (TH${d.th}) is signed up for ${d.clan}.`, "good");
     await Promise.all([loadMe(), loadSeason(), loadClans()]);
   }catch(e){ setMsg(e.message, "bad"); btn.disabled = false; btn.textContent = "Sign up"; if(e.code) loadSeason(); }

@@ -61,7 +61,7 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 - Responses are cached ~60s to stay inside Clash API limits
 
 ## Notes
-- War weight is NOT in the Clash API. It comes from Dusk when Dusk shares it; otherwise the member types it once at sign-up. Only staff can change it after that (`weight_source` = `dusk`, `member` or `staff`; a staff weight is never overwritten).
+- War weight is NOT in the Clash API, and players can't type it. It comes from Dusk (when the account's weight is verified there) or from staff (Players tab; a staff weight is never overwritten). `weight_source` = `dusk` or `staff`. Without one, an account can only sign up for clans with no weight limit; the page tells the player to join our Discord, link the account with Dusk and open a ticket so staff can verify the weight.
 - Linking an account on the website checks the supplied in-game API token with `POST /players/{tag}/verifytoken`; the token is not stored. With the default `COC_BASE`, that verification request passes through the RoyaleAPI proxy configured above.
 - Supercell restricts access to the `verifytoken` endpoint for some API keys. If your key receives a 403, website linking needs access enabled for that key; players can still link in Discord with Dusk.
 - If player or clan profile calls get a 403, check that the API key allows `45.79.218.79`.
