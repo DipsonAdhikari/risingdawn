@@ -1020,7 +1020,14 @@ function renderAll(){ renderStats(); renderPlayers(); renderRosters(); renderBoa
   if(authError || connected) history.replaceState({}, "", location.pathname);
   try{
     if(connected) await api({action:"discord-login"});
-    await loadAll();
+    try{ await loadAll(); }
+    catch(first){
+      // Not logged in to the staff panel yet: if they're signed in with Discord on the site and
+      // have a staff role, let them straight in. Otherwise show the login screen quietly.
+      if(connected || authError) throw first;
+      try{ await api({action:"discord-login"}); }catch{ throw new Error(""); }
+      await loadAll();
+    }
   }catch(e){
     const msgs = {discord_not_configured:"Discord sign-in isn't set up yet.", discord_cancelled:"Discord sign-in was cancelled."};
     showLogin(authError ? (msgs[authError] || "Discord sign-in failed. Please try again.") : connected ? e.message : "");
