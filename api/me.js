@@ -31,6 +31,7 @@ async function accountsFor(discordId, opts) {
         clan: p && p.clan ? { name: p.clan.name, tag: p.clan.tag } : null,
         linkedAt: l.verified_at,
         source: l.source === "bot" || l.source === "dusk" ? l.source : "site",
+        verified: l.source !== "bot" && l.source !== "dusk", // website links always checked the token
         registered: !!r,
         weight: r ? r.weight : 0,
         weightBy: r ? r.weight_source || null : null, // dusk, member or staff
@@ -62,8 +63,10 @@ module.exports = async (req, res) => {
       // War weight and roles from Dusk, for display (weight also pre-fills the sign-up form).
       const duskAccounts = memberContext?.links?.accounts || [];
       for (const a of accounts) {
-        const w = duskAccounts.find((d) => d.tag === a.tag)?.profile?.effectiveWeight;
+        const d = duskAccounts.find((x) => x.tag === a.tag), w = d?.profile?.effectiveWeight;
         if (Number.isFinite(w) && w > 0) a.duskWeight = Math.round(w);
+        // ✓ = proven with the in-game API token: here on the website, or in Dusk (/link verify).
+        if (d && d.ownershipVerified === true) a.verified = true;
       }
       const roles = memberContext?.discord?.status === "member" ? memberContext.discord.roles.map((r) => r.name) : [];
       return res.status(200).json({

@@ -68,6 +68,8 @@ test("a visit copies every Dusk link and lists them as the member's own, with ro
   assert.deepEqual(body.roles, ["Member"]);
   assert.equal(body.accounts.find((a) => a.tag === "#PYLQ0289").duskWeight, 172000);
   assert.equal(body.accounts.find((a) => a.tag === "#QGRJ0289").duskWeight, undefined, "withheld weight stays empty");
+  assert.equal(body.accounts.find((a) => a.tag === "#PYLQ0289").verified, true, "token-verified in Dusk: ✓");
+  assert.equal(body.accounts.find((a) => a.tag === "#QGRJ0289").verified, false, "only linked: no ✓, but still listed");
 });
 
 test("a second visit writes nothing new", async () => {

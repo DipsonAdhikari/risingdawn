@@ -28,6 +28,8 @@ test("account cards and Dusk roles are HTML escaped and show only name, tag, TH,
   assert.equal(/Trust|freshness|UNVERIFIED/i.test(card), false, "no technical Dusk details");
   assert.equal(playerCard({ name: "A", tag: "#A", th: 12, chips: "" }).includes("War weight"), false, "no weight, no line");
   assert.equal(weightOf({ weight: 150000, duskWeight: 184000 }), 150000, "the registered weight comes first");
+  assert.ok(playerCard({ name: "A", tag: "#A", th: 12, verified: true, chips: "" }).includes("vcheck"), "verified: ✓");
+  assert.equal(playerCard({ name: "A", tag: "#A", th: 12, chips: "" }).includes("vcheck"), false, "not verified: no ✓");
 });
 
 test("loadMe discards deferred responses after logout and overlapping refreshes", async () => {

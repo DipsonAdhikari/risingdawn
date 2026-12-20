@@ -194,6 +194,7 @@
   .msg{margin-top:12px;font-size:14px;line-height:1.5} .msg.good{color:var(--green)} .msg.bad{color:#fda4af}
   .join-note{border-color:rgba(88,101,242,.5);background:rgba(88,101,242,.08)}
   .join-note .btn{display:inline-block;margin-top:8px;text-decoration:none}
+  .vcheck{color:#4ade80;font-size:.85em;margin-left:2px;cursor:help}
   .x-btn{background:none;color:var(--muted);font-size:12px;padding:4px 6px;border-radius:6px}
   .x-btn:hover{color:#fca5a5;background:rgba(248,113,113,.08)}
 
@@ -584,10 +585,10 @@ function statusChips(reg, playerClanTag){
     : `<span class="st p">Placed in ${esc(reg.assignedClan.name)}</span>`;
 }
 
-function playerCard({name, tag, th, clanName, weight = 0, chips, side = ""}){
+function playerCard({name, tag, th, clanName, weight = 0, verified = false, chips, side = ""}){
   return `<div class="pcard">
     ${th >= 9 && th <= 19 ? `<img class="thimg" src="/img/th/th${th}.png" alt="TH${th}">` : `<span class="thchip st r">TH${esc(th)}</span>`}
-    <div class="info"><b>${esc(name)}</b><small>${esc(tag)} · TH${esc(th)}${clanName ? " · " + esc(clanName) : ""}</small>${weight ? `<small>War weight ${esc(fmt(weight))}</small>` : ""}<div class="stline">${chips}</div></div>
+    <div class="info"><b>${esc(name)}${verified ? ' <span class="vcheck" title="Verified with the in-game API token">✓</span>' : ""}</b><small>${esc(tag)} · TH${esc(th)}${clanName ? " · " + esc(clanName) : ""}</small>${weight ? `<small>War weight ${esc(fmt(weight))}</small>` : ""}<div class="stline">${chips}</div></div>
     ${side ? `<div class="side">${side}</div>` : ""}
   </div>`;
 }
@@ -646,7 +647,7 @@ function renderMe(){
       <button class="btn primary" style="margin-top:12px" onclick="openReg()">Link an account</button>`;
   }else{
     $("meBody").innerHTML = `<p class="help" style="margin:0 0 12px">Signed in as <b>${esc(ME.user.username)}</b>.</p>${rolesHtml()}<div class="acc-list">` +
-      ME.accounts.map(a => playerCard({name:a.name, tag:a.tag, th:a.th, clanName:a.clan && a.clan.name, weight:weightOf(a), chips:accountChips(a),
+      ME.accounts.map(a => playerCard({name:a.name, tag:a.tag, th:a.th, clanName:a.clan && a.clan.name, weight:weightOf(a), verified:!!a.verified, chips:accountChips(a),
         side: a.registered
           ? (a.assignedClan && !a.assignedClan.joined ? `<a class="btn primary" href="${gameLink(a.assignedClan.tag)}" target="_blank" rel="noopener">Join clan</a>` : "")
           : isOpen() ? `<button class="btn primary" onclick="openReg()">Register</button>` : ""})).join("") + "</div>";
@@ -656,7 +657,7 @@ function renderMe(){
   if(ME.user){
     $("whoName").textContent = ME.user.username;
     $("accList").innerHTML = ME.accounts.length
-      ? ME.accounts.map(a => playerCard({name:a.name, tag:a.tag, th:a.th, clanName:a.clan && a.clan.name, weight:weightOf(a), chips:accountChips(a),
+      ? ME.accounts.map(a => playerCard({name:a.name, tag:a.tag, th:a.th, clanName:a.clan && a.clan.name, weight:weightOf(a), verified:!!a.verified, chips:accountChips(a),
           side: (a.registered
             ? `<span class="st j">✓ Registered</span>` : "")
             + (a.source === "bot" || a.source === "dusk"
