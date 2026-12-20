@@ -47,7 +47,7 @@ function createLocalVercelServer() {
 
     if (url.pathname.startsWith("/supabase/rest/v1/")) {
       const resource = url.pathname.slice("/supabase/rest/v1/".length);
-      if (resource === "rpc/cwl_signup" && req.method === "POST") {
+      if ((resource === "rpc/cwl_signup" || resource === "rpc/cwl_signup2") && req.method === "POST") {
         try { lastSignupPayload = JSON.parse(await readBody(req)); } catch { lastSignupPayload = null; }
         signupCalls += 1;
         return json(res, 200, "ok");

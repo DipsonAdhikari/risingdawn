@@ -88,6 +88,7 @@
   .thc img{width:26px;height:26px;object-fit:contain}
   .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
   .tag.discord{color:#a5b4fc;border-color:rgba(165,180,252,.4)} .tag.discord_bot,.tag.discord_dusk{color:#c4b5fd;border-color:rgba(196,181,253,.4)}
+  .tag.tier-member{color:#86efac;border-color:rgba(134,239,172,.4)} .tag.tier-visitor{color:#fcd34d;border-color:rgba(252,211,77,.4)} .tag.tier-guest{color:#f9a8d4;border-color:rgba(249,168,212,.4)}
   .tag.guest{color:#93c5fd;border-color:rgba(147,197,253,.4)} .tag.staff{color:var(--gold);border-color:rgba(245,192,74,.4)}
   .tag.j{color:var(--green);border-color:rgba(52,211,153,.5)} .tag.p{color:var(--accent2);border-color:rgba(240,138,36,.5)}
   .saved{animation:flash 1s}
@@ -301,7 +302,7 @@
       <table>
         <thead><tr>
           <th style="width:34px"><input type="checkbox" id="selAll" aria-label="Select all shown"></th>
-          <th>Player</th><th>TH</th><th>Weight</th><th>Discord</th><th>Signed up via</th><th>Clan</th><th>Status</th><th>Registered</th>
+          <th>Player</th><th>TH</th><th>Weight</th><th>Discord</th><th>Type</th><th>Signed up via</th><th>Clan</th><th>Status</th><th>Registered</th>
         </tr></thead>
         <tbody id="rows"></tbody>
       </table>
@@ -524,6 +525,8 @@ function ago(iso){
   return Math.round(s / 86400) + "d ago";
 }
 
+const TIER = {member:"Member", visitor:"Visitor", guest:"Guest"};
+const tierTag = r => r.tier ? `<span class="tag tier-${esc(r.tier)}">${esc(TIER[r.tier] || r.tier)}</span>` : '<span class="muted">—</span>';
 function renderPlayers(){
   const list = filtered();
   $("nPlayers").textContent = REGS.length;
@@ -537,12 +540,13 @@ function renderPlayers(){
       <td><span class="thc">${thImg(r.town_hall)}TH${esc(r.town_hall)}</span></td>
       <td><input class="w" type="number" min="0" max="400000" value="${r.weight || ""}" placeholder="—" data-field="weight" aria-label="Weight"></td>
       <td><input class="d" value="${esc(r.discord || "")}" placeholder="—" data-field="discord" aria-label="Discord"></td>
+      <td>${tierTag(r)}</td>
       <td><span class="tag ${esc(r.auth_method)}">${esc(METHOD[r.auth_method] || r.auth_method || "—")}</span></td>
       <td><select class="clan" aria-label="Clan">${clanOpts(r.assigned_clan)}</select></td>
       <td>${status}</td>
       <td class="muted" title="${esc(new Date(r.created_at).toLocaleString())}">${ago(r.created_at)}</td>
     </tr>`;
-  }).join("") : `<tr><td colspan="9" class="empty">No players match.</td></tr>`;
+  }).join("") : `<tr><td colspan="10" class="empty">No players match.</td></tr>`;
   $("selAll").checked = list.length > 0 && list.every(r => SEL.has(r.player_tag));
   renderBulk();
 }
@@ -590,9 +594,9 @@ async function bulkDelete(){
 }
 
 function exportCsv(){
-  const head = ["player_tag","name","town_hall","weight","discord","signed_up_via","assigned_clan","clan_name","joined","registered_at"];
+  const head = ["player_tag","name","town_hall","weight","discord","type","signed_up_via","assigned_clan","clan_name","joined","registered_at"];
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const lines = [head.join(",")].concat(REGS.map(r => [r.player_tag, r.name, r.town_hall, r.weight, r.discord, r.auth_method, r.assigned_clan, r.assigned_clan ? clanName(r.assigned_clan) : "", joined(r) === undefined ? "" : joined(r) ? "yes" : "no", r.created_at].map(q).join(",")));
+  const lines = [head.join(",")].concat(REGS.map(r => [r.player_tag, r.name, r.town_hall, r.weight, r.discord, r.tier || "", r.auth_method, r.assigned_clan, r.assigned_clan ? clanName(r.assigned_clan) : "", joined(r) === undefined ? "" : joined(r) ? "yes" : "no", r.created_at].map(q).join(",")));
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([lines.join("\n")], {type:"text/csv"}));
   a.download = `cwl-registrations-${new Date().toISOString().slice(0,10)}.csv`;
@@ -604,7 +608,8 @@ let PLAN = null;
 function autoPreview(){
   const order = [...$("aClans").querySelectorAll("input:checked")].map(i => i.value);
   const count = {}; order.forEach(t => count[t] = REGS.filter(r => r.assigned_clan === t).length);
-  const waiting = REGS.filter(r => !r.assigned_clan).sort((a,b) => b.town_hall - a.town_hall || b.weight - a.weight);
+  const rank = r => ({member:0, visitor:1, guest:2})[r.tier] ?? 0; // clan members first, then visitors, then guests
+  const waiting = REGS.filter(r => !r.assigned_clan).sort((a,b) => rank(a) - rank(b) || b.town_hall - a.town_hall || b.weight - a.weight);
   PLAN = {}; let left = 0;
   for(const r of waiting){
     const t = order.find(t => { const c = CLANS.find(x => x.tag === t); return count[t] < c.max && fits(c, r); });
@@ -711,6 +716,8 @@ function describe(l){
     case "rotations_save": return `saved rotations for ${d.clans.length === 1 ? esc(clanName(d.clans[0])) : d.clans.length + " clans"}`;
     case "reset_assignments": return '<span class="bad">unassigned everyone</span>';
     case "reset_all": return '<span class="bad">deleted all registrations</span>';
+    case "season_limits": return `set the sign-up limits: visitors ${d.visitor ?? "no limit"}, guests ${d.guest ?? "no limit"}`;
+    case "member_cancel": return `cancelled their own sign-up for ${esc(d.name)} (${esc(d.tag)}) on the website`;
     default: return esc(l.action);
   }
 }
@@ -789,7 +796,8 @@ function renderLive(){
   const past = new Date(s.signups_close_at) <= new Date(), full = s.clans.every(c => inClan(c.tag).length >= c.max), over = s.spun_at || s.closed_at || past;
   const state = s.spun_at ? "CWL is running" : s.closed_at ? "Sign-ups closed by staff" : past ? "Sign-ups have closed" : full ? "All clans are full" : "Sign-ups are open";
   $("seaLive").innerHTML = `<div><b class="state ${over || full ? "" : "good"}">${esc(monthName(s.id))}: ${state}</b><small>${s.clans.reduce((a, c) => a + inClan(c.tag).length, 0)} of ${s.clans.reduce((a, c) => a + c.max, 0)} spots taken · ${past ? "closed" : "closes"} ${esc(new Date(s.signups_close_at).toLocaleString([], {dateStyle:"medium", timeStyle:"short"}))}</small></div>
-    ${s.spun_at || past ? "" : `<button class="btn" data-sea='{"closed":${!s.closed_at}}'>${s.closed_at ? "Reopen sign-ups" : "Close sign-ups now"}</button>`}`;
+    ${s.spun_at || past ? "" : `<button class="btn" data-sea='{"closed":${!s.closed_at}}'>${s.closed_at ? "Reopen sign-ups" : "Close sign-ups now"}</button>`}
+    ${s.spun_at ? "" : limitsHtml(s)}`;
   $("seaSpin").hidden = !(over || full);
   const version = s.id + s.message;
   if($("seaMsg").dataset.version !== version){ $("seaMsg").value = s.message || defaultMessage(s.id); $("seaMsg").dataset.version = version; }
@@ -799,6 +807,23 @@ function renderLive(){
     : `<button class="btn primary" data-sea='{"spun":true,"message":1}'>Confirm: all clans have spun</button>`)
     + (missing ? `<span class="muted" style="font-size:13px">${missing} clan${missing === 1 ? " has" : "s have"} no saved rotation yet.</span>` : "");
 }
+// Clan members can always sign up. Staff choose how many visitors (in our Discord, not in our
+// clans) and guests (not in our Discord) get a place; empty = no limit. Change it any time.
+const tierCount = t => REGS.filter(r => r.tier === t && r.assigned_clan).length;
+const limitText = v => Number.isInteger(v) ? v : "";
+function limitsHtml(s){
+  return `<div class="limits" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:10px">
+    <div><label for="limVisitor">Visitors allowed <small class="muted">(${tierCount("visitor")} in)</small></label><input id="limVisitor" type="number" min="0" max="500" value="${limitText(s.visitor_limit)}" placeholder="No limit" style="width:110px"></div>
+    <div><label for="limGuest">Guests allowed <small class="muted">(${tierCount("guest")} in)</small></label><input id="limGuest" type="number" min="0" max="500" value="${limitText(s.guest_limit)}" placeholder="No limit" style="width:110px"></div>
+    <button class="btn" data-limits>Save limits</button>
+    <small class="muted" style="flex-basis:100%">Clan members always get in. Visitors are in our Discord but not in our clans; guests aren't in our Discord. Leave a box empty for no limit, or use 0 to keep them out for now.</small></div>`;
+}
+$("appView").addEventListener("click", async e => {
+  const b = e.target.closest("[data-limits]"); if(!b) return;
+  b.disabled = true;
+  try{ await api({action:"season-limits", visitor:$("limVisitor").value, guest:$("limGuest").value}); toast("Limits saved"); await loadAll(); }
+  catch(err){ toast(err.message, true); b.disabled = false; }
+});
 $("appView").addEventListener("click", async e => {
   const b = e.target.closest("[data-sea]"); if(!b) return;
   const change = JSON.parse(b.dataset.sea); if(change.message) change.message = $("seaMsg").value;

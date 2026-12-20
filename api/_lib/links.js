@@ -178,7 +178,7 @@ async function linksFor(discordId, opts = {}) {
 }
 
 async function linkFor(discordId, tag, opts = {}) {
-  if (opts.dusk) await syncDusk(discordId);
+  if (opts.dusk) await syncDusk(discordId, opts.duskPage);
   const rows = await db(`player_links?discord_id=eq.${enc(discordId)}&player_tag=eq.${enc(tag)}&select=*`);
   if (rows[0]) return rows[0];
   const bot = await botTags(discordId, tag);

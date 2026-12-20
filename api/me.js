@@ -15,7 +15,7 @@ async function accountsFor(discordId, opts) {
   const links = await linksFor(discordId, opts);
   if (!links.length) return [];
   const tags = links.map((l) => `"${l.player_tag}"`).join(",");
-  const regs = await db(`registrations?player_tag=in.(${encodeURIComponent(tags)})&select=player_tag,weight,assigned_clan,created_at`);
+  const regs = await db(`registrations?player_tag=in.(${encodeURIComponent(tags)})&select=player_tag,weight,weight_source,assigned_clan,created_at`);
   const regMap = new Map(regs.map((r) => [r.player_tag, r]));
   const clanName = new Map((await clanList()).map((c) => [c.tag, c.name]));
 
@@ -33,6 +33,7 @@ async function accountsFor(discordId, opts) {
         source: l.source === "bot" || l.source === "dusk" ? l.source : "site",
         registered: !!r,
         weight: r ? r.weight : 0,
+        weightBy: r ? r.weight_source || null : null, // dusk, member or staff
         assignedClan: r && r.assigned_clan
           ? { tag: r.assigned_clan, name: clanName.get(r.assigned_clan) || r.assigned_clan, joined: !!(p && p.clan && p.clan.tag === r.assigned_clan) }
           : null,
@@ -69,6 +70,8 @@ module.exports = async (req, res) => {
         user: { id: session.id, username: session.displayName, handle: session.username },
         accounts,
         roles,
+        // true / false when Dusk knows whether they're in our Discord server, null when it doesn't.
+        inServer: ["member", "nonmember"].includes(memberContext?.discord?.status) ? memberContext.discord.status === "member" : null,
         memberContext,
       });
     }

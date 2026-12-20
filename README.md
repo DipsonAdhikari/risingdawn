@@ -39,7 +39,7 @@ If the database already exists, run `schema.sql` again. It is safe to re-run and
 | `SESSION_SECRET` | Random secret of at least 32 characters for signed Discord and staff sessions |
 | `STAFF_DISCORD_IDS` | Optional. Discord user IDs (comma separated) allowed to log into `/staff` with "Sign in with Discord" |
 
-Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord Developer Portal. Discord registration is unavailable until the three Discord values and `SESSION_SECRET` are configured; guest registration does not use Discord.
+Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord Developer Portal. CWL sign-up is unavailable until the three Discord values and `SESSION_SECRET` are configured: everyone signs up with Discord (being in our server is not required).
 
 4. Deploy. The home page is at `/`, CWL registration at `/lazy-cwl`, staff panel at `/staff`.
 
@@ -53,7 +53,7 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 - `public/img/`: game art (Town Halls, heroes, icons) from the Clash of Clans Fandom wiki, and clan badges
 - `/api/player`: checks a player tag and returns the in-game name, Town Hall, clan and this month's CWL registration status
 - `/api/me`: the signed-in Discord user's linked accounts (GET), link an account with its in-game API token (POST), unlink (DELETE)
-- `/api/register`: GET returns this month's CWL season (dates, open or over, and the message and rotations once the clans have spun). POST saves a sign-up for the chosen clan, if it has room and the account fits its rules. Discord registration only works for accounts linked to that Discord user; guest registration verifies the in-game API token every time (and also links the account if the player is signed in with Discord)
+- `/api/register`: GET returns this month's CWL season (dates, open or over, and the message and rotations once the clans have spun). POST saves a sign-up for the chosen clan, if it has room, the account fits its rules and its member type still has places. It only works for accounts linked to the signed-in Discord user (in Discord with Dusk, or here with the in-game API token). DELETE `?tag=` cancels the member's own sign-up until the clans spin; staff are told
 - `/api/auth/discord`: Discord OAuth sign-in using a state check, PKCE, and a signed HttpOnly session cookie
 - `/api/clans`: for each clan, reads live data from the Clash API and joins it with your assigned players ("Joined" = player is actually in the clan)
 - `/api/staff`: staff login (password or Discord) and the staff tools; see below
@@ -61,9 +61,9 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 - Responses are cached ~60s to stay inside Clash API limits
 
 ## Notes
-- War weight is NOT in the Clash API, so players enter it (staff can see it).
-- Guest registration checks the supplied in-game API token with `POST /players/{tag}/verifytoken`; the token is not stored. With the default `COC_BASE`, that verification request passes through the RoyaleAPI proxy configured above.
-- Supercell restricts access to the `verifytoken` endpoint for some API keys. If your key receives a 403, guest verification needs access enabled for that key; players can still use Discord registration.
+- War weight is NOT in the Clash API. It comes from Dusk when Dusk shares it; otherwise the member types it once at sign-up. Only staff can change it after that (`weight_source` = `dusk`, `member` or `staff`; a staff weight is never overwritten).
+- Linking an account on the website checks the supplied in-game API token with `POST /players/{tag}/verifytoken`; the token is not stored. With the default `COC_BASE`, that verification request passes through the RoyaleAPI proxy configured above.
+- Supercell restricts access to the `verifytoken` endpoint for some API keys. If your key receives a 403, website linking needs access enabled for that key; players can still link in Discord with Dusk.
 - If player or clan profile calls get a 403, check that the API key allows `45.79.218.79`.
 
 ## Staff panel (`/staff`)
@@ -75,7 +75,7 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 - Season, Board and Rotations: see "Running a CWL month" below.
 - Dashboard: registered / placed / waiting / joined counts, and a fill bar for each CWL clan (click one to filter).
 - Players: search, filter (waiting, placed, placed but not joined, clan, Town Hall), sort, edit weight and Discord inline, select several to assign / unassign / delete, export CSV.
-- Auto-assign: previews placements for waiting players (highest TH and weight first, filling the clans you tick in order, within each clan's rules and player limit) before anything is saved.
+- Auto-assign: previews placements for waiting players (clan members first, then visitors, then guests; within each, highest TH and weight first, filling the clans you tick in order, within each clan's rules and player limit) before anything is saved.
 - Rosters: copy a clan's roster as a Discord message, or ping only the players who haven't joined yet.
 - Bulk import: paste a list; tags, weights (`181k`) and Discord usernames are read from each line, and names and Town Hall come from the game.
 - Season reset: unassign everyone, or delete all registrations, each behind a typed confirmation. Not needed every month: publishing a new season can start with an empty list.
@@ -88,8 +88,19 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 5. **Season -> Confirm: all clans have spun**. Only now do players see the message and the rotations.
 
 **Not enough players.** If a clan has fewer than 15 (or 30) players, staff are told 24 and 12 hours before the CWL spin, and a yellow box in the staff panel lists the clans with a button to add filler accounts. The alerts need the timer (`cron.sql`) and go to:
-- everyone in `STAFF_DISCORD_IDS`: on devices where they turned on notifications on `/tracker`, and by Discord DM if `DISCORD_BOT_TOKEN` is set
+- everyone in `STAFF_DISCORD_IDS`, and everyone who logged in to `/staff` with Discord in the last 30 days (so staff let in by their Discord role get them too): on devices where they turned on notifications on `/tracker`, and by Discord DM if `DISCORD_BOT_TOKEN` is set
 - a Discord channel, if `STAFF_WEBHOOK_URL` is set in Vercel (channel settings -> Integrations -> Webhooks -> Copy URL). Keep this URL secret: anyone who has it can post in the channel
+
+**Member types and limits.** Each sign-up gets a type (`registrations.tier`):
+- **Clan member**: the account is in one of the 8 family clans, or the person has a member role in Discord (`DUSK_MEMBER_ROLES`, names or IDs, default `Member`).
+- **Visitor**: in our Discord server, but not a member. If Dusk can't say, the person counts as a visitor.
+- **Guest**: signed in with Discord but not in our server (website only). The page asks them to join the server.
+
+Clan members can always sign up. In **Season** (while sign-ups run) staff set how many visitors and guests can get a place: empty = no limit, 0 = none for now. It can be changed at any time, for example to open places when few members signed up. The limit is checked inside the `cwl_signup2` database function, so two people can't take the last place at once.
+
+**Cancelling.** Members can cancel their own sign-up on the website until the clans spin. Staff get an alert (same people and channel as below) and it shows in the activity log.
+
+**Player reminders.** When staff place or move a player, the player gets "you're in <clan>". 24 hours before "join by", every placed player who hasn't joined their clan yet gets a reminder (checked again when it is sent). These go to devices with notifications turned on, and by DM if the player turned DMs on.
 
 A clan with no more than 15 (or 30) players gets no rotation, because everyone plays every day.
 

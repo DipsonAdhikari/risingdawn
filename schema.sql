@@ -184,3 +184,46 @@ do $$ begin
     grant execute on function cwl_signup(jsonb, text, int, text[]) to service_role;
   end if;
 end $$;
+
+-- ---------- Member types, sign-up limits, staff weights (December 2026) ----------
+-- tier: member (in one of the family clans, or has the Discord Member role), visitor (in the
+-- Discord server only) or guest (website only). weight_source: dusk, member or staff; a weight
+-- staff set is never overwritten. visitor_limit / guest_limit: places for those groups this
+-- season, empty = no limit.
+alter table registrations add column if not exists tier text;
+alter table registrations add column if not exists weight_source text;
+alter table cwl_seasons add column if not exists visitor_limit int;
+alter table cwl_seasons add column if not exists guest_limit int;
+
+-- Like cwl_signup, plus the limit for the player's group (p_tier_max, null = no limit).
+-- Returns ok, full, placed or group_full.
+create or replace function cwl_signup2(p_player jsonb, p_clan text, p_max int, p_clans text[], p_tier_max int) returns text
+language plpgsql as $$
+declare current_clan text;
+begin
+  perform pg_advisory_xact_lock(hashtext('cwl_signup'));
+  select assigned_clan into current_clan from registrations where player_tag = p_player->>'player_tag';
+  if current_clan = any(p_clans) then return 'placed'; end if;
+  if (select count(*) from registrations where assigned_clan = p_clan) >= p_max then return 'full'; end if;
+  if p_tier_max is not null and (select count(*) from registrations
+      where tier = p_player->>'tier' and assigned_clan = any(p_clans) and player_tag <> p_player->>'player_tag') >= p_tier_max then
+    return 'group_full';
+  end if;
+  insert into registrations as r (player_tag, name, town_hall, weight, weight_source, tier, discord, discord_id, auth_method, ownership_verified_at, assigned_clan)
+  values (p_player->>'player_tag', p_player->>'name', (p_player->>'town_hall')::int, coalesce((p_player->>'weight')::int, 0), p_player->>'weight_source',
+          p_player->>'tier', p_player->>'discord', p_player->>'discord_id', p_player->>'auth_method', (p_player->>'ownership_verified_at')::timestamptz, p_clan)
+  on conflict (player_tag) do update set
+    name = excluded.name, town_hall = excluded.town_hall, tier = excluded.tier,
+    weight = case when r.weight_source = 'staff' then r.weight when excluded.weight > 0 then excluded.weight else r.weight end,
+    weight_source = case when r.weight_source = 'staff' then r.weight_source when excluded.weight > 0 then excluded.weight_source else r.weight_source end,
+    discord = coalesce(excluded.discord, r.discord), discord_id = coalesce(excluded.discord_id, r.discord_id),
+    auth_method = excluded.auth_method, ownership_verified_at = excluded.ownership_verified_at, assigned_clan = excluded.assigned_clan;
+  return 'ok';
+end $$;
+revoke execute on function cwl_signup2(jsonb, text, int, text[], int) from public;
+do $$ begin
+  if exists (select 1 from pg_roles where rolname = 'anon') then
+    revoke execute on function cwl_signup2(jsonb, text, int, text[], int) from anon, authenticated;
+    grant execute on function cwl_signup2(jsonb, text, int, text[], int) to service_role;
+  end if;
+end $$;

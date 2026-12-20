@@ -144,16 +144,15 @@ test("Dusk member adapter and Vercel handlers stay bound to the verified session
     process.env.VERCEL_ENV = "development";
   });
 
-  await t.test("guest signup and staff password authorization keep the existing routes", async () => {
+  await t.test("sign-up without Discord is refused and staff password login still works", async () => {
     process.env.DUSK_MEMBER_API_MODE = "mock";
+    const before = server.signupCalls();
     const registration = await fetch(`${base}/api/register`, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ tag: "#PYLQ0289", method: "guest", apiToken: "SYNTHETIC-TOKEN", clan: "#2C9Y229GC", weight: 0 }),
     });
-    assert.equal(registration.status, 200);
-    assert.equal((await registration.json()).method, "guest");
-    assert.equal(server.signupCalls(), 1);
-    assert.equal(JSON.stringify(server.lastSignupPayload()).includes("SYNTHETIC-TOKEN"), false);
+    assert.equal(registration.status, 401);
+    assert.equal(server.signupCalls(), before);
 
     const discordCookie = await localSession("member");
     const denied = await fetch(`${base}/api/staff`, { headers: { Cookie: discordCookie } });

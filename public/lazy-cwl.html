@@ -192,6 +192,8 @@
   .help{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
   .help b{color:#e8dccb}
   .msg{margin-top:12px;font-size:14px;line-height:1.5} .msg.good{color:var(--green)} .msg.bad{color:#fda4af}
+  .join-note{border-color:rgba(88,101,242,.5);background:rgba(88,101,242,.08)}
+  .join-note .btn{display:inline-block;margin-top:8px;text-decoration:none}
   .x-btn{background:none;color:var(--muted);font-size:12px;padding:4px 6px;border-radius:6px}
   .x-btn:hover{color:#fca5a5;background:rgba(248,113,113,.08)}
 
@@ -282,7 +284,7 @@
   </section>
 
   <div class="steps">
-    <div class="step"><img src="/img/th/th17.png" alt=""><div><h4><i>1</i>Register</h4><p>Sign in with Discord or verify as a guest, then pick a clan that takes your Town Hall and war weight.</p></div></div>
+    <div class="step"><img src="/img/th/th17.png" alt=""><div><h4><i>1</i>Register</h4><p>Sign in with Discord (you don't need to be in our server), link your account, then pick a clan that takes your Town Hall and war weight.</p></div></div>
     <div class="step"><img src="/img/icons/clan-castle.png" alt=""><div><h4><i>2</i>Check your clan</h4><p>Leaders may move players to balance the clans, so check your status below before CWL starts.</p></div></div>
     <div class="step"><img src="/img/icons/raid-medal.png" alt=""><div><h4><i>3</i>Join &amp; collect</h4><p>Join your CWL clan in the game before the date above. Your status turns to Joined.</p></div></div>
   </div>
@@ -352,42 +354,15 @@
         <button type="button" class="choice" onclick="signInDiscord()">
           <b><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.7.1 18.2a19.9 19.9 0 0 0 6 3l1.3-2.1a13 13 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4a13 13 0 0 1-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.8-3.6-13.8ZM8.3 15.4c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7.4 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>Continue with Discord</b>
           <small>Link your accounts once. Every month after, register in one tap.</small>
-          <span class="rec">Recommended</span>
-        </button>
-        <button type="button" class="choice" onclick="showView('vGuest')">
-          <b>Register as guest</b>
-          <small>No sign-in. Verify with your player tag and in-game API token each time.</small>
         </button>
       </div>
+      <p class="help" style="margin-top:12px">Everyone signs in with Discord, even if you're not in our server yet. You can join it later for roles, a spot in our clans and chats with the family.</p>
     </div>
-
-    <!-- Guest flow -->
-    <form id="vGuest" hidden onsubmit="guestRegister(event)">
-      <div class="box">
-        <h4>1. Find your account</h4>
-        <div class="lookup-row">
-          <input id="gTag" placeholder="#ABC123XYZ" autocomplete="off" aria-label="Player tag">
-          <button type="button" class="btn primary" id="gFind" onclick="guestFind()">Find</button>
-        </div>
-        <div id="gPreview" class="result" hidden></div>
-      </div>
-      <div class="box" id="gVerify" hidden>
-        <h4>2. Verify it's yours</h4>
-        <label for="gToken">In-game API token</label>
-        <input id="gToken" type="password" maxlength="128" autocomplete="off" spellcheck="false" placeholder="Paste your token">
-        <p class="help" data-token-help></p>
-        <label for="gClan">CWL clan</label>
-        <select id="gClan"></select>
-        <label for="gWeight">War weight (needed for clans with a weight limit)</label>
-        <input id="gWeight" type="number" min="0" max="400000" placeholder="e.g. 183000">
-        <button class="btn primary" id="gGo" style="width:100%;margin-top:14px">Register for CWL</button>
-      </div>
-      <button type="button" class="back" onclick="showView('vChoose')">← Back</button>
-    </form>
 
     <!-- Signed in with Discord -->
     <div id="vDiscord" hidden>
       <div class="who"><div><small>Signed in with Discord as</small><b id="whoName"></b></div><button type="button" onclick="signOut()">Sign out</button></div>
+      <div class="box join-note" id="joinNote" hidden></div>
       <div class="box">
         <h4>Your accounts</h4>
         <p id="accLead">Pick a clan for each account you want in CWL this month.</p>
@@ -395,7 +370,7 @@
       </div>
       <form class="box" onsubmit="linkAccount(event)">
         <h4>Link an account</h4>
-        <p>One-time check that the account is yours. After that it stays linked to your Discord.</p>
+        <p>Best way: link it in our Discord server with Dusk (<b>/link create</b>). It shows up here by itself, with your war weight. Not in the server? Link it here instead: a one-time check that the account is yours.</p>
         <label for="lTag">Player tag</label>
         <input id="lTag" placeholder="#ABC123XYZ" autocomplete="off">
         <label for="lToken">In-game API token</label>
@@ -634,12 +609,18 @@ async function lookupStatus(e){
 // The last account list is kept in this browser so it shows at once on the next visit, then refreshed.
 const ME_CACHE = "rd_me_v1";
 const cachedMe = () => { try{ const c = JSON.parse(localStorage.getItem(ME_CACHE) || "null"); return c && c.user ? c : null; }catch{ return null; } };
-const saveMe = m => { try{ m && m.user ? localStorage.setItem(ME_CACHE, JSON.stringify({user:m.user, accounts:m.accounts, roles:m.roles || []})) : localStorage.removeItem(ME_CACHE); }catch{} };
+const saveMe = m => { try{ m && m.user ? localStorage.setItem(ME_CACHE, JSON.stringify({user:m.user, accounts:m.accounts, roles:m.roles || [], inServer:m.inServer ?? null})) : localStorage.removeItem(ME_CACHE); }catch{} };
 let ME = cachedMe() || {user:null, accounts:[], loading:true};
 let ME_SESSION_VERSION = 0;
 
 // War weight: what they registered with, else Dusk's (when Dusk shares it).
 const weightOf = a => a.weight || a.duskWeight || 0;
+// Members can only type a weight when neither Dusk nor staff gave one.
+const weightLocked = a => a.weightBy === "staff" || !!a.duskWeight;
+// Sign-ups can be cancelled until the clans spin.
+const canCancel = a => a.registered && SEASON && SEASON.state !== "spun";
+const joinNote = () => `<h4>Join our Discord server</h4><p>You're not in the Rising Dawn server. You can still sign up for CWL here, but in the server you get your roles, a spot in our clans, war chat and the fun stuff.</p>
+  <a class="btn primary" href="${esc(B.discord)}" target="_blank" rel="noopener">Join the server</a>`;
 // Discord roles from Dusk, shown under "Signed in as".
 const rolesHtml = () => ME.roles && ME.roles.length
   ? `<div class="roles">${ME.roles.map(r => `<span class="role">${esc(r)}</span>`).join("")}</div>` : "";
@@ -675,8 +656,11 @@ function renderMe(){
             ? `<span class="st j">✓ Registered</span>` : "")
             + (a.source === "bot" || a.source === "dusk"
               ? `<small class="help" style="margin:0">${a.source === "dusk" ? "Linked in Dusk" : "Linked via Discord bot"}</small>`
-              : `<button class="x-btn" onclick="unlinkAccount('${esc(a.tag)}')" title="Unlink this account">Unlink</button>`)}) + signupRow(a)).join("")
+              : `<button class="x-btn" onclick="unlinkAccount('${esc(a.tag)}')" title="Unlink this account">Unlink</button>`)
+            + (canCancel(a) ? `<button class="x-btn" onclick="cancelSignup('${esc(a.tag)}', '${esc(a.name)}')" title="Cancel this sign-up">Cancel sign-up</button>` : "")}) + signupRow(a)).join("")
       : '<p class="help">No accounts linked yet. Link one below.</p>';
+    $("joinNote").hidden = ME.inServer !== false;
+    if(ME.inServer === false) $("joinNote").innerHTML = joinNote();
   }
 }
 
@@ -686,7 +670,9 @@ function signupRow(a){
   const options = clanOptions(a.th);
   if(!options) return `<p class="help" style="margin:-2px 2px 10px">${noClan(a.th)}</p>`;
   return `<div class="signup"><select data-clan="${esc(a.tag)}" aria-label="CWL clan for ${esc(a.name)}">${options}</select>
-    <input type="number" min="0" max="400000" placeholder="War weight" value="${weightOf(a) || ""}" data-weight="${esc(a.tag)}" aria-label="War weight for ${esc(a.name)}">
+    ${weightLocked(a)
+      ? `<span class="help" style="margin:0;align-self:center">Weight ${fmt(weightOf(a))}${a.weightBy === "staff" ? " (set by staff)" : " (from Dusk)"}</span>`
+      : `<input type="number" min="0" max="400000" placeholder="War weight" value="${weightOf(a) || ""}" data-weight="${esc(a.tag)}" aria-label="War weight for ${esc(a.name)}">`}
     <button class="btn primary" onclick="discordRegister('${esc(a.tag)}', this)">Sign up</button></div>`;
 }
 
@@ -704,14 +690,24 @@ async function loadMe(){
 function setMsg(text, kind = ""){ $("msg").className = "msg" + (kind ? " " + kind : ""); $("msg").textContent = text; }
 
 async function discordRegister(tag, btn){
-  const w = document.querySelector(`[data-weight="${CSS.escape(tag)}"]`), clan = document.querySelector(`[data-clan="${CSS.escape(tag)}"]`).value;
+  const w = document.querySelector(`[data-weight="${CSS.escape(tag)}"]`) || {value:""}, clan = document.querySelector(`[data-clan="${CSS.escape(tag)}"]`).value;
   if(!clan) return setMsg("Pick a clan first.", "bad");
   btn.disabled = true; btn.textContent = "Saving…"; setMsg("");
   try{
-    const d = await api("/api/register", {method:"POST", body:JSON.stringify({tag, method:"discord", clan, weight:w.value})});
+    const d = await api("/api/register", {method:"POST", body:JSON.stringify({tag, clan, weight:w.value})});
     setMsg(`${d.name} (TH${d.th}) is signed up for ${d.clan}.`, "good");
     await Promise.all([loadMe(), loadSeason(), loadClans()]);
   }catch(e){ setMsg(e.message, "bad"); btn.disabled = false; btn.textContent = "Sign up"; if(e.code) loadSeason(); }
+}
+
+async function cancelSignup(tag, name){
+  if(!confirm(`Cancel the CWL sign-up for ${name}? Staff will be told.`)) return;
+  setMsg("");
+  try{
+    await api("/api/register?tag=" + encodeURIComponent(tag), {method:"DELETE"});
+    setMsg(`${name}'s sign-up is cancelled.`, "good");
+    await Promise.all([loadMe(), loadSeason(), loadClans()]);
+  }catch(e){ setMsg(e.message, "bad"); }
 }
 
 async function linkAccount(e){
@@ -746,53 +742,9 @@ async function signOut(){
   window.refreshAccount?.();
 }
 
-/* ================= GUEST ================= */
-let GUEST = null;
-
-async function guestFind(){
-  const tag = $("gTag").value.trim();
-  if(!tag){ setMsg("Enter your player tag first.", "bad"); return $("gTag").focus(); }
-  GUEST = null; $("gVerify").hidden = true; $("gPreview").hidden = true;
-  const btn = $("gFind"); btn.disabled = true; btn.textContent = "…"; setMsg("");
-  try{
-    const d = await api("/api/player?tag=" + encodeURIComponent(tag));
-    GUEST = d.player;
-    $("gPreview").innerHTML = playerCard({name:GUEST.name, tag:GUEST.tag, th:GUEST.townHall, clanName:GUEST.clan,
-      chips:statusChips("registration" in d ? d.registration : undefined, GUEST.clanTag)});
-    $("gPreview").hidden = false;
-    const options = clanOptions(GUEST.townHall), placed = d.registration && d.registration.assignedClan;
-    if(!isOpen()) return setMsg(OVER, "bad");
-    if(placed) return setMsg("This account is already signed up. Ask a leader if you need to change clans.");
-    if(!options) return setMsg(noClan(GUEST.townHall), "bad");
-    $("gClan").innerHTML = options; $("gVerify").hidden = false;
-    setTimeout(() => $("gToken").focus(), 0);
-  }catch(e){ setMsg(e.message, "bad"); }
-  finally{ btn.disabled = false; btn.textContent = "Find"; }
-}
-
-async function guestRegister(e){
-  e.preventDefault();
-  if(!GUEST) return guestFind();
-  const token = $("gToken").value.trim();
-  if(!token) return setMsg("Paste the in-game API token for this account.", "bad");
-  if(!$("gClan").value) return setMsg("Pick a clan first.", "bad");
-  const btn = $("gGo"); btn.disabled = true; btn.textContent = "Checking with Supercell…"; setMsg("");
-  try{
-    const d = await api("/api/register", {method:"POST", body:JSON.stringify({tag:GUEST.tag, method:"guest", apiToken:token, clan:$("gClan").value, weight:$("gWeight").value})});
-    setMsg(`${d.name} (TH${d.th}) is signed up for ${d.clan}.`, "good");
-    $("gVerify").hidden = true; loadSeason(); loadClans();
-  }catch(err){ setMsg(err.message, "bad"); if(err.code) loadSeason(); }
-  finally{ $("gToken").value = ""; btn.disabled = false; btn.textContent = "Register for CWL"; }
-}
-
-$("gTag").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); guestFind(); } });
-$("gTag").addEventListener("input", () => {
-  if(GUEST && normalizedTag($("gTag").value) !== GUEST.tag){ GUEST = null; $("gVerify").hidden = true; $("gPreview").hidden = true; }
-});
-
 /* ================= MODAL ================= */
 function showView(id){
-  ["vChoose","vGuest","vDiscord"].forEach(v => $(v).hidden = v !== id);
+  ["vChoose","vDiscord"].forEach(v => $(v).hidden = v !== id);
 }
 function openReg(){
   setMsg("");
@@ -800,7 +752,7 @@ function openReg(){
   $("ov").classList.add("open");
 }
 function closeReg(){
-  $("gToken").value = ""; $("lToken").value = "";
+  $("lToken").value = "";
   $("ov").classList.remove("open");
   if(location.hash === "#register") history.replaceState({}, "", location.pathname + location.search);
 }
@@ -815,7 +767,7 @@ async function start(){
   if(connected || authError || location.hash === "#register"){
     openReg();
     const errors = {
-      discord_not_configured:"Discord sign-in isn't set up yet. You can register as a guest.",
+      discord_not_configured:"Discord sign-in isn't set up yet. Please try again later.",
       discord_cancelled:"Discord sign-in was cancelled.",
       discord_state:"Discord sign-in expired. Please try again.",
       discord_issuer:"Discord sign-in could not be confirmed. Please try again.",
@@ -825,7 +777,7 @@ async function start(){
     };
     if(authError) setMsg(errors[authError] || "Discord sign-in failed. Please try again.", "bad");
     else if(connected && ME.user) setMsg(ME.accounts.length ? (isOpen() ? "Signed in. Pick a clan for each account." : "Signed in.") : "Signed in. Link your first account below.", "good");
-    else if(connected) setMsg("Discord sign-in could not be confirmed. Please try again or register as a guest.", "bad");
+    else if(connected) setMsg("Discord sign-in could not be confirmed. Please try again.", "bad");
     if(connected || authError) history.replaceState({}, "", location.pathname + "#register");
   }
 }

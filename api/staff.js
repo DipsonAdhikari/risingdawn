@@ -13,6 +13,7 @@
 //   POST { action: "reset", mode: "assignments" | "all", confirm }
 //   POST { action: "season-save", season, closeAt, joinBy, spinAt, clans, publish, fresh }
 //   POST { action: "season-state", closed | spun, message }   close / reopen sign-ups, confirm the spin
+//   POST { action: "season-limits", visitor, guest }   places for visitors / guests this season (null = no limit)
 //   POST { action: "clan-lookup", tag }
 //   POST { action: "rotations-save", rotations: [{ clan, size, players }] }
 //   POST { action: "sheet", url }              download a shared Google Sheet so the browser can read it
@@ -24,6 +25,7 @@ const {
   appendCookies, createStaffCookie, readStaffCookie, clearStaffCookie, readSession, staffDiscordIds,
 } = require("./_lib/auth");
 const { duskStaffRole } = require("./_lib/links");
+const { tellPlaced, tierOf } = require("./_lib/cwl-people");
 
 const MAX_FAILED = 8;          // failed password attempts per IP...
 const LOCK_MINUTES = 15;       // ...within this window lock the login
@@ -92,9 +94,9 @@ async function importEntries(body, CLANS) {
           if (!p) return results.push({ tag: e.tag, ok: false, error: "Not found in game" });
           // Only send values the pasted line contains, so re-importing never blanks existing data.
           const row = { player_tag: e.tag, name: p.name, town_hall: p.townHallLevel };
-          if (e.weight) row.weight = e.weight;
+          if (e.weight) { row.weight = e.weight; row.weight_source = "staff"; }
           if (e.discord) row.discord = e.discord;
-          if (!existing.has(e.tag)) row.auth_method = "staff";
+          if (!existing.has(e.tag)) { row.auth_method = "staff"; row.tier = tierOf(p, null); }
           if (clan) row.assigned_clan = clan; // otherwise keep any existing assignment
           rows.push(row);
           results.push({ tag: e.tag, ok: true, name: p.name, th: p.townHallLevel });
@@ -310,6 +312,21 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true });
     }
 
+    if (action === "season-limits") {
+      const season = await currentSeason();
+      if (!season) return res.status(400).json({ error: "Publish a season first." });
+      const limit = (v, who) => {
+        if (v === null || v === undefined || v === "") return null;
+        const n = Number(v);
+        if (!Number.isInteger(n) || n < 0 || n > 500) throw new BadInput(`The limit for ${who} must be a whole number from 0 to 500, or empty for no limit.`);
+        return n;
+      };
+      const patch = { visitor_limit: limit(body.visitor, "visitors"), guest_limit: limit(body.guest, "guests"), updated_at: new Date().toISOString() };
+      await db(`cwl_seasons?id=eq.${enc(season.id)}`, { method: "PATCH", body: patch, prefer: "return=minimal" });
+      await log(req, staff.name, "season_limits", { id: season.id, visitor: patch.visitor_limit, guest: patch.guest_limit });
+      return res.status(200).json({ ok: true });
+    }
+
     if (action === "rotations-save") {
       const season = await currentSeason();
       if (!season) return res.status(400).json({ error: "Publish a season first." });
@@ -326,8 +343,13 @@ module.exports = async (req, res) => {
       const clan = body.clan || null;
       if (!tags.length) return res.status(400).json({ error: "No players selected." });
       if (clan && !(await clanList()).some((c) => c.tag === clan)) return res.status(400).json({ error: "Unknown clan." });
+      const before = clan ? await db(`registrations?player_tag=${inList(tags)}&select=player_tag,name,discord_id,assigned_clan`) : [];
       await db(`registrations?player_tag=${inList(tags)}`, { method: "PATCH", body: { assigned_clan: clan }, prefer: "return=minimal" });
       await log(req, staff.name, clan ? "assign" : "unassign", { tags, clan });
+      // Tell the players who were placed or moved ("you're in <clan>").
+      const season = clan ? await currentSeason() : null;
+      const target = season && season.clans.find((c) => c.tag === clan);
+      if (target && !season.spun_at) await tellPlaced(before.filter((r) => r.assigned_clan !== clan), target, season).catch((e) => console.error("placed alerts:", e.message));
       return res.status(200).json({ ok: true, count: tags.length });
     }
 
@@ -339,6 +361,7 @@ module.exports = async (req, res) => {
         const w = Number(body.weight === "" ? 0 : body.weight);
         if (!Number.isFinite(w) || w < 0 || w > 400000) return res.status(400).json({ error: "Weight must be 0 to 400000." });
         patch.weight = Math.round(w);
+        patch.weight_source = "staff"; // kept from now on, even when the member signs up again
       }
       if (body.discord !== undefined) patch.discord = String(body.discord || "").trim().slice(0, 64) || null;
       if (!Object.keys(patch).length) return res.status(400).json({ error: "Nothing to update." });

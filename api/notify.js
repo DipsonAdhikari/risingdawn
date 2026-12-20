@@ -10,13 +10,26 @@
 const crypto = require("node:crypto");
 const { db } = require("./_lib/db");
 const { coc, normTag, validTag, enc } = require("./_lib/coc");
-const { readSession, constantTimeEqual, staffDiscordIds } = require("./_lib/auth");
+const { readSession, constantTimeEqual } = require("./_lib/auth");
 const { linksFor, linkFor } = require("./_lib/links");
 const { parseVillage, VillageError } = require("./_lib/village");
 const { pushReady, dmReady, validSubscription, deliver, staffWebhook, sendToStaffChannel } = require("./_lib/push");
 const { scanWars, pool } = require("./_lib/wars");
 const { currentSeason, takenSpots, shortAlert } = require("./_lib/season");
 const { thisWeek, queueReminders, reminderBody, saveStartingPoints, settingFor, isReminder } = require("./_lib/events");
+const { staffRecipients, queueJoinReminders } = require("./_lib/cwl-people");
+
+// CWL messages to players ("you're placed", "join your clan") have no on/off switch: anyone
+// who turned on notifications on this device gets them.
+const isCwl = (kind) => kind === "cwl_placed" || kind === "cwl_join";
+
+// The "join your clan" reminder is only sent if the account is still placed and not in its clan yet.
+async function stillNeedsToJoin(row) {
+  const [reg] = await db(`registrations?player_tag=eq.${enc(row.player_tag)}&select=assigned_clan`);
+  if (!reg || !reg.assigned_clan) return false;
+  const p = await coc(`/players/${enc(row.player_tag)}`).catch(() => null);
+  return !(p && p.clan && p.clan.tag === reg.assigned_clan);
+}
 
 const MAX_DEVICES = 10;
 const SWITCHES = ["war", "raid", "games", "upgrades", "dm"];
@@ -90,7 +103,7 @@ async function queueStaffAlerts() {
   const season = await currentSeason();
   const alert = season && shortAlert(season, await takenSpots());
   if (!alert) return;
-  const rows = [...staffDiscordIds(), ...(staffWebhook() ? [CHANNEL] : [])].map((id) => ({
+  const rows = [...(await staffRecipients()), ...(staffWebhook() ? [CHANNEL] : [])].map((id) => ({
     id: `${STAFF}|${id}|${alert.key}`, discord_id: id, kind: STAFF, player_tag: null, title: alert.title, body: alert.body, url: "/staff",
     due_at: new Date().toISOString(), expires_at: alert.expiresAt,
   }));
@@ -122,7 +135,9 @@ async function sendDue() {
     if (!rows || !rows.length) return;
     const id = rows[0].discord_id, s = settings.find((x) => x.discord_id === id);
     const forStaff = rows[0].kind === STAFF; // goes to all staff, so it has no on/off switch
-    if (!forStaff && (!s || !s[settingFor(rows[0].kind)])) return; // turned off since
+    const cwl = isCwl(rows[0].kind);
+    if (!forStaff && !cwl && (!s || !s[settingFor(rows[0].kind)])) return; // turned off since
+    if (rows[0].kind === "cwl_join" && !(await stillNeedsToJoin(rows[0]).catch(() => true))) return; // already joined
     const tryLater = () => db(`notify_queue?id=${inList(rows.map((r) => r.id))}`, { method: "PATCH", body: { sent_at: null, attempts: rows[0].attempts + 1 }, prefer: "return=minimal" });
     if (isReminder(rows[0].kind)) {
       try {
@@ -135,7 +150,7 @@ async function sendDue() {
     }
     if (!rows[0].body) return; // nothing left to do, so no reminder
     const result = id === CHANNEL ? await sendToStaffChannel(messageFor(rows))
-      : await deliver({ discordId: id, subs: subs.filter((x) => x.discord_id === id), dm: forStaff || s.dm }, messageFor(rows));
+      : await deliver({ discordId: id, subs: subs.filter((x) => x.discord_id === id), dm: forStaff || !!(s && s.dm) }, messageFor(rows));
     sent += result.sent ? 1 : 0;
     if (result.retry) await tryLater();
   });
@@ -150,6 +165,7 @@ async function tick(now = new Date()) {
   if (halfHour || soon.length) await scanWars().catch((e) => console.error("war scan:", e.message));
   if (halfHour) await queueReminders().catch((e) => console.error("reminders:", e.message));
   await queueStaffAlerts().catch((e) => console.error("staff alerts:", e.message));
+  if (halfHour) await queueJoinReminders(await currentSeason()).catch((e) => console.error("cwl join reminders:", e.message));
   const sent = await sendDue();
   if (now.getUTCMinutes() % 10 < 2) await saveStartingPoints().catch((e) => console.error("clan games totals:", e.message));
   if (now.getUTCHours() === 4 && now.getUTCMinutes() < 2) {

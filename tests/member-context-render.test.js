@@ -38,7 +38,7 @@ test("loadMe discards deferred responses after logout and overlapping refreshes"
   const source = html.slice(start, end);
   const createLoadMe = context => new vm.Script(`(function(){${source}; return loadMe;})()`).runInNewContext(context);
   const signOutStart = html.indexOf("async function signOut(){");
-  const signOutEnd = html.indexOf("\n/* ================= GUEST", signOutStart);
+  const signOutEnd = html.indexOf("\n/* ================= MODAL", signOutStart);
   assert.ok(signOutStart >= 0 && signOutEnd > signOutStart, "signOut handler is present");
   const signOutSource = html.slice(signOutStart, signOutEnd);
 
