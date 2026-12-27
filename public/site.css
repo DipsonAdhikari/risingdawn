@@ -26,12 +26,12 @@
 }
 html[data-theme="light"]{
   color-scheme:light;
-  --bg:#f6f0e7; --card:#fffdf9; --line:#e6d8c4;
+  --bg:#f5ede1; --card:#fffdf9; --line:#e3d2bb;
   --text:#24190f; --muted:#6c5d4c; --text2:#4b3d2e;
   --accent2:#b0530a; --accent-text:#c2570a;
   --green:#047857; --gold:#a16207; --red:#dc2626;
   --tint:120,80,30;
-  --bg-rgb:246,240,231;
+  --bg-rgb:245,237,225;
   --panel:#ffffff;
   --glass:rgba(255,252,247,.86);
   --glass2:rgba(255,253,249,.9);
@@ -46,6 +46,14 @@ html[data-theme="light"]{
 }
 /* Bright gold and orange stay bright where they are a background behind dark text. */
 html[data-theme="light"] .btn.primary{background:linear-gradient(180deg,#ffb25e,var(--accent))}
+/* Light mode: a warm sunrise glow instead of a flat page, and soft shadows so cards lift off it. */
+html[data-theme="light"] body{background:
+  radial-gradient(1100px 560px at 50% -8%,rgba(240,138,36,.30),transparent 70%),
+  radial-gradient(800px 700px at 105% 35%,rgba(245,192,74,.14),transparent 60%),
+  radial-gradient(800px 700px at -5% 75%,rgba(240,138,36,.10),transparent 60%),
+  linear-gradient(180deg,#f8efe1,#f3ebe0 40%,#f5ede1);background-color:var(--bg)}
+html[data-theme="light"] :is(.on-card,.stat,.tile,.clan,.cc,.cwl-state,.step,.rule,.portal,.gw-card,.gw-feature,.gw-how,.duo-card,.loot,.jump a,.panel,.cmd,.counts div,.perk,.join,.tier-head,.pcard,.season,.dates div){
+  box-shadow:0 1px 2px rgba(90,55,15,.06),0 10px 28px rgba(90,55,15,.08)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:90px}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg);min-height:100vh}

@@ -227,15 +227,13 @@
   .cc-league{color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
   .cc-badge{font-size:10px;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:3px 8px;color:var(--muted);white-space:nowrap}
   .cc-badge.on{color:var(--green);border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.08)}
-  .cc-kpis{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin:10px 0 8px;padding:8px 10px;border-radius:10px;background:rgba(var(--tint),.03);border:1px solid var(--line)}
-  .cc-kpis div{display:flex;justify-content:space-between;align-items:baseline;gap:6px;min-width:0;font-size:12px}
-  .cc-kpis span{color:var(--muted);white-space:nowrap}
-  .cc-kpis b{font-variant-numeric:tabular-nums;white-space:nowrap} .cc-kpis b small{color:var(--muted);font-size:11px;font-weight:600}
-  .cc-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:auto 0 5px} .cc-lbl b{color:var(--text)}
-  .cc-track{position:relative;height:6px;border-radius:99px;background:rgba(var(--tint),.06);overflow:hidden}
+  .cc-rules{display:flex;justify-content:space-between;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:10px 0 12px;padding:7px 10px;border-radius:10px;background:rgba(var(--tint),.035);font-size:12px;color:var(--muted)}
+  .cc-rules .cc-league{font-size:11px}
+  .cc-lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:auto 0 6px} .cc-lbl b{color:var(--text)}
+  .cc-track{position:relative;height:7px;border-radius:99px;background:rgba(var(--tint),.06);overflow:hidden}
   .cc-track i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
   .cc-track i.a{background:rgba(240,138,36,.45)} .cc-track i.j{background:linear-gradient(90deg,#16a34a,var(--green))}
-  .cc.skeleton .cc-kpis b,.cc.skeleton .cc-lbl{opacity:.35}
+  .cc.skeleton .cc-lbl{opacity:.35}
   .cc-more{text-align:center;margin-top:16px}
 
   /* ---------- portals ---------- */
@@ -363,4 +361,12 @@
   html[data-theme="light"] .lc-feature .gw-tag{background:var(--accent)}
   html[data-theme="light"] .duo-btn{background:linear-gradient(180deg,#ffd77a,#f5c04a)}
   html[data-theme="light"] .on-card.live{box-shadow:0 0 0 4px rgba(4,120,87,.06)}
-  html[data-theme="light"] .hero-bg{opacity:.16}
+  /* light hero: the picture in real color, fading into the page, with a soft glow behind the words */
+  html[data-theme="light"] .hero-bg{opacity:.85;filter:saturate(1.15) brightness(1.04)}
+  html[data-theme="light"] .hero-bg::after{background:
+    radial-gradient(46% 40% at 50% 44%,rgba(255,248,238,.88),rgba(255,248,238,.55) 60%,transparent 100%),
+    linear-gradient(180deg,rgba(255,236,210,.25),rgba(var(--bg-rgb),.15) 55%,rgba(var(--bg-rgb),1) 98%)}
+  html[data-theme="light"] .hero p.sub{color:#3a2c1e}
+  html[data-theme="light"] .hero .btn:not(.primary){background:rgba(255,253,249,.85);box-shadow:0 6px 18px rgba(90,55,15,.12)}
+  html[data-theme="light"] .hero h1{filter:drop-shadow(0 5px 0 rgba(140,62,6,.28))}
+  html[data-theme="light"] .join{background:radial-gradient(80% 120% at 50% 0%,rgba(240,138,36,.32),transparent 60%),var(--card)}

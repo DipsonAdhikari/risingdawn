@@ -15,7 +15,7 @@ window.BRAND = {
   bg: "#0d0a07",                // page background
   card: "#17120d",              // card background
   line: "#2e2418",              // borders
-  lightBg: "#f6f0e7"            // page background in light mode (browser bar color)
+  lightBg: "#f5ede1"            // page background in light mode (browser bar color)
 };
 
 (function () {

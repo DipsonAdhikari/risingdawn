@@ -152,16 +152,10 @@ function ccCard(c){
       <div class="cc-id">
         <h3><a href="${gameLink(c.tag)}" target="_blank" rel="noopener">${esc(c.name)}</a></h3>
         <div class="cc-meta"><span class="cc-tag">${esc(c.tag)}</span></div>
-        ${c.league || c.rules ? `<div class="cc-meta">${[c.league && `<span class="cc-league">${esc(c.league)}</span>`, c.rules && esc(ruleText(c.rules))].filter(Boolean).join(" · ")}</div>` : ""}
       </div>
       <span class="cc-badge${c.inCwl ? " on" : ""}">${c.inCwl ? "In CWL" : "Not in CWL"}</span>
     </div>
-    <div class="cc-kpis">
-      <div><span>In clan</span><b>${live ? esc(c.membersInClan) : "—"}<small>/50</small></b></div>
-      <div><span>CWL lineup</span><b>${c.lineupSize == null ? "—" : esc(c.lineupSize)}</b></div>
-      <div><span>Avg weight</span><b>${c.avgWeight ? fmt(c.avgWeight) : "—"}</b></div>
-      <div><span>Not registered</span><b>${live ? esc(c.unregistered) : "—"}</b></div>
-    </div>
+    ${c.league || c.rules ? `<div class="cc-rules">${c.league ? `<span class="cc-league">${esc(c.league)}</span>` : ""}${c.rules ? `<span>${esc(ruleText(c.rules))}</span>` : ""}</div>` : ""}
     <div class="cc-lbl"><span>Placed <b>${esc(c.assigned || 0)}</b> / ${esc(c.slots || 0)}</span><span>Joined <b style="color:var(--green)">${esc(c.joined || 0)}</b></span></div>
     <div class="cc-track"><i class="a" style="width:${pct(c.assigned || 0)}%"></i><i class="j" style="width:${pct(c.joined || 0)}%"></i></div>
   </article>`;
