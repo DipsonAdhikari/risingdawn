@@ -218,6 +218,51 @@
   .cwl li{display:flex;gap:10px;align-items:flex-start;color:#dccfbe;font-size:15px;text-align:left}
   .cwl li i{flex:none;font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1a0f03;font-weight:800;font-size:13px}
   .cwl .ctas{justify-content:flex-start}
+  /* Live CWL: banner in the hero, status and compact clan cards in the Lazy CWL section */
+  .cwl-live{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;margin:22px auto 0;padding:10px 12px 10px 16px;border-radius:16px;
+    background:rgba(23,18,13,.8);border:1px solid var(--line);backdrop-filter:blur(6px);color:var(--text);text-decoration:none;font-size:15px;max-width:100%}
+  .cwl-live.open{border-color:rgba(52,211,153,.55);box-shadow:0 0 0 4px rgba(52,211,153,.08)}
+  .cwl-live .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--muted);margin-right:8px;vertical-align:1px}
+  .cwl-live.open .dot{background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.35}}
+  @media (prefers-reduced-motion:reduce){ .cwl-live.open .dot{animation:none} }
+  .cwl-live b{font-weight:800} .cwl-live .cd{font-variant-numeric:tabular-nums;color:var(--accent2);font-weight:800;white-space:nowrap}
+  .cwl-live .go{white-space:nowrap}
+  .cwl-live .go{background:var(--accent);color:#1a0f03;font-weight:800;font-size:13px;padding:6px 12px;border-radius:10px}
+  .cwl-now{margin-top:22px}
+  .cwl-state{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 22px}
+  .cwl-state.open{border-color:rgba(52,211,153,.45)}
+  .cwl-state h3{margin:0;font-family:var(--display);font-weight:400;font-size:26px;letter-spacing:.02em}
+  .cwl-state p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  .cwl-dates{display:flex;gap:10px;flex-wrap:wrap}
+  .cwl-dates div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-width:120px}
+  .cwl-dates div.past{opacity:.45}
+  .cwl-dates dt{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .cwl-dates dd{margin:2px 0 0;font-weight:800;font-variant-numeric:tabular-nums}
+  .cwl-dates small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+  .cc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:14px;margin-top:14px}
+  .cc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;container:cc / inline-size;min-width:0}
+  .cc.on{border-color:rgba(52,211,153,.35)}
+  .cc-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .cc-id{display:flex;gap:12px;align-items:center;min-width:0}
+  .cc-id img{width:52px;height:52px;object-fit:contain;flex:none}
+  .cc-id h3{margin:0;font-family:var(--display);font-weight:400;font-size:22px;letter-spacing:.02em;overflow-wrap:anywhere}
+  .cc-id h3 a{color:inherit;text-decoration:none} .cc-id h3 a:hover{color:var(--accent2)}
+  .cc-tag{color:var(--muted);font-size:12px;font-family:ui-monospace,monospace}
+  .cc-league{color:var(--gold);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+  .cc-badge{flex:none;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:99px;padding:4px 10px;color:var(--muted);white-space:nowrap}
+  .cc-badge.on{color:var(--green);border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.08)}
+  .cc-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 12px}
+  @container cc (max-width:400px){ .cc-kpis{grid-template-columns:repeat(2,1fr)} }
+  .cc-kpis div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+  .cc-kpis b{display:block;font-size:17px} .cc-kpis b small{color:var(--muted);font-size:12px}
+  .cc-kpis span{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  .cc-lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px} .cc-lbl b{color:var(--text)}
+  .cc-track{position:relative;height:10px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+  .cc-track i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+  .cc-track i.a{background:rgba(240,138,36,.45)} .cc-track i.j{background:linear-gradient(90deg,#16a34a,var(--green))}
+  .cc.skeleton .cc-kpis b,.cc.skeleton .cc-lbl{opacity:.35}
+  .cc-more{text-align:center;margin-top:16px}
 
   /* ---------- portals ---------- */
   .portals{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px}
@@ -292,6 +337,7 @@
       <a class="btn primary" data-discord href="#" target="_blank" rel="noopener">Join our Discord</a>
       <a class="btn" href="#clans">Explore our clans ↓</a>
     </div>
+    <a class="cwl-live" id="cwlLive" href="#cwl" hidden></a>
     <div class="stats">
       <div class="stat"><b id="sClans">8</b><span>FWA clans</span></div>
       <div class="stat"><b id="sMembers">—</b><span>Members</span></div>
@@ -434,15 +480,20 @@
         <h2 class="title">Lazy <span>CWL</span></h2>
         <p class="lead">Want League Medals without the stress? Each month we run relaxed Clan War League in separate satellite clans, so FWA wars in our main clans keep going. Register, get placed, and collect bonus medals.</p>
         <ul>
-          <li><i>1</i>Register your player tag on the CWL page.</li>
-          <li><i>2</i>A leader assigns you to a CWL clan.</li>
-          <li><i>3</i>Join it in game before the league starts and collect.</li>
+          <li><i>1</i>Sign in with Discord and link your account.</li>
+          <li><i>2</i>Pick a CWL clan that fits your Town Hall and war weight.</li>
+          <li><i>3</i>Join it in game before the spin and collect.</li>
         </ul>
         <div class="ctas">
           <a class="btn primary" href="/lazy-cwl#register">Register for CWL</a>
           <a class="btn" href="/lazy-cwl">See CWL clans</a>
         </div>
       </div>
+    </div>
+    <div class="cwl-now" id="cwlNow" hidden>
+      <div class="cwl-state" id="cwlState"></div>
+      <div class="cc-grid" id="cwlClans"></div>
+      <div class="cc-more"><a class="btn" href="/lazy-cwl">See every player on the CWL page →</a></div>
     </div>
   </div>
 </section>
@@ -584,6 +635,84 @@ fetch("/api/family")
   .then(r => r.ok ? r.json() : Promise.reject())
   .then(d => { if(d && Array.isArray(d.clans)) renderClans(d.clans); })
   .catch(() => renderClans(FAMILY_FALLBACK.map(c => ({...c, live: false}))));
+
+/* ================= LIVE CWL ================= */
+// The same data as the CWL page: /api/register (season, dates, spots) and /api/clans (live clan cards).
+const monthName = id => new Date(id + "-15T12:00").toLocaleString("en-US", {month:"long"});
+const shortDate = iso => new Date(iso).toLocaleString([], {weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"});
+const kk = n => `${Math.round(n / 1000)}k`;
+const ruleText = r => [`${r.size}v${r.size}`, r.minTh === r.maxTh ? `TH${r.minTh}` : r.minTh <= 1 ? `TH${r.maxTh} and below` : `TH${r.minTh}-${r.maxTh}`,
+  r.minWeight && r.maxWeight ? `${kk(r.minWeight)}-${kk(r.maxWeight)}` : r.minWeight ? `${kk(r.minWeight)}+` : r.maxWeight ? `up to ${kk(r.maxWeight)}` : ""].filter(Boolean).join(" · ");
+// "2d 4h 10m", or with seconds in the last day. Elements with data-until tick every second.
+function countdown(iso){
+  let s = Math.max(0, Math.floor((Date.parse(iso) - Date.now()) / 1000));
+  const d = Math.floor(s / 86400); s %= 86400; const h = Math.floor(s / 3600); s %= 3600; const m = Math.floor(s / 60); s %= 60;
+  return d ? `${d}d ${h}h ${m}m` : h ? `${h}h ${m}m ${s}s` : `${m}m ${s}s`;
+}
+const until = iso => `<span class="cd" data-until="${esc(iso)}">${countdown(iso)}</span>`;
+let CWL = null, reloadAt = 0;
+setInterval(() => {
+  document.querySelectorAll("[data-until]").forEach(el => { el.textContent = countdown(el.dataset.until); });
+  // A deadline just passed: ask again (once) so the page moves to the next step.
+  const next = CWL && [CWL.closeAt, CWL.joinBy, CWL.spinAt].map(Date.parse).find(t => t > reloadAt && t <= Date.now());
+  if(next){ reloadAt = next; setTimeout(loadCwl, 3000); }
+}, 1000);
+
+function cwlLine(s){
+  const m = monthName(s.id), left = (s.clans || []).reduce((a, c) => a + Math.max(0, c.max - c.taken), 0), spinSoon = Date.parse(s.spinAt) > Date.now();
+  if(s.state === "open") return {cls:"open", title:`${m} CWL sign-ups are open`, sub:`${left} spot${left === 1 ? "" : "s"} left`, html:`<b>${m} CWL sign-ups are open</b> · closes in ${until(s.closeAt)}`, go:"Sign up"};
+  if(s.state === "full") return {title:`${m} CWL is full`, sub:"Every clan is full. Signed up? Join your CWL clan in time.", html:`<b>${m} CWL is full</b>${spinSoon ? ` · spin in ${until(s.spinAt)}` : ""}`, go:"Your accounts"};
+  if(s.state === "closed") return {title:`${m} CWL sign-ups are closed`, sub:"Signed up? Join your CWL clan before the spin.", html:`<b>${m} CWL sign-ups are closed</b>${spinSoon ? ` · spin in ${until(s.spinAt)}` : ""}`, go:"Your accounts"};
+  if(s.state === "spun") return {title:`${m} CWL is on!`, sub:"All clans have spun. The rotations are on the CWL page.", html:`<b>${m} CWL is on!</b> · see the rotations`, go:"Rotations"};
+  return null;
+}
+
+function ccCard(c){
+  const slots = c.slots || 1, pct = n => Math.min(100, Math.round(n / slots * 100)), live = c.membersInClan !== undefined;
+  return `<article class="cc${c.inCwl ? " on" : ""}${live ? "" : " skeleton"}">
+    <div class="cc-top">
+      <div class="cc-id">
+        ${c.badge ? `<img src="${esc(c.badge)}" alt="" loading="lazy">` : ""}
+        <div><h3><a href="${gameLink(c.tag)}" target="_blank" rel="noopener">${esc(c.name)}</a></h3>
+          <div class="cc-tag">${esc(c.tag)}</div>
+          ${c.league ? `<div class="cc-league">${esc(c.league)}</div>` : ""}
+          ${c.rules ? `<div class="cc-tag" style="margin-top:3px">${esc(ruleText(c.rules))}</div>` : ""}</div>
+      </div>
+      <span class="cc-badge${c.inCwl ? " on" : ""}">${c.inCwl ? "In CWL" : "Not in CWL"}</span>
+    </div>
+    <div class="cc-kpis">
+      <div><b>${live ? esc(c.membersInClan) : "—"}<small>/50</small></b><span>In clan</span></div>
+      <div><b>${c.lineupSize == null ? "—" : esc(c.lineupSize)}</b><span>CWL lineup</span></div>
+      <div><b>${c.avgWeight ? fmt(c.avgWeight) : "—"}</b><span>Avg weight</span></div>
+      <div><b>${live ? esc(c.unregistered) : "—"}</b><span>Not registered</span></div>
+    </div>
+    <div class="cc-lbl"><span>Placed <b>${esc(c.assigned || 0)}</b> / ${esc(c.slots || 0)}</span><span>Joined <b style="color:var(--green)">${esc(c.joined || 0)}</b></span></div>
+    <div class="cc-track"><i class="a" style="width:${pct(c.assigned || 0)}%"></i><i class="j" style="width:${pct(c.joined || 0)}%"></i></div>
+  </article>`;
+}
+
+async function loadCwl(){
+  let s;
+  try{ s = await (await fetch("/api/register", {cache:"no-store"})).json(); }catch{ return; }
+  CWL = s && s.state && s.state !== "none" ? s : null;
+  const line = CWL && cwlLine(CWL);
+  $("cwlLive").hidden = $("cwlNow").hidden = !line;
+  if(!line) return;
+  const href = CWL.state === "open" ? "/lazy-cwl#register" : CWL.state === "spun" ? "/lazy-cwl#rotations" : "/lazy-cwl#status";
+  $("cwlLive").className = "cwl-live" + (line.cls ? " " + line.cls : "");
+  $("cwlLive").href = href;
+  $("cwlLive").innerHTML = `<span><span class="dot"></span>${line.html}</span><span class="go">${line.go} →</span>`;
+  const dates = CWL.state === "spun" ? [] : [["Sign-ups close", CWL.closeAt], ["Join clan by", CWL.joinBy], ["CWL spin", CWL.spinAt]];
+  $("cwlState").className = "cwl-state" + (line.cls ? " " + line.cls : "");
+  $("cwlState").innerHTML = `<div><h3>${esc(line.title)}</h3><p>${esc(line.sub)}</p></div>
+    ${dates.length ? `<dl class="cwl-dates">${dates.map(([n, d]) => { const past = Date.parse(d) <= Date.now(); return `<div class="${past ? "past" : ""}"><dt>${n}</dt><dd>${past ? "Done" : until(d)}<small>${esc(shortDate(d))}</small></dd></div>`; }).join("")}</dl>` : ""}
+    <a class="btn primary" href="${href}">${esc(line.go)}</a>`;
+  // Clan cards: the season's clans right away, then the live numbers.
+  if(!$("cwlClans").children.length) $("cwlClans").innerHTML = (CWL.clans || []).map(c => ccCard({name:c.name, tag:c.tag, slots:c.max, assigned:c.taken,
+    rules:{size:c.size, minTh:c.minTh, maxTh:c.maxTh, minWeight:c.minWeight, maxWeight:c.maxWeight}})).join("");
+  fetch("/api/clans").then(r => r.ok ? r.json() : Promise.reject()).then(d => { if(d && Array.isArray(d.clans)) $("cwlClans").innerHTML = d.clans.map(ccCard).join(""); }).catch(() => {});
+}
+loadCwl();
 
 // Copy clan tag
 let toastTimer;
