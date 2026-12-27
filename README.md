@@ -102,6 +102,8 @@ Clan members can always sign up. In **Season** (while sign-ups run) staff set ho
 
 **Player reminders.** When staff place or move a player, the player gets "you're in <clan>". 24 hours before "join by", every placed player who hasn't joined their clan yet gets a reminder (checked again when it is sent). These go to devices with notifications turned on, and by DM if the player turned DMs on.
 
+**CWL spin tracker.** From a day before to a day after the spin date, the timer asks the Clash API every 2 minutes whether each CWL clan has matched into its CWL group (`/clans/{tag}/currentwar/leaguegroup`, only this season's group counts). The first time a clan shows up matched, its CWL roster is saved in `cwl_seasons.spin`, so players leaving afterwards change nothing. Season shows a "CWL spin" box per clan: matched or not, the league (for example Unranked → Champion League II), and who signed up and made it in, who signed up but missed the spin (and whose roster they ended up in), and who is in the roster without signing up. A rotation is made straight away from the signed-up players who made it in, staff get an alert, and from then on the Rotations tab only uses those players. "Check now" runs the same check at any time. The clan's war log must be public. The Clash API doesn't say when a clan is searching, only when it has matched. Code: `api/_lib/spin.js`; tests: `tests/cwl-spin.test.js`.
+
 A clan with no more than 15 (or 30) players gets no rotation, because everyone plays every day.
 
 Everyone can play at least 6 days with up to 17 players in a 15v15 clan or 35 in a 30v30 clan. With more than that, edit the "at least six days" line in the message. A season disappears from the site on the 12th of its month.

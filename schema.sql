@@ -227,3 +227,8 @@ do $$ begin
     grant execute on function cwl_signup2(jsonb, text, int, text[], int) to service_role;
   end if;
 end $$;
+
+-- ---------- CWL spin tracker (December 2026) ----------
+-- Per CWL clan (keyed by clan tag): whether it has matched, its CWL roster saved at that moment,
+-- and its CWL league. Filled by the timer around the spin date; see api/_lib/spin.js.
+alter table cwl_seasons add column if not exists spin jsonb not null default '{}'::jsonb;

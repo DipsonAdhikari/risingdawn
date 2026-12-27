@@ -18,6 +18,7 @@ const { scanWars, pool } = require("./_lib/wars");
 const { currentSeason, takenSpots, shortAlert } = require("./_lib/season");
 const { thisWeek, queueReminders, reminderBody, saveStartingPoints, settingFor, isReminder } = require("./_lib/events");
 const { staffRecipients, queueJoinReminders } = require("./_lib/cwl-people");
+const { checkSpin } = require("./_lib/spin");
 
 // CWL messages to players ("you're placed", "join your clan") have no on/off switch: anyone
 // who turned on notifications on this device gets them.
@@ -166,6 +167,8 @@ async function tick(now = new Date()) {
   if (halfHour) await queueReminders().catch((e) => console.error("reminders:", e.message));
   await queueStaffAlerts().catch((e) => console.error("staff alerts:", e.message));
   if (halfHour) await queueJoinReminders(await currentSeason()).catch((e) => console.error("cwl join reminders:", e.message));
+  // Around the CWL spin (a day either side), every run: has each clan matched yet? (see _lib/spin.js)
+  await checkSpin(await currentSeason(), { now: +now }).catch((e) => console.error("cwl spin:", e.message));
   const sent = await sendDue();
   if (now.getUTCMinutes() % 10 < 2) await saveStartingPoints().catch((e) => console.error("clan games totals:", e.message));
   if (now.getUTCHours() === 4 && now.getUTCMinutes() < 2) {

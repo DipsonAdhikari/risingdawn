@@ -13,6 +13,7 @@
 //   POST { action: "reset", mode: "assignments" | "all", confirm }
 //   POST { action: "season-save", season, closeAt, joinBy, spinAt, clans, publish, fresh }
 //   POST { action: "season-state", closed | spun, message }   close / reopen sign-ups, confirm the spin
+//   POST { action: "spin-check" }      check now which CWL clans have matched (normally the timer does it)
 //   POST { action: "season-limits", visitor, guest }   places for visitors / guests this season (null = no limit)
 //   POST { action: "clan-lookup", tag }
 //   POST { action: "rotations-save", rotations: [{ clan, size, players }] }
@@ -26,6 +27,7 @@ const {
 } = require("./_lib/auth");
 const { duskStaffRole } = require("./_lib/links");
 const { tellPlaced, tierOf } = require("./_lib/cwl-people");
+const { checkSpin } = require("./_lib/spin");
 
 const MAX_FAILED = 8;          // failed password attempts per IP...
 const LOCK_MINUTES = 15;       // ...within this window lock the login
@@ -310,6 +312,12 @@ module.exports = async (req, res) => {
       await db(`cwl_seasons?id=eq.${enc(season.id)}`, { method: "PATCH", body: patch, prefer: "return=minimal" });
       await log(req, staff.name, "season_state", { id: season.id, closed: body.closed, spun: body.spun });
       return res.status(200).json({ ok: true });
+    }
+
+    if (action === "spin-check") {
+      const season = await currentSeason();
+      if (!season) return res.status(400).json({ error: "Publish a season first." });
+      return res.status(200).json({ ok: true, spin: await checkSpin(season, { force: true }) });
     }
 
     if (action === "season-limits") {
