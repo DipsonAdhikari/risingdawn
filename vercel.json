@@ -1,6 +1,10 @@
 {
   "cleanUrls": true,
   "functions": { "api/notify.js": { "maxDuration": 60 } },
+  "redirects": [
+    { "source": "/guide", "destination": "/fwa#bases", "permanent": false },
+    { "source": "/giveaways", "destination": "/clans#giveaways", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/lazy-cwl", "destination": "/lazy-cwl.html" },
     { "source": "/cwl", "destination": "/lazy-cwl.html" },

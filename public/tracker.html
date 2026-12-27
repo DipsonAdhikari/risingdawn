@@ -23,7 +23,7 @@
   .sec{padding:90px 0 20px}
   .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2)}
   h2.title{font-family:var(--display);font-weight:400;font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:12px 0 12px;letter-spacing:.01em}
-  h2.title span{color:var(--accent)}
+  h2.title span{color:var(--accent-text)}
   .lead{color:var(--muted);font-size:17px;line-height:1.6;max-width:640px;margin:0}
   .center{text-align:center}
   .center .lead{margin:0 auto}
@@ -31,7 +31,7 @@
 
   .thero{text-align:center;padding:40px 0 6px}
   .thero h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,8vw,80px);line-height:1;margin:12px 0;letter-spacing:.02em}
-  .thero h1 span{background:linear-gradient(180deg,#fff3e0 10%,var(--accent2) 55%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .thero h1 span{background:var(--title-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
   .thero .lead{margin:0 auto}
   [hidden]{display:none!important}
   .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:18px;min-width:0}
@@ -44,26 +44,41 @@
   .gate .btn{margin-top:16px}
   .discord-btn{background:#5865f2!important;color:#fff!important;box-shadow:0 4px 0 #3c45a5!important}
 
-  /* alerts */
-  .switch{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;padding:14px 0;border-top:1px solid var(--line);cursor:pointer}
-  .switch:first-of-type{margin-top:12px}
-  .switch b{display:block;font-size:15px} .switch small{display:block;margin-top:2px;color:var(--muted);font-size:13px;line-height:1.45}
-  .switch input{appearance:none;flex:none;width:46px;height:26px;margin:2px 0 0;border-radius:99px;background:#3a2f22;position:relative;cursor:pointer;transition:background .15s}
+  /* alerts: one main switch, the separate alerts in a dropdown */
+  .two{align-items:start}
+  .a-head{display:flex;justify-content:space-between;align-items:center;gap:14px}
+  .switch{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+  .switch:first-child{border-top:0}
+  .switch b{display:block;font-size:14px} .switch small{display:block;margin-top:2px;color:var(--muted);font-size:12px;line-height:1.45}
+  .a-drop{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:rgba(var(--tint),.02)}
+  .a-drop > summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;list-style:none;font-size:14px;font-weight:700}
+  .a-drop > summary::-webkit-details-marker{display:none}
+  .a-drop > summary::after{content:"";width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .15s;flex:none}
+  .a-drop[open] > summary::after{transform:rotate(-135deg) translateY(-2px)}
+  .a-drop > summary span{margin-left:auto;color:var(--muted);font-weight:600;font-size:13px}
+  .a-drop > summary:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;border-radius:12px}
+  .a-list{padding:0 14px 4px}
+  .switch input{appearance:none;flex:none;width:46px;height:26px;margin:2px 0 0;border-radius:99px;background:var(--switch-off);position:relative;cursor:pointer;transition:background .15s}
   .switch input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
   .switch input:checked{background:var(--accent)} .switch input:checked::after{transform:translateX(20px)}
   .switch input:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
-  .switch input:disabled{opacity:.5}
+  .switch input:disabled,.tg:disabled{opacity:.5}
+  .tg{appearance:none;flex:none;width:52px;height:30px;margin:0;border-radius:99px;background:var(--switch-off);position:relative;cursor:pointer;transition:background .15s}
+  .tg::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+  .tg:checked{background:var(--accent)} .tg:checked::after{transform:translateX(22px)}
+  .tg:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
-  .tip{margin-top:12px!important;padding:11px 13px;border-radius:12px;background:rgba(245,192,74,.08);border:1px solid rgba(245,192,74,.35);color:#fde68a!important;font-size:13px!important}
-  .soon{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
-  .soon li{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.03);font-size:13px}
+  .tip{margin-top:12px!important;padding:11px 13px;border-radius:12px;background:rgba(245,192,74,.08);border:1px solid rgba(245,192,74,.35);color:var(--warn)!important;font-size:13px!important}
+  html[data-theme="light"] .tip{background:rgba(245,192,74,.16)}
+  .soon{list-style:none;margin:0;padding:0 10px 10px;display:grid;gap:6px}
+  .soon li{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;background:rgba(var(--tint),.03);font-size:13px}
   .soon span{color:var(--muted);flex:none;text-align:right}
 
   /* this week */
   .week{margin:30px 0 0} .week + .two{margin-top:18px}
   .events{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
   @media (max-width:760px){ .events{grid-template-columns:1fr} }
-  .ev{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);min-width:0}
+  .ev{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(var(--tint),.025);min-width:0}
   .ev .ico{font-size:26px;line-height:1;flex:none} .ev b{display:block;font-size:14px}
   .ev .cd{display:block;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:1px} .ev small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
   .ev.live{border-color:rgba(240,138,36,.55);background:rgba(240,138,36,.07)} .ev.live .cd{color:var(--accent2)}
@@ -79,9 +94,9 @@
 
   /* paste */
   .how{margin:12px 0 14px;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.7} .how b{color:var(--text)}
-  textarea{width:100%;min-height:110px;resize:vertical;font:13px ui-monospace,monospace;color:var(--text);background:#0b0805;border:1px solid var(--line);border-radius:12px;padding:12px}
+  textarea{width:100%;min-height:110px;resize:vertical;font:13px ui-monospace,monospace;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px}
   textarea:focus{outline:2px solid var(--accent);border-color:transparent}
-  .msg{min-height:20px;margin-top:10px!important;font-size:14px!important} .msg.good{color:var(--green)!important} .msg.bad{color:#fda4af!important}
+  .msg{min-height:20px;margin-top:10px!important;font-size:14px!important} .msg.good{color:var(--green)!important} .msg.bad{color:var(--bad)!important}
 
   /* villages */
   .vhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -92,12 +107,12 @@
   .grp{margin:20px 0 8px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent2)}
   .ups{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
   @media (max-width:340px){ .ups{grid-template-columns:1fr} }
-  .up{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);min-width:0}
+  .up{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(var(--tint),.025);min-width:0}
   .up img,.up .noimg{width:48px;height:48px;object-fit:contain;flex:none} .up .noimg{display:grid;place-items:center;font-size:26px}
   .up .i{flex:1;min-width:0} .up b{display:block;font-size:14px;overflow-wrap:anywhere}
   .up .left{font-size:13px;color:var(--gold);font-variant-numeric:tabular-nums} .up small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
   .up.done{border-color:rgba(52,211,153,.5)} .up.done .left{color:var(--green)}
-  .track{height:5px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:7px;overflow:hidden} .track i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  .track{height:5px;border-radius:99px;background:rgba(var(--tint),.08);margin-top:7px;overflow:hidden} .track i{display:block;height:100%;background:var(--accent);border-radius:99px}
   .up.done .track i{background:var(--green)}
 </style>
 </head>
@@ -112,9 +127,7 @@
     <nav class="site-nav" id="siteNav">
       <a href="/clans">Clans</a>
       <a href="/lazy-cwl">Lazy CWL</a>
-      <a href="/giveaways">Giveaways</a>
-      <a href="/fwa">What is FWA</a>
-      <a href="/guide">FWA Guide</a>
+      <a href="/fwa">FWA Guide</a>
       <a href="/tracker" class="active">Tracker</a>
       <a href="/commands">Commands</a>
     </nav>
@@ -131,7 +144,6 @@
 </header>
 
 <section class="thero"><div class="wrap">
-  <span class="eyebrow">For members</span>
   <h1>Village <span>Tracker</span></h1>
   <p class="lead">Your upgrades, wars, raid weekend and clan games in one place, with reminders before time runs out.</p>
 </div></section>
@@ -148,13 +160,20 @@
     </section>
     <div class="two">
       <section class="panel">
-        <h2>Alerts</h2>
-        <p id="devText"></p>
-        <label class="switch"><span><b>War alerts</b><small>When war starts and when 12 hours are left. Again at 3 hours if you still have attacks. CWL too.</small></span><input type="checkbox" role="switch" id="sWar"></label>
-        <label class="switch"><span><b>Raid weekend reminders</b><small>12 and 3 hours before it ends, only if you have attacks left.</small></span><input type="checkbox" role="switch" id="sRaid"></label>
-        <label class="switch"><span><b>Clan games reminder</b><small>24 hours before they end, only if you have under 4,000 points.</small></span><input type="checkbox" role="switch" id="sGames"></label>
-        <label class="switch"><span><b>Upgrade alerts</b><small>When an upgrade finishes in a village you've pasted below.</small></span><input type="checkbox" role="switch" id="sUpgrades"></label>
-        <label class="switch" id="dmRow" hidden><span><b>Discord messages</b><small>Also send alerts to your Discord DMs.</small></span><input type="checkbox" role="switch" id="sDm"></label>
+        <div class="a-head">
+          <div><h2>Alerts</h2><p id="devText"></p></div>
+          <input type="checkbox" role="switch" class="tg" id="sAll" aria-label="Alerts on or off">
+        </div>
+        <details class="a-drop" id="aPick">
+          <summary>Choose alerts <span id="aCount"></span></summary>
+          <div class="a-list">
+            <label class="switch"><span><b>War alerts</b><small>When war starts and when 12 hours are left. Again at 3 hours if you still have attacks. CWL too.</small></span><input type="checkbox" role="switch" id="sWar"></label>
+            <label class="switch"><span><b>Raid weekend reminders</b><small>12 and 3 hours before it ends, only if you have attacks left.</small></span><input type="checkbox" role="switch" id="sRaid"></label>
+            <label class="switch"><span><b>Clan games reminder</b><small>24 hours before they end, only if you have under 4,000 points.</small></span><input type="checkbox" role="switch" id="sGames"></label>
+            <label class="switch"><span><b>Upgrade alerts</b><small>When an upgrade finishes in a village you've pasted below.</small></span><input type="checkbox" role="switch" id="sUpgrades"></label>
+            <label class="switch" id="dmRow" hidden><span><b>Discord messages</b><small>Also send alerts to your Discord DMs.</small></span><input type="checkbox" role="switch" id="sDm"></label>
+          </div>
+        </details>
         <div class="row">
           <button class="btn primary" id="devOn" hidden>Turn on for this device</button>
           <button class="btn" id="test" hidden>Send a test</button>
@@ -162,7 +181,7 @@
         </div>
         <p class="tip" id="devTip" hidden></p>
         <p class="msg" id="aMsg" role="status"></p>
-        <div id="soonBox" hidden><h3 class="grp">Coming up</h3><ul class="soon" id="soon"></ul></div>
+        <details class="a-drop" id="soonBox" hidden><summary>Coming up <span id="soonN"></span></summary><ul class="soon" id="soon"></ul></details>
       </section>
 
       <section class="panel" id="paste">
@@ -175,7 +194,6 @@
       </section>
     </div>
     <div id="villages"></div>
-    <p class="tip">Used a potion, book or hammer, or started a new upgrade? Paste your village again so the times stay right.</p>
   </div>
 </main>
 
@@ -183,7 +201,7 @@
   <div class="f-top">
     <div class="f-brand"><img data-logo src="/logo.png" alt="">Rising Dawn</div>
     <nav class="f-links">
-      <a href="/clans">Clans</a><a href="/lazy-cwl">Lazy CWL</a><a href="/giveaways">Giveaways</a><a href="/fwa">What is FWA</a><a href="/guide">FWA Guide</a>
+      <a href="/clans">Clans</a><a href="/lazy-cwl">Lazy CWL</a><a href="/clans#giveaways">Giveaways</a><a href="/fwa">FWA Guide</a>
       <a href="/tracker">Tracker</a><a href="/commands">Commands</a><a data-discord href="#" target="_blank" rel="noopener">Discord</a><a href="/staff">Staff</a>
     </nav>
   </div>
@@ -195,6 +213,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let S = null, W = null, sub = null;
 const SWITCHES = {war:"sWar", raid:"sRaid", games:"sGames", upgrades:"sUpgrades", dm:"sDm"};
+const KINDS = ["war", "raid", "games", "upgrades"]; // what the main switch turns on and off (Discord DMs are a way to receive them, not an alert)
 const canPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
@@ -242,14 +261,16 @@ async function turnOnDevice(){
 function render(){
   for(const [k, id] of Object.entries(SWITCHES)) $(id).checked = S.settings[k];
   $("dmRow").hidden = !S.dm;
-  const on = deviceOn(), wants = ["war","raid","games","upgrades"].some(k => S.settings[k]);
+  const on = deviceOn(), count = KINDS.filter(k => S.settings[k]).length, wants = count > 0;
+  $("sAll").checked = wants;
+  $("aCount").textContent = count === KINDS.length ? "All on" : count ? `${count} of ${KINDS.length} on` : "All off";
   $("devText").textContent = on ? "Notifications are on for this device." : S.endpoints.length ? "Notifications are on for another device, but not this one." : S.settings.dm ? "Alerts go to your Discord DMs." : "Choose what you want to hear about.";
   $("devOn").hidden = on || !wants || !S.vapidKey || !canPush; $("devOff").hidden = !on; $("test").hidden = !(S.endpoints.length || S.settings.dm);
   const tip = !S.vapidKey && !S.dm ? "Alerts aren't switched on for the site yet. You can still track your upgrades." :
     !canPush && isIos ? "On iPhone: tap Share, then Add to Home Screen. Open Rising Dawn from your Home Screen and turn alerts on there." :
     !canPush ? "This browser can't show notifications. Open this page in Chrome, Edge, Firefox or Safari." : "";
   $("devTip").hidden = !tip; $("devTip").textContent = tip;
-  $("soonBox").hidden = !S.alerts.length;
+  $("soonBox").hidden = !S.alerts.length; $("soonN").textContent = S.alerts.length;
   $("soon").innerHTML = S.alerts.map(w => `<li><b>${esc(w.title)}</b><span>${esc(when(w.at))}</span></li>`).join("");
   $("linked").innerHTML = S.accounts.length
     ? `Works for your linked accounts: ${S.accounts.map(a => esc(a.name)).join(", ")}. <a href="/lazy-cwl#register">Link another</a>`
@@ -325,18 +346,20 @@ function renderVillages(){
 
 /* ---------- actions ---------- */
 async function toggle(key, input){
-  const value = input.checked; input.disabled = true; say("aMsg", value && key === "war" ? "Looking for your wars…" : "");
+  const value = input.checked, all = key === "all"; input.disabled = true; say("aMsg", value && (key === "war" || all) ? "Looking for your wars…" : "");
   try{
     // Turning an alert on needs somewhere to send it.
     if(value && key !== "dm" && !deviceOn() && !S.settings.dm && !S.endpoints.length) await turnOnDevice();
-    S = await api({action:"settings", [key]:value});
+    S = await api(all ? {action:"settings", ...Object.fromEntries(KINDS.map(k => [k, value]))} : {action:"settings", [key]:value});
     const hidden = S.privateLogs || [];
     if(hidden.length) say("aMsg", `${hidden.join(", ")} has a private war log, so its wars can't be seen. A leader can make it public in the clan settings.`, "bad");
+    else if(all) say("aMsg", value ? "All alerts are on. Open Choose alerts to turn some off." : "All alerts are off.", value ? "good" : "");
     else if(value) say("aMsg", key === "raid" ? "Raid weekend reminders are on." : key === "games" ? "Clan games reminder is on." : key === "war" ? (S.alerts.some(a => a.kind.startsWith("war")) ? "War alerts are on." : "War alerts are on. No upcoming war alerts right now, we'll keep checking.") : key === "dm" ? "Check your Discord DMs." : "Upgrade alerts are on.", "good");
   }catch(e){ say("aMsg", e.message, "bad"); }
   input.disabled = false; render();
 }
 for(const [k, id] of Object.entries(SWITCHES)) $(id).onchange = e => toggle(k, e.target);
+$("sAll").onchange = e => toggle("all", e.target);
 $("devOn").onclick = async () => { try{ await turnOnDevice(); say("aMsg", "Notifications are on for this device.", "good"); }catch(e){ say("aMsg", e.message, "bad"); } render(); };
 $("devOff").onclick = async () => {
   try{ const endpoint = sub.endpoint; S = await api({action:"unsubscribe", endpoint}); await sub.unsubscribe(); sub = null; say("aMsg", "Turned off on this device."); }

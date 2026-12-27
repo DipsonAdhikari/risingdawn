@@ -22,7 +22,7 @@
   .sec{padding:90px 0 20px}
   .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2)}
   h2.title{font-family:var(--display);font-weight:400;font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:12px 0 12px;letter-spacing:.01em}
-  h2.title span{color:var(--accent)}
+  h2.title span{color:var(--accent-text)}
   .lead{color:var(--muted);font-size:17px;line-height:1.6;max-width:640px;margin:0}
   .center{text-align:center}
   .center .lead{margin:0 auto}
@@ -31,7 +31,7 @@
   /* ---------- hero ---------- */
   .chero{text-align:center;padding:40px 0 6px}
   .chero h1{font-family:var(--display);font-weight:400;font-size:clamp(46px,8vw,84px);line-height:1;margin:12px 0 12px;letter-spacing:.02em}
-  .chero h1 span{background:linear-gradient(180deg,#fff3e0 10%,var(--accent2) 55%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .chero h1 span{background:var(--title-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
   .chero .lead{margin:0 auto}
   .counts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
   .counts div{min-width:120px;padding:12px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
@@ -40,20 +40,20 @@
 
   /* ---------- notice ---------- */
   .notice{max-width:760px;margin:26px auto 0;padding:12px 16px;border-radius:14px;font-size:14px;line-height:1.5;text-align:center;
-    background:rgba(245,192,74,.08);border:1px solid rgba(245,192,74,.4);color:#fde68a}
+    background:rgba(245,192,74,.08);border:1px solid rgba(245,192,74,.4);color:var(--warn)}
 
   /* ---------- toolbar ---------- */
   .tools{position:sticky;top:82px;z-index:10;margin:30px 0 8px;padding:10px;border-radius:18px;background:rgba(20,15,10,.82);border:1px solid var(--line);
     backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
   .search{position:relative}
   .search svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
-  .search input{width:100%;font:inherit;font-size:16px;color:var(--text);background:#0b0805;border:1px solid var(--line);border-radius:12px;padding:12px 44px 12px 42px}
+  .search input{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px 44px 12px 42px}
   .search input:focus{outline:2px solid var(--accent);border-color:transparent}
   .search kbd{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:12px ui-monospace,monospace;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:2px 7px}
   @media (hover:none){ .search kbd{display:none} .search input{padding-right:14px} }
   .chips{display:flex;gap:6px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
-  .chips button{flex:none;font:inherit;font-size:13px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:99px;padding:7px 13px;cursor:pointer}
+  .chips button{flex:none;font:inherit;font-size:13px;font-weight:700;color:var(--muted);background:rgba(var(--tint),.05);border:1px solid var(--line);border-radius:99px;padding:7px 13px;cursor:pointer}
   .chips button span{opacity:.6;margin-left:4px;font-weight:600}
   .chips button.on{color:#1a0f03;background:var(--accent);border-color:var(--accent)}
   .chips button.on span{opacity:.75}
@@ -70,14 +70,14 @@
   .cmd .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
   .cmd code.nm{font:700 15px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent2);word-break:break-word}
   .cmd code.nm i{font-style:normal;color:var(--muted)}
-  .copy{flex:none;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:9px;padding:5px 9px;cursor:pointer}
+  .copy{flex:none;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12px;font-weight:700;color:var(--muted);background:rgba(var(--tint),.05);border:1px solid var(--line);border-radius:9px;padding:5px 9px;cursor:pointer}
   .copy:hover{color:var(--text);border-color:var(--accent)}
   .copy svg{width:14px;height:14px}
   .copy.done{color:var(--green);border-color:var(--green)}
   .cmd p{margin:8px 0 0;color:var(--text);opacity:.85;font-size:14px;line-height:1.55}
-  .badge{display:inline-block;margin-left:8px;vertical-align:2px;font:800 10px/1 system-ui;letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:6px;color:#fecaca;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35)}
+  .badge{display:inline-block;margin-left:8px;vertical-align:2px;font:800 10px/1 system-ui;letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:6px;color:var(--bad2);background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.35)}
   .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-  .opt{font:12px ui-monospace,monospace;padding:4px 9px;border-radius:8px;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.03)}
+  .opt{font:12px ui-monospace,monospace;padding:4px 9px;border-radius:8px;border:1px solid var(--line);color:var(--muted);background:rgba(var(--tint),.03)}
   .opt.req{color:var(--text);border-color:rgba(240,138,36,.45);background:rgba(240,138,36,.08)}
   .opt.req::after{content:" *";color:var(--accent)}
   details{margin-top:10px}
@@ -86,7 +86,7 @@
   summary::before{content:"▸";transition:transform .15s}
   details[open] summary::before{transform:rotate(90deg)}
   .olist{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
-  .olist li{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:4px 12px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);font-size:13px;line-height:1.45}
+  .olist li{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:4px 12px;padding:8px 10px;border-radius:10px;background:rgba(var(--tint),.03);font-size:13px;line-height:1.45}
   .olist b{font:700 12px ui-monospace,monospace;color:var(--text)}
   .olist em{font-style:normal;display:block;color:var(--muted);font-size:11px}
   .olist span{color:var(--muted)}
@@ -111,9 +111,7 @@
     <nav class="site-nav" id="siteNav">
       <a href="/clans">Clans</a>
       <a href="/lazy-cwl">Lazy CWL</a>
-      <a href="/giveaways">Giveaways</a>
-      <a href="/fwa">What is FWA</a>
-      <a href="/guide">FWA Guide</a>
+      <a href="/fwa">FWA Guide</a>
       <a href="/tracker">Tracker</a>
       <a href="/commands" class="active">Commands</a>
     </nav>
@@ -131,7 +129,6 @@
 
 <section class="chero">
   <div class="wrap">
-    <span class="eyebrow">Discord bot</span>
     <h1>Dusk <span>Commands</span></h1>
     <p class="lead">Everything Dusk can do in the Rising Dawn Discord. Search for a command, see what it does, and copy it straight into Discord.</p>
     <div class="counts" id="counts" hidden>
@@ -162,7 +159,7 @@
   <div class="f-top">
     <div class="f-brand"><img data-logo src="/logo.png" alt="">Rising Dawn</div>
     <nav class="f-links">
-      <a href="/clans">Clans</a><a href="/lazy-cwl">Lazy CWL</a><a href="/giveaways">Giveaways</a><a href="/fwa">What is FWA</a><a href="/guide">FWA Guide</a>
+      <a href="/clans">Clans</a><a href="/lazy-cwl">Lazy CWL</a><a href="/clans#giveaways">Giveaways</a><a href="/fwa">FWA Guide</a>
       <a href="/tracker">Tracker</a><a href="/commands">Commands</a><a data-discord href="#" target="_blank" rel="noopener">Discord</a><a href="/staff">Staff</a>
     </nav>
   </div>

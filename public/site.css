@@ -6,7 +6,46 @@
   --text:#f6f1ea; --muted:#a89c8c; --green:#34d399; --gold:#f5c04a; --red:#f87171;
   --display:"Lilita One",system-ui,sans-serif;
   --wrap:1200px;
+  /* Theme colors. Dark is the default; html[data-theme="light"] below swaps them. */
+  color-scheme:dark;
+  --text2:#d6c9b8;              /* body text on cards, between --text and --muted */
+  --accent-text:var(--accent);  /* orange words in titles */
+  --tint:255,255,255;           /* faint overlays: rgba(var(--tint),.05) */
+  --bg-rgb:13,10,7;
+  --panel:#16110c;              /* menus, pop-ups, toasts */
+  --glass:rgba(20,15,10,.72);   /* header bar */
+  --glass2:rgba(23,18,13,.8);   /* cards over pictures */
+  --card-top:#1c150e;           /* top of card gradients */
+  --field:#0b0805;              /* text boxes */
+  --switch-off:#3a2f22;
+  --sunk:rgba(0,0,0,.3);
+  --warn:#fde68a; --bad:#fda4af; --bad2:#fecaca;
+  --shadow:rgba(0,0,0,.45);
+  --title-grad:linear-gradient(180deg,#fff3e0 10%,var(--accent2) 55%,var(--accent));
+  --banner:linear-gradient(180deg,#3a2810,#1c140b);
 }
+html[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f6f0e7; --card:#fffdf9; --line:#e6d8c4;
+  --text:#24190f; --muted:#6c5d4c; --text2:#4b3d2e;
+  --accent2:#b0530a; --accent-text:#c2570a;
+  --green:#047857; --gold:#a16207; --red:#dc2626;
+  --tint:120,80,30;
+  --bg-rgb:246,240,231;
+  --panel:#ffffff;
+  --glass:rgba(255,252,247,.86);
+  --glass2:rgba(255,253,249,.9);
+  --card-top:#fff6ea;
+  --field:#ffffff;
+  --switch-off:#d6c6af;
+  --sunk:rgba(120,80,30,.07);
+  --warn:#7c4a03; --bad:#be123c; --bad2:#b91c1c;
+  --shadow:rgba(90,60,20,.14);
+  --title-grad:linear-gradient(180deg,#f08a24 10%,#d4650b 55%,#a54806);
+  --banner:linear-gradient(180deg,#fde3b8,#fff4e2);
+}
+/* Bright gold and orange stay bright where they are a background behind dark text. */
+html[data-theme="light"] .btn.primary{background:linear-gradient(180deg,#ffb25e,var(--accent))}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:90px}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg);min-height:100vh}
@@ -17,35 +56,35 @@ img{max-width:100%}
 /* ---------- header ---------- */
 .site-header{position:sticky;top:0;z-index:20;padding:12px 16px}
 .site-header .bar-in{max-width:var(--wrap);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:8px 10px 8px 12px;background:rgba(20,15,10,.72);border:1px solid var(--line);border-radius:16px;
-  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  padding:8px 10px 8px 12px;background:var(--glass);border:1px solid var(--line);border-radius:16px;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 30px var(--shadow)}
 .brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex:0 1 auto;min-width:0}
 .brand img{flex:none}
-.brand img{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#1e1a0f;object-fit:cover}
+.brand img{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);object-fit:cover}
 .brand b{display:block;font-family:var(--display);font-weight:400;color:var(--accent);letter-spacing:.06em;font-size:19px;line-height:1;white-space:nowrap}
 .brand small{color:var(--muted);font-size:12px}
 .site-nav{display:flex;align-items:center;gap:4px}
 .site-nav a{text-decoration:none;font-weight:600;font-size:14px;color:var(--muted);padding:9px 12px;border-radius:10px;transition:color .15s,background .15s}
-.site-nav a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.site-nav a:hover{color:var(--text);background:rgba(var(--tint),.06)}
 .site-nav a.active{color:var(--accent2);background:rgba(240,138,36,.1)}
 .nav-cta{display:flex;gap:8px;align-items:center;flex:none}
 /* Header buttons all share the menu button's height so nothing pokes out of the bar. */
 .nav-cta .btn{height:42px;padding:0 16px;white-space:nowrap}
 .nav-cta .btn.primary{box-shadow:0 3px 0 #9a4f0c,0 6px 16px rgba(240,138,36,.22)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:11px;
-  background:rgba(255,255,255,.07);color:var(--text);transition:filter .15s,background .15s,transform .15s}
-.btn:hover{background:rgba(255,255,255,.12)}
+  background:rgba(var(--tint),.07);color:var(--text);transition:filter .15s,background .15s,transform .15s}
+.btn:hover{background:rgba(var(--tint),.12)}
 .btn.primary{background:linear-gradient(180deg,var(--accent2),var(--accent));color:#1a0f03;box-shadow:0 4px 0 #9a4f0c,0 8px 22px rgba(240,138,36,.25)}
 .btn.primary:hover{filter:brightness(1.07);transform:translateY(-1px)}
 .btn svg{width:17px;height:17px;flex:none}
-.menu-btn{display:none;width:42px;height:42px;border-radius:11px;background:rgba(255,255,255,.07);color:var(--text);place-items:center}
+.menu-btn{display:none;width:42px;height:42px;border-radius:11px;background:rgba(var(--tint),.07);color:var(--text);place-items:center}
 .menu-btn svg{width:22px;height:22px}
 
 /* Log in button and its panel (added by brand.js) */
 .acct{position:relative}
 .acct-name{max-width:120px;overflow:hidden;text-overflow:ellipsis}
 .acct-panel{position:absolute;right:0;top:calc(100% + 14px);width:min(290px,calc(100vw - 32px));padding:8px;z-index:30;
-  background:#16110c;border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 40px rgba(0,0,0,.5)}
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 40px var(--shadow)}
 .acct-panel[hidden]{display:none}
 .acct-panel a{display:block;padding:12px 14px;border-radius:10px;text-decoration:none}
 .acct-panel a:hover,.acct-panel a:focus-visible{background:rgba(240,138,36,.12)}
@@ -55,10 +94,16 @@ img{max-width:100%}
 .acct-out:hover{background:rgba(248,113,113,.1)}
 .site-nav .nav-sm{display:none}
 
-@media (max-width:1240px){
+/* Light / dark switch (added by brand.js): an icon in the header, a menu item on phones. */
+.theme-btn{width:42px;padding:0!important}
+.theme-btn svg{width:19px;height:19px}
+.site-nav button.nav-sm{background:none;text-align:left;font-weight:600;font-size:15px;color:var(--muted);padding:12px 14px;border-radius:10px}
+.site-nav button.nav-sm:hover{color:var(--text);background:rgba(var(--tint),.06)}
+
+@media (max-width:1080px){
   .menu-btn{display:grid}
   .site-nav{position:absolute;left:16px;right:16px;top:calc(100% - 4px);flex-direction:column;align-items:stretch;gap:2px;padding:8px;
-    background:#16110c;border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 40px rgba(0,0,0,.5);display:none}
+    background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 40px var(--shadow);display:none}
   .site-nav.open{display:flex}
   .site-nav a{padding:12px 14px;font-size:15px}
   .nav-cta .btn.hide-sm{display:none}
@@ -72,7 +117,7 @@ img{max-width:100%}
   .nav-cta{gap:6px}
   .nav-cta .btn{padding:0 12px}
   /* Discord moves into the menu to leave room for Log in. */
-  .nav-cta .btn[data-discord]{display:none}
+  .nav-cta .btn[data-discord],.nav-cta .theme-btn{display:none}
   .site-nav .nav-sm{display:block}
   .acct-name{max-width:84px}
   .acct{position:static}

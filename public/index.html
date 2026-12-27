@@ -26,9 +26,7 @@
     <nav class="site-nav" id="siteNav">
       <a href="/clans">Clans</a>
       <a href="/lazy-cwl">Lazy CWL</a>
-      <a href="/giveaways">Giveaways</a>
-      <a href="/fwa">What is FWA</a>
-      <a href="/guide">FWA Guide</a>
+      <a href="/fwa">FWA Guide</a>
       <a href="/tracker">Tracker</a>
       <a href="/commands">Commands</a>
     </nav>
@@ -72,7 +70,6 @@
 <section class="sec" id="clans">
   <div class="wrap">
     <div class="center">
-      <span class="eyebrow rv">The family</span>
       <h2 class="title rv">Our <span>clans</span></h2>
       <p class="lead rv">Eight official FWA clans with the same FWA rules. Tap a clan for its details.</p>
     </div>
@@ -85,7 +82,6 @@
 <section class="sec" id="cwl" hidden>
   <div class="wrap">
     <div class="center">
-      <span class="eyebrow rv">This month</span>
       <h2 class="title rv">Lazy <span>CWL</span></h2>
     </div>
     <div class="cwl-now" id="cwlNow">
@@ -102,7 +98,6 @@
     <div class="join rv" id="join">
       <img class="hero-char l" src="/img/heroes/grand-warden.png" alt="" loading="lazy">
       <img class="hero-char r" src="/img/heroes/royal-champion.png" alt="" loading="lazy">
-      <span class="eyebrow">Join the family</span>
       <h2 class="title">Clash with us <span>on Discord</span></h2>
       <p class="lead">Our Discord is full of active members who love Clash of Clans. If you're reading this, you'd fit right in. Join us for:</p>
       <div class="perks">
@@ -116,7 +111,7 @@
       <div class="join-steps">
         <span><i>1</i> Join our Discord</span>
         <span><i>2</i> Apply for a clan</span>
-        <a href="/guide#bases"><i>3</i> Set your FWA base</a>
+        <a href="/fwa#bases"><i>3</i> Set your FWA base</a>
         <span><i>4</i> Farm loot</span>
       </div>
       <a class="btn primary" style="font-size:17px;padding:15px 30px" data-discord href="#" target="_blank" rel="noopener">Join Rising Dawn on Discord</a>
@@ -129,7 +124,7 @@
   <div class="f-top">
     <div class="f-brand"><img data-logo src="/logo.png" alt="">Rising Dawn</div>
     <nav class="f-links">
-      <a href="/clans">Clans</a><a href="/lazy-cwl">Lazy CWL</a><a href="/giveaways">Giveaways</a><a href="/fwa">What is FWA</a><a href="/guide">FWA Guide</a>
+      <a href="/clans">Clans</a><a href="/lazy-cwl">Lazy CWL</a><a href="/clans#giveaways">Giveaways</a><a href="/fwa">FWA Guide</a>
       <a href="/tracker">Tracker</a><a href="/commands">Commands</a><a data-discord href="#" target="_blank" rel="noopener">Discord</a><a href="/staff">Staff</a>
     </nav>
   </div>
@@ -137,7 +132,7 @@
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>if(/^#(fwa|giveaways)$/.test(location.hash)) location.replace("/" + location.hash.slice(1));</script>
+<script>if(location.hash === "#fwa") location.replace("/fwa"); else if(location.hash === "#giveaways") location.replace("/clans#giveaways");</script>
 <script src="/home.js"></script>
 </body>
 </html>

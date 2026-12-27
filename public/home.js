@@ -1,4 +1,4 @@
-// Shared by the home page, /clans, /giveaways and /fwa. Each part only runs on pages that have its elements.
+// Shared by the home page, /clans and /fwa. Each part only runs on pages that have its elements.
 // Static fallback, used until /api/family answers (or if it fails).
 // Keep in sync with api/_lib/family.js.
 const FAMILY_FALLBACK = [
@@ -148,20 +148,19 @@ function ccCard(c){
   const slots = c.slots || 1, pct = n => Math.min(100, Math.round(n / slots * 100)), live = c.membersInClan !== undefined;
   return `<article class="cc${c.inCwl ? " on" : ""}${live ? "" : " skeleton"}">
     <div class="cc-top">
+      ${c.badge ? `<img src="${esc(c.badge)}" alt="" loading="lazy">` : "<span></span>"}
       <div class="cc-id">
-        ${c.badge ? `<img src="${esc(c.badge)}" alt="" loading="lazy">` : ""}
-        <div><h3><a href="${gameLink(c.tag)}" target="_blank" rel="noopener">${esc(c.name)}</a></h3>
-          <div class="cc-tag">${esc(c.tag)}</div>
-          ${c.league ? `<div class="cc-league">${esc(c.league)}</div>` : ""}
-          ${c.rules ? `<div class="cc-tag" style="margin-top:3px">${esc(ruleText(c.rules))}</div>` : ""}</div>
+        <h3><a href="${gameLink(c.tag)}" target="_blank" rel="noopener">${esc(c.name)}</a></h3>
+        <div class="cc-meta"><span class="cc-tag">${esc(c.tag)}</span></div>
+        ${c.league || c.rules ? `<div class="cc-meta">${[c.league && `<span class="cc-league">${esc(c.league)}</span>`, c.rules && esc(ruleText(c.rules))].filter(Boolean).join(" · ")}</div>` : ""}
       </div>
       <span class="cc-badge${c.inCwl ? " on" : ""}">${c.inCwl ? "In CWL" : "Not in CWL"}</span>
     </div>
     <div class="cc-kpis">
-      <div><b>${live ? esc(c.membersInClan) : "—"}<small>/50</small></b><span>In clan</span></div>
-      <div><b>${c.lineupSize == null ? "—" : esc(c.lineupSize)}</b><span>CWL lineup</span></div>
-      <div><b>${c.avgWeight ? fmt(c.avgWeight) : "—"}</b><span>Avg weight</span></div>
-      <div><b>${live ? esc(c.unregistered) : "—"}</b><span>Not registered</span></div>
+      <div><span>In clan</span><b>${live ? esc(c.membersInClan) : "—"}<small>/50</small></b></div>
+      <div><span>CWL lineup</span><b>${c.lineupSize == null ? "—" : esc(c.lineupSize)}</b></div>
+      <div><span>Avg weight</span><b>${c.avgWeight ? fmt(c.avgWeight) : "—"}</b></div>
+      <div><span>Not registered</span><b>${live ? esc(c.unregistered) : "—"}</b></div>
     </div>
     <div class="cc-lbl"><span>Placed <b>${esc(c.assigned || 0)}</b> / ${esc(c.slots || 0)}</span><span>Joined <b style="color:var(--green)">${esc(c.joined || 0)}</b></span></div>
     <div class="cc-track"><i class="a" style="width:${pct(c.assigned || 0)}%"></i><i class="j" style="width:${pct(c.joined || 0)}%"></i></div>
@@ -187,7 +186,8 @@ function onCard({live, icon, tag, title, text, cd, href, go, external}){
   </article>`;
 }
 function renderWhatsOn(){
-  if(!$("whatsOn")) return;
+  if(!$("whatsOn") && !$("onCwl") && !$("onGames")) return;
+  const onClans = !!$("onCwl");
   const now = Date.now(), g = gamesWindow(now), running = now >= g.start;
   const games = running
     ? onCard({live:true, icon:"/img/icons/gold-pass.png", tag:"Live now", title:"Clan Games & giveaway",
@@ -195,7 +195,7 @@ function renderWhatsOn(){
         cd:`<span class="on-cd">Ends in ${until(new Date(g.end).toISOString())}</span>`, href:"#", go:"Enter on Discord", external:true})
     : onCard({icon:"/img/icons/gold-pass.png", tag:"Coming up", title:`Clan Games · ${dayMonth(g.start)}–${dayMonth(g.end)}`,
         text:"Every month: 4,000 points in one of our clans gives you a chance to win a <b>Gold Pass</b>.",
-        cd:`<span class="on-cd">Starts in ${until(new Date(g.start).toISOString())}</span>`, href:"/giveaways", go:"How it works"});
+        cd:`<span class="on-cd">Starts in ${until(new Date(g.start).toISOString())}</span>`, href:"/clans#enter", go:"How to enter"});
   let cwlCard;
   const s = CWL;
   if(s && s.state === "open") cwlCard = onCard({live:true, icon:"/img/icons/trophy.png", tag:"Sign-ups open", title:`${monthName(s.id)} Lazy CWL`,
@@ -208,10 +208,13 @@ function renderWhatsOn(){
   else {
     const d = new Date(now), first = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1, 8);
     cwlCard = onCard({icon:"/img/icons/trophy.png", tag:"Coming up", title:`Lazy CWL · ${new Date(first).toLocaleDateString([], {month:"long"})}`,
-      text:"CWL starts on the 1st of every month. Sign-ups open about a week before.", cd:`<span class="on-cd">Starts in ${until(new Date(first).toISOString())}</span>`, href:"/lazy-cwl", go:"How it works"});
+      text:"CWL starts on the 1st of every month. Sign-ups open about a week before.", cd:`<span class="on-cd">Starts in ${until(new Date(first).toISOString())}</span>`,
+      href:onClans ? "/lazy-cwl" : "/clans#lazy-cwl", go:onClans ? "Lazy CWL page" : "How it works"});
   }
-  $("whatsOn").innerHTML = games + cwlCard;
-  window.BRAND && document.querySelectorAll("#whatsOn [data-discord]").forEach(a => { a.href = window.BRAND.discord; });
+  if($("whatsOn")) $("whatsOn").innerHTML = games + cwlCard;
+  if($("onCwl")) $("onCwl").innerHTML = cwlCard;
+  if($("onGames")) $("onGames").innerHTML = games;
+  window.BRAND && document.querySelectorAll(".on-card [data-discord]").forEach(a => { a.href = window.BRAND.discord; });
 }
 
 async function loadCwl(){
@@ -234,7 +237,7 @@ async function loadCwl(){
     rules:{size:c.size, minTh:c.minTh, maxTh:c.maxTh, minWeight:c.minWeight, maxWeight:c.maxWeight}})).join("");
   fetch("/api/clans").then(r => r.ok ? r.json() : Promise.reject()).then(d => { if(d && Array.isArray(d.clans)) $("cwlClans").innerHTML = d.clans.map(ccCard).join(""); }).catch(() => {});
 }
-if($("whatsOn") || $("cwl")){ renderWhatsOn(); loadCwl(); }
+if($("whatsOn") || $("cwl") || $("onCwl")){ renderWhatsOn(); loadCwl(); }
 
 // Copy clan tag
 let toastTimer;

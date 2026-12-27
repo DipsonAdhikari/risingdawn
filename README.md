@@ -44,13 +44,15 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 4. Deploy. The home page is at `/`, CWL registration at `/lazy-cwl`, staff panel at `/staff`.
 
 ## How it works
-- `/` (`public/index.html`): home page covering FWA, the family clans, giveaways, the Lazy CWL and Discord
+- `/` (`public/index.html`): home page: what's on now (Clan Games and its giveaway, CWL sign-ups), small clan tiles, the live CWL box with compact clan cards while a season is on, and Discord
+- `/clans` (`public/clans.html`): full clan cards, what Lazy CWL is and how it works, and the monthly giveaways with how to enter
+- `/fwa` (`public/fwa.html`): the FWA Guide: what FWA is, the FWA war base for each Town Hall (live from Dusk, with `BASE_IDS` in the page as the fallback), the clan rules and the FWA sites
 - `/commands` (`public/commands.html`): searchable list of Dusk bot commands; see "Dusk commands page" below
 - `/tracker` (`public/tracker.html`): upgrade tracker, war alerts and notification settings; see "Village tracker and alerts" below
-- `/guide` (`public/guide.html`): member guide with the FWA war base link for each Town Hall (live from Dusk, with `BASE_IDS` as the fallback) and the clan rules
 - `/api/family`: live level, members, Capital Hall and war wins for the family clans (cached 5 min); the page falls back to static names and badges if it fails
-- Pages: `/` home (what's on now: Clan Games and its giveaway, CWL sign-ups; small clan tiles; the live CWL box while a season is on), `/clans` (full clan cards), `/giveaways`, `/fwa` (what FWA is and the FWA sites), `/lazy-cwl`, `/guide`, `/tracker`, `/commands`. Home, clans, giveaways and FWA share `public/home.css` and `public/home.js`. Clan Games are taken as the 22nd to the 28th, 08:00 UTC, and CWL as starting on the 1st.
-- `public/site.css`: shared header, footer and theme; `public/brand.js`: name, Discord link and colors
+- Menu: Clans, Lazy CWL, FWA Guide, Tracker, Commands. Old `/guide` and `/giveaways` links redirect (see `vercel.json`) to `/fwa#bases` and `/clans#giveaways`. Home, clans and FWA share `public/home.css` and `public/home.js`. Clan Games are taken as the 22nd to the 28th, 08:00 UTC, and CWL as starting on the 1st.
+- `public/site.css`: shared header, footer and theme colors; `public/brand.js`: name, Discord link, colors and the light/dark switch
+- Light and dark mode: dark is the default. The switch (sun/moon in the header, "Light mode" in the phone menu) is remembered per browser (`rd-theme` in localStorage). Every color a page uses should come from the variables at the top of `site.css`, so light mode only has to change them there in `html[data-theme="light"]`.
 - `public/img/`: game art (Town Halls, heroes, icons) from the Clash of Clans Fandom wiki, and clan badges
 - `/api/player`: checks a player tag and returns the in-game name, Town Hall, clan and this month's CWL registration status
 - `/api/me`: the signed-in Discord user's linked accounts (GET), link an account with its in-game API token (POST), unlink (DELETE)
@@ -144,7 +146,7 @@ Don't change the VAPID keys later: every member would have to turn notifications
 - On iPhone, the member must first add the site to their Home Screen and open it from there.
 - Names, levels and upgrade times are in `api/_lib/gamedata.json`, made from [clashy.go](https://github.com/ClashKingInc/clashy.go) (MIT). Pictures in `public/img/game/` are from [ClashKing Assets](https://github.com/ClashKingInc/ClashKingAssets). After a big game update, new items still work but may show without a name or picture until these are refreshed.
 
-## Dusk API (`/commands` and the guide's bases)
+## Dusk API (`/commands` and the FWA Guide's bases)
 Both come from Dusk's API (`https://api.duskhq.xyz/api/v1`) through one function, `api/commands.js`, when these are set in Vercel:
 
 | Name | Value |
@@ -156,7 +158,7 @@ For local tests, put the same two lines in `.env` (ignored by Git).
 
 **Commands:** `/api/commands` reads `DUSK_API_URL/commands`. Dusk decides which commands exist, their options and who may use them; `public/data/commands.json` supplies the plain-language wording and our 15 groups. A command that isn't in our file yet joins the group of its siblings (same first word) with Dusk's wording, until someone adds a plain description to the file. The Ticket and Dusk Admin groups are hidden (tickets are still in pilot; the other is internal), and the "Unverified" permission label isn't shown. The endpoint can return Discord's own command list (`GET /applications/{id}/commands`, optionally with a `category` field on each command), or `{ "categories": [{ "name", "description", "commands": [{ "name", "description", "options", "permission" }] }] }`. Subcommands are listed separately, and commands with `default_member_permissions` are marked Staff. The result is cached for 10 minutes, and the last good copy is kept for a day if Dusk goes down.
 
-**FWA bases:** `/guide` asks `/api/commands?type=layouts`, which reads `DUSK_API_URL/fwa/layouts` and passes on only the `RISINGDAWN` base per Town Hall, and only real `link.clashofclans.com` layout links. When Dusk's staff update a base there, the guide's Copy base button follows within 10 minutes. If Dusk can't be reached, the page uses `BASE_IDS` in `public/guide.html`, so keep those roughly current.
+**FWA bases:** `/fwa` asks `/api/commands?type=layouts`, which reads `DUSK_API_URL/fwa/layouts` and passes on only the `RISINGDAWN` base per Town Hall, and only real `link.clashofclans.com` layout links. When Dusk's staff update a base there, the Copy base button follows within 10 minutes. If Dusk can't be reached, the page uses `BASE_IDS` in `public/fwa.html`, so keep those roughly current.
 
 Without `DUSK_API_URL`, the page shows `public/data/commands.json`, a plain-language version of Dusk's own `commands.md`. There is one command per line: edit the line when Dusk changes, and update the `updated` date at the top. The `permission` badge is only set where Dusk's docs say who can use a command. `/ticket` and `/dusk-admin` are left out on purpose (tickets aren't open to members yet, and the other is internal).
 

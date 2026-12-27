@@ -1,5 +1,5 @@
 // Dusk API for the site: the bot command list for /commands, and (with ?type=layouts) the
-// Rising Dawn FWA bases for the "Copy base" buttons on /guide. Both live in one function to
+// Rising Dawn FWA bases for the "Copy base" buttons on /fwa. Both live in one function to
 // stay under Vercel's function limit.
 //
 // When DUSK_API_URL is set, this reads `${DUSK_API_URL}/commands` (sending DUSK_API_KEY as a
