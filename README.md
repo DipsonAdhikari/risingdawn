@@ -49,6 +49,7 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 - `/tracker` (`public/tracker.html`): upgrade tracker, war alerts and notification settings; see "Village tracker and alerts" below
 - `/guide` (`public/guide.html`): member guide with the FWA war base link for each Town Hall (live from Dusk, with `BASE_IDS` as the fallback) and the clan rules
 - `/api/family`: live level, members, Capital Hall and war wins for the family clans (cached 5 min); the page falls back to static names and badges if it fails
+- Pages: `/` home (what's on now: Clan Games and its giveaway, CWL sign-ups; small clan tiles; the live CWL box while a season is on), `/clans` (full clan cards), `/giveaways`, `/fwa` (what FWA is and the FWA sites), `/lazy-cwl`, `/guide`, `/tracker`, `/commands`. Home, clans, giveaways and FWA share `public/home.css` and `public/home.js`. Clan Games are taken as the 22nd to the 28th, 08:00 UTC, and CWL as starting on the 1st.
 - `public/site.css`: shared header, footer and theme; `public/brand.js`: name, Discord link and colors
 - `public/img/`: game art (Town Halls, heroes, icons) from the Clash of Clans Fandom wiki, and clan badges
 - `/api/player`: checks a player tag and returns the in-game name, Town Hall, clan and this month's CWL registration status
