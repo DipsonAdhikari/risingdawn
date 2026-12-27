@@ -51,8 +51,7 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 - `/tracker` (`public/tracker.html`): upgrade tracker, war alerts and notification settings; see "Village tracker and alerts" below
 - `/api/family`: live level, members, Capital Hall and war wins for the family clans (cached 5 min); the page falls back to static names and badges if it fails
 - Menu: Clans, Lazy CWL, FWA Guide, Tracker, Commands. Old `/guide` and `/giveaways` links redirect (see `vercel.json`) to `/fwa#bases` and `/clans#giveaways`. Home, clans and FWA share `public/home.css` and `public/home.js`. Clan Games are taken as the 22nd to the 28th, 08:00 UTC, and CWL as starting on the 1st.
-- `public/site.css`: shared header, footer and theme colors; `public/brand.js`: name, Discord link, colors and the light/dark switch
-- Light and dark mode: dark is the default. The switch (sun/moon in the header, "Light mode" in the phone menu) is remembered per browser (`rd-theme` in localStorage). Every color a page uses should come from the variables at the top of `site.css`, so light mode only has to change them there in `html[data-theme="light"]`.
+- `public/site.css`: shared header, footer and theme colors; `public/brand.js`: name, Discord link and colors
 - `public/img/`: game art (Town Halls, heroes, icons) from the Clash of Clans Fandom wiki, and clan badges
 - `/api/player`: checks a player tag and returns the in-game name, Town Hall, clan and this month's CWL registration status
 - `/api/me`: the signed-in Discord user's linked accounts (GET), link an account with its in-game API token (POST), unlink (DELETE)

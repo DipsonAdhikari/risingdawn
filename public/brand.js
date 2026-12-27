@@ -9,71 +9,21 @@ window.BRAND = {
   logo: "/logo.png",            // put a bigger/sharper logo at public/logo.png to improve quality
 
   // Colors (any CSS color). Accent comes from your logo's orange.
-  // bg, card and line are the dark theme's; light mode uses its own from site.css.
   accent: "#f08a24",            // buttons and highlights
   accent2: "#ffb25e",           // lighter glow / headings
   bg: "#0d0a07",                // page background
   card: "#17120d",              // card background
-  line: "#2e2418",              // borders
-  lightBg: "#f5ede1"            // page background in light mode (browser bar color)
+  line: "#2e2418"               // borders
 };
 
 (function () {
-  var b = window.BRAND, root = document.documentElement, s = root.style;
+  var b = window.BRAND, s = document.documentElement.style;
   s.setProperty("--accent", b.accent);
+  s.setProperty("--accent2", b.accent2);
+  s.setProperty("--bg", b.bg);
+  s.setProperty("--card", b.card);
+  s.setProperty("--line", b.line);
   // Each page sets its own <title>.
-
-  // Light or dark. Dark is the default; the choice is remembered in this browser.
-  // This runs in <head>, before the page is drawn, so there's no flash of the other theme.
-  var THEME_KEY = "rd-theme";
-  function savedTheme() { try { return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark"; } catch (e) { return "dark"; } }
-  function applyTheme(theme) {
-    root.setAttribute("data-theme", theme);
-    // The brand's own colors are the dark theme's, so they only apply there.
-    ["accent2", "bg", "card", "line"].forEach(function (k) {
-      if (theme === "dark") s.setProperty("--" + k, b[k]); else s.removeProperty("--" + k);
-    });
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", theme === "light" ? b.lightBg : b.bg);
-  }
-  applyTheme(savedTheme());
-  var SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>';
-  var MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>';
-
-  // The switch: an icon button in the header (or the staff panel's [data-theme-slot]),
-  // and a "Light mode / Dark mode" item in the phone menu.
-  function addThemeSwitch(nav) {
-    var slot = document.querySelector(".site-header .nav-cta") || document.querySelector("[data-theme-slot]");
-    var buttons = [];
-    if (slot) {
-      var icon = document.createElement("button");
-      icon.type = "button"; icon.className = "btn theme-btn" + (slot.hasAttribute("data-theme-slot") ? " sm" : "");
-      slot.insertBefore(icon, slot.querySelector(".acct, .menu-btn"));
-      buttons.push(icon);
-    }
-    if (nav) {
-      var item = document.createElement("button");
-      item.type = "button"; item.className = "nav-sm theme-nav";
-      nav.appendChild(item);
-      buttons.push(item);
-    }
-    function draw() {
-      var light = root.getAttribute("data-theme") === "light", label = light ? "Dark mode" : "Light mode";
-      buttons.forEach(function (btn) {
-        if (btn.classList.contains("theme-btn")) { btn.innerHTML = light ? MOON : SUN; btn.title = "Switch to " + label.toLowerCase(); btn.setAttribute("aria-label", btn.title); }
-        else btn.textContent = label;
-      });
-    }
-    buttons.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
-        applyTheme(next);
-        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
-        draw();
-      });
-    });
-    draw();
-  }
 
   // Shared page wiring: Discord links, logos and the mobile menu.
   document.addEventListener("DOMContentLoaded", function () {
@@ -90,8 +40,6 @@ window.BRAND = {
       });
     }
     addAccountButton(nav, btn);
-    addThemeSwitch(nav);
-    applyTheme(root.getAttribute("data-theme")); // the browser-bar color, now that <meta> is surely there
   });
 
   // "Log in" button in the header of every public page: log in as a member or as staff.
