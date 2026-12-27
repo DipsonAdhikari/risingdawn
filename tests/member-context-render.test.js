@@ -83,3 +83,25 @@ test("loadMe discards deferred responses after logout and overlapping refreshes"
   assert.equal(meRenders, 1);
   assert.equal(rotationRenders, 1);
 });
+
+test("a failed account refresh doesn't look like a sign-out", async () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "public", "lazy-cwl.html"), "utf8");
+  const start = html.indexOf("async function loadMe(){"), end = html.indexOf("\nfunction setMsg", start);
+  const source = html.slice(start, end);
+  let renders = 0, saves = 0;
+  const context = {
+    ME: { user: { id: "member", username: "Member" }, accounts: [{ tag: "#A" }] }, ME_SESSION_VERSION: 0,
+    api: async () => { throw new Error("Something went wrong. Please try again."); },
+    renderMe: () => { renders++; }, renderRotations: () => {}, saveMe: () => { saves++; },
+  };
+  const loadMe = new vm.Script(`(function(){${source}; return loadMe;})()`).runInNewContext(context);
+  await loadMe();
+  assert.equal(context.ME.user.id, "member", "still signed in");
+  assert.equal(context.ME.accounts.length, 1, "accounts kept");
+  assert.equal(saves, 0, "the remembered list isn't wiped");
+  assert.equal(renders, 1);
+
+  context.api = async () => ({ user: null, accounts: [] }); // the server really says signed out
+  await loadMe();
+  assert.equal(context.ME.user, null);
+});

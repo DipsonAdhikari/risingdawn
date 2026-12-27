@@ -67,7 +67,7 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 - If player or clan profile calls get a 403, check that the API key allows `45.79.218.79`.
 
 ## Staff panel (`/staff`)
-**Logging in.** Staff log in with `ADMIN_PASSWORD` plus their name, or with Discord if their Discord ID is in `STAFF_DISCORD_IDS` (the error message shows the ID to add). The login gives a signed, HttpOnly cookie that lasts 12 hours; the password itself is never stored in the browser.
+**Logging in.** Staff log in with `ADMIN_PASSWORD` plus their name, or with Discord if their Discord ID is in `STAFF_DISCORD_IDS` (the error message shows the ID to add). The login gives a signed, HttpOnly cookie that lasts 12 hours; the password itself is never stored in the browser. When those 12 hours run out, staff who are still signed in with Discord and still have a staff role are logged back in quietly on their next click (so a removed role takes effect within 12 hours). The member Discord sign-in lasts 7 days and is renewed once a day by any visit, so active members stay signed in; a failed request on the CWL page never signs anyone out.
 
 **Protection.** After 8 wrong passwords from one IP within 15 minutes, logins from that IP are blocked for 15 minutes. Every login, failed login and change is recorded in the `staff_log` table, shown on the Activity tab. Run the latest `schema.sql` in Supabase to create that table; without it the panel still works but has no activity log or lockout.
 

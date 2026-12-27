@@ -686,7 +686,12 @@ async function loadMe(){
   const version = ++ME_SESSION_VERSION;
   let next;
   try{ next = await api("/api/me"); }
-  catch(e){ next = {user:null, accounts:[]}; }
+  catch(e){
+    // A failed request is not a sign-out: keep what we have (the server says user:null when signed out).
+    if(version !== ME_SESSION_VERSION) return;
+    if(ME.user){ ME.loading = false; renderMe(); renderRotations(); return; }
+    next = {user:null, accounts:[]};
+  }
   if(version !== ME_SESSION_VERSION) return;
   ME = next;
   if(typeof saveMe === "function") saveMe(ME);

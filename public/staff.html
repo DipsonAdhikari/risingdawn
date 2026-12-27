@@ -401,14 +401,22 @@ function toast(msg, bad){
   clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "toast", 2600);
 }
 
-async function api(body, query = ""){
+async function api(body, query = "", retried = false){
   const r = await fetch("/api/staff" + query, {
     method: body ? "POST" : "GET",
     headers: {"Content-Type": "application/json"},
     body: body ? JSON.stringify(body) : undefined,
   });
   const d = await r.json().catch(() => ({}));
-  if(r.status === 401 && d.code === "login"){ showLogin(); throw new Error("Please log in again."); }
+  if(r.status === 401 && d.code === "login"){
+    // The 12-hour staff login ran out: if they're still signed in with Discord and still have a
+    // staff role, log them back in quietly and try again. Otherwise show the login screen.
+    if(!retried && !(body && /login/.test(body.action || ""))){
+      const again = await fetch("/api/staff", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action:"discord-login"})}).catch(() => null);
+      if(again && again.ok) return api(body, query, true);
+    }
+    showLogin(); throw new Error("Please log in again.");
+  }
   if(!r.ok) throw new Error(d.error || "Request failed");
   return d;
 }
@@ -1100,14 +1108,9 @@ function renderAll(){ renderStats(); renderPlayers(); renderRosters(); renderBoa
   if(authError || connected) history.replaceState({}, "", location.pathname);
   try{
     if(connected) await api({action:"discord-login"});
-    try{ await loadAll(); }
-    catch(first){
-      // Not logged in to the staff panel yet: if they're signed in with Discord on the site and
-      // have a staff role, let them straight in. Otherwise show the login screen quietly.
-      if(connected || authError) throw first;
-      try{ await api({action:"discord-login"}); }catch{ throw new Error(""); }
-      await loadAll();
-    }
+    // Not logged in to the staff panel yet (or the 12 hours ran out): api() logs staff who are
+    // signed in with Discord straight back in. Otherwise it shows the login screen.
+    await loadAll();
   }catch(e){
     const msgs = {discord_not_configured:"Discord sign-in isn't set up yet.", discord_cancelled:"Discord sign-in was cancelled."};
     showLogin(authError ? (msgs[authError] || "Discord sign-in failed. Please try again.") : connected ? e.message : "");

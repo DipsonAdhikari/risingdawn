@@ -81,10 +81,17 @@ function readSession(req) {
   try {
     const payload = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
     if (!payload.id || !payload.username || !payload.displayName || payload.exp <= Math.floor(Date.now() / 1000)) return null;
-    return { id: String(payload.id), username: String(payload.username), displayName: String(payload.displayName) };
+    return { id: String(payload.id), username: String(payload.username), displayName: String(payload.displayName), exp: payload.exp };
   } catch {
     return null;
   }
+}
+
+// Keeps people who use the site signed in: once a day, a visit renews the Discord sign-in for
+// another 7 days. Someone who doesn't visit for 7 days is signed out.
+function renewSession(req, res, session) {
+  if (!session || !session.exp || session.exp - Math.floor(Date.now() / 1000) > SESSION_SECONDS - 24 * 3600) return;
+  appendCookies(res, [createSessionCookie(req, { id: session.id, username: session.username, global_name: session.displayName })]);
 }
 
 function clearSessionCookie(req) {
@@ -149,6 +156,7 @@ function staffDiscordIds() {
 }
 
 module.exports = {
+  renewSession,
   createStaffCookie,
   readStaffCookie,
   clearStaffCookie,

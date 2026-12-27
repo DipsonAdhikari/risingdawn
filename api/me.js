@@ -4,7 +4,7 @@
 //   DELETE ?tag=#TAG         -> unlink an account
 const { coc, normTag, validTag, enc } = require("./_lib/coc");
 const { db } = require("./_lib/db");
-const { readSession } = require("./_lib/auth");
+const { readSession, renewSession } = require("./_lib/auth");
 const { clanList } = require("./_lib/season");
 const { verifyOwnership, linksFor, saveLink, removeLink, sendKnownError, syncDusk } = require("./_lib/links");
 const { fetchOwnMemberContext } = require("./_lib/dusk-member");
@@ -49,6 +49,7 @@ module.exports = async (req, res) => {
   try {
     if (req.method === "GET") {
       if (!session) return res.status(200).json({ user: null, accounts: [] });
+      renewSession(req, res, session);
       const cursors = new URL(req.url, "https://site.invalid").searchParams.getAll("cursor");
       if (cursors.length > 1 || cursors[0] === "") return res.status(400).json({ error: "Invalid member cursor." });
       const contextRequest = (process.env.DUSK_MEMBER_API_MODE || "off") === "off"
