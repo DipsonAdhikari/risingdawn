@@ -38,21 +38,31 @@ const added = (now, last) => (last === undefined || now < last ? now : now - las
 const sum = (row, k, now, last) => (row && row[`last_${k}`] === null ? Math.max(row[k], now) : (row?.[k] || 0) + added(now, last?.[`last_${k}`] ?? undefined));
 const plain = (name) => String(name || "").normalize("NFKC").replace(/[\p{Cf}\p{Cc}\s]/gu, "").toLowerCase();
 
+// Which of our members a pasted name belongs to. Several with the same name: the one whose own counters are closest.
+function memberFor(p, members) {
+  const off = (m) => Math.abs((m.donations || 0) - p.given) + Math.abs((m.donationsReceived || 0) - p.received);
+  return members.filter((m) => plain(m.name) === plain(p.name)).sort((a, b) => off(a) - off(b))[0] || null;
+}
+// Pasted players without a tag -> Map(tag of the member they turned out to be -> their row).
+function matchNamed(rows, members) {
+  const out = new Map();
+  for (const r of rows) { const m = !r.player_tag && memberFor(r, members); if (m && !out.has(m.tag)) out.set(m.tag, r); }
+  return out;
+}
+
 // Adds one read of the clans to the season's rows. Returns the rows that changed.
 function countDonations(season, members, rows, before = []) {
   const have = new Map(rows.filter((r) => r.player_tag).map((r) => [r.player_tag, r])), old = new Map(before.map((r) => [r.player_tag, r])), out = [];
-  // Pasted players whose tag wasn't known: take over their row once someone with that (unique) name is read.
-  const count = new Map();
-  for (const m of members) count.set(plain(m.name), (count.get(plain(m.name)) || 0) + 1);
-  const named = new Map(rows.filter((r) => !r.player_tag && count.get(plain(r.name)) === 1).map((r) => [plain(r.name), r]));
+  const named = matchNamed(rows, members);
   for (const m of members) {
-    const row = have.get(m.tag) || named.get(plain(m.name)), last = row || old.get(m.tag), g = m.donations || 0, r = m.donationsReceived || 0;
+    const own = have.get(m.tag), pasted = named.get(m.tag);
+    const row = own && pasted ? { ...own, given: Math.max(own.given, pasted.given), received: Math.max(own.received, pasted.received) } : own || pasted, last = row || old.get(m.tag), g = m.donations || 0, r = m.donationsReceived || 0;
     const next = {
       id: `${season.id}|${m.tag}`, season: season.id, player_tag: m.tag, name: m.name, clan_tag: m.clan,
       given: sum(row, "given", g, last), received: sum(row, "received", r, last),
       last_given: g, last_received: r, source: "site",
     };
-    if (!row || !row.player_tag || ["name", "clan_tag", "last_given", "last_received"].some((k) => row[k] !== next[k])) out.push({ ...next, updated_at: new Date().toISOString() });
+    if (!own || pasted || ["name", "clan_tag", "last_given", "last_received"].some((k) => row[k] !== next[k])) out.push({ ...next, updated_at: new Date().toISOString() });
   }
   return out;
 }
@@ -74,8 +84,8 @@ async function trackDonations(cwl, now = Date.now()) {
   const known = new Set(rows.map((r) => r.player_tag)), before = members.some((m) => !known.has(m.tag)) ? await rowsOf(leagueSeason(now, 1).id) : [];
   const fresh = countDonations(season, members, rows, before);
   if (fresh.length) await db("donations", { method: "POST", body: fresh, prefer: "resolution=merge-duplicates,return=minimal" });
-  const names = new Set(fresh.map((r) => plain(r.name)));
-  for (const r of rows) if (!r.player_tag && names.has(plain(r.name))) await db(`donations?id=eq.${enc(r.id)}`, { method: "DELETE" });
+  // Only the pasted rows that were added to a member's own row above.
+  for (const r of matchNamed(rows, members).values()) await db(`donations?id=eq.${enc(r.id)}`, { method: "DELETE" });
   return members.length;
 }
 
@@ -126,7 +136,8 @@ async function importLeaderboard(season, text, cwl) {
   }
   const rows = new Map();
   for (const p of list) {
-    const found = byName.get(plain(p.name)), tag = p.tag && validTag(p.tag) ? p.tag : found && found.size === 1 ? [...found][0] : null;
+    const found = byName.get(plain(p.name)), tag = p.tag && validTag(p.tag) ? p.tag : found && found.size === 1 ? [...found][0]
+      : season.id === leagueSeason().id ? memberFor(p, members)?.tag || null : null; // same name twice: only this season's counters can tell them apart
     const id = `${season.id}|${tag || `name:${p.name}`}`;
     const have = (tag && mine.get(tag)) || { id, season: season.id, player_tag: tag, name: p.name, clan_tag: null, given: 0, received: 0, last_given: null, last_received: null, source: "clashperk" };
     rows.set(id, { ...have, given: Math.max(have.given, p.given), received: Math.max(have.received, p.received), updated_at: new Date().toISOString() });

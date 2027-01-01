@@ -94,3 +94,15 @@ test("the timer counts every few minutes, records everyone, and notes a failed c
   assert.equal(note().problem, "clash");
   assert.equal(DATA.donations.length, 120, "a failed count changes nothing");
 });
+
+test("two members with the same pasted name: the closest one gets the numbers, nothing is lost", async () => {
+  const same = [m("#P1", "Twin", 20, 5), m("#P2", "Twin", 1700, 1100)];
+  CLANS = { [A]: same }; await D.trackDonations(null, NOW); // both already have a row of their own
+  DATA.donations.push({ id: "2026-12-28|name:Twin", season: "2026-12-28", player_tag: null, name: "Twin", given: 1767, received: 1192, last_given: null, last_received: null, source: "clashperk" });
+  await D.trackDonations(null, NOW);
+  assert.deepEqual([row("#P1"), row("#P2")], [[20, 5], [1767, 1192]]);
+  assert.equal(DATA.donations.length, 2, "the pasted row is merged, not counted twice");
+  DATA.donations.push({ id: "x", season: "2026-12-28", player_tag: null, name: "Nobody", given: 9, received: 9, last_given: null, last_received: null, source: "clashperk" });
+  await D.trackDonations(null, NOW);
+  assert.equal(DATA.donations.length, 3, "a player we can't find stays");
+});

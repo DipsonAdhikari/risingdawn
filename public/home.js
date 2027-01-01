@@ -103,13 +103,14 @@ function renderCwlClans(list){
 
 // Home: one small tile per clan (badge, name, how it plays, members). Tap = its full card on /clans.
 function renderTiles(list){
+  const known = list.some(c => Number.isFinite(c.points)); // no points at all: no line for them
   $("clanTiles").innerHTML = list.map(c => {
     const t = TIERS.find(t => t.id === c.tier);
     return `<a class="tile${c.slug === FOUNDER ? " main" : ""}${t ? " t-" + t.id : ""}" href="/clans#${esc(c.slug)}">
       <img src="${esc(c.badge || `/img/badges/${c.slug}.png`)}" alt="" loading="lazy" onerror="this.onerror=()=>{this.onerror=null;this.src='/logo.png'};this.src='/img/badges/${esc(c.slug)}.png'">
       <b>${esc(c.name)}</b>
       <span class="tile-meta">${t ? `${t.icon} ${esc(t.name)}` : ""}${c.members !== undefined ? ` · ${esc(c.members)}/50` : ""}</span>
-      <span class="tile-pts">${Number.isFinite(c.points) ? `<b>${esc(c.points)}</b> FWA points` : "&nbsp;"}</span>
+      ${known ? `<span class="tile-pts">${Number.isFinite(c.points) ? `<b>${esc(c.points)}</b> FWA points` : "&nbsp;"}</span>` : ""}
     </a>`;
   }).join("");
 }

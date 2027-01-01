@@ -71,9 +71,9 @@ const rotationsOf = (id) => db(`cwl_rotations?season=eq.${enc(id)}&select=clan_t
 
 // What every visitor may see.
 async function publicSeason() {
-  const s = await currentSeason();
+  const [s, taken] = await Promise.all([currentSeason(), takenSpots()]);
   if (!s || Date.now() >= endOf(s)) return { state: "none" };
-  const taken = await takenSpots(), state = stateOf(s, taken);
+  const state = stateOf(s, taken);
   return {
     state,
     id: s.id,

@@ -1,11 +1,11 @@
 // FWA points of our clans, read from each clan's public page on points.fwafarm.com (they have no API).
 // A clan's points change once per war, about every 2 days. So after a change that clan is left alone for
 // 46 hours, then asked every 2 hours until its points change again. If nothing could be read, the next try
-// is after 10 minutes. Old numbers stay for 3 days; after that the card shows the plain "FWA points" link.
+// is after 10 minutes, or 6 hours if the site refuses us (HTTP 403). Old numbers stay for 3 days; after that the card shows the plain "FWA points" link.
 const { readSetting, saveSetting } = require("./settings");
 const { pool } = require("./wars");
 
-const HOUR = 3600e3, REST = 46 * HOUR, EVERY = 2 * HOUR, RETRY = HOUR / 6, KEEP = 72 * HOUR, KEY = "fwa_points";
+const HOUR = 3600e3, REST = 46 * HOUR, EVERY = 2 * HOUR, RETRY = HOUR / 6, REFUSED = 6 * HOUR, KEEP = 72 * HOUR, KEY = "fwa_points";
 // { at, problem, points: { "#TAG": { n, at, changed } } }  at: last read, changed: when we saw n change (null = not yet)
 // problem: why nothing could be read, e.g. "HTTP 403"
 let memory = null;
@@ -33,7 +33,7 @@ const isDue = (p, now) => !p || (now - p.at >= EVERY && !(p.changed && now - p.c
 // { "#TAG": 19 } for the clans whose points are known.
 async function clanPoints(tags, now = Date.now()) {
   const dueIn = (s) => tags.filter((t) => isDue(s?.points?.[t], now));
-  const resting = (s) => !!s && now - s.at < RETRY; // just tried
+  const resting = (s) => !!s && now - s.at < (s.problem === "HTTP 403" ? REFUSED : RETRY); // just tried
   let saved = memory;
   if (!saved || (dueIn(saved).length && !resting(saved))) saved = (await readSetting(KEY)) || saved;
   const due = dueIn(saved);

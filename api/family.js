@@ -55,6 +55,6 @@ module.exports = async (req, res) => {
   ]);
 
   // Public clan info changes slowly: cache for 5 minutes at the edge.
-  res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
+  res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=86400");
   res.status(200).json({ clans: clans.map((c) => ({ ...c, points: points[c.tag] ?? null })), discord, events, ...(pointsProblem() ? { pointsProblem: pointsProblem() } : {}) });
 };

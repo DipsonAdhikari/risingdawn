@@ -11,12 +11,12 @@ module.exports = async (req, res) => {
     const season = await currentSeason(), query = new URL(req.url, "http://localhost").searchParams;
     if (query.get("donations")) {
       const data = await publicDonations(season);
-      res.setHeader("Cache-Control", "s-maxage=120, stale-while-revalidate=300");
+      res.setHeader("Cache-Control", "s-maxage=120, stale-while-revalidate=3600");
       return res.status(200).json(data);
     }
     const data = season ? warsOverview(season, await currentWars(season)) : { season: null, phase: "none", day: 0, rounds: 7, clans: [] };
     if (query.get("summary")) data.clans = data.clans.map(({ days, ...c }) => ({ ...c, now: mainWar(days) }));
-    res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=120");
+    res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=600");
     res.status(200).json(data);
   } catch (e) {
     console.error("cwl:", e.message);

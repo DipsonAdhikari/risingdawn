@@ -101,7 +101,7 @@ module.exports = async (req, res) => {
     );
 
     // Cache for a minute so we don't hammer the Clash API.
-    res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=120");
+    res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=3600");
     res.status(200).json({ month: new Date().toISOString().slice(0, 7), clans });
   } catch (e) {
     res.status(500).json({ error: e.message });
