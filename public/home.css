@@ -206,7 +206,7 @@
   .perks .prizes{display:flex;justify-content:center;align-items:center;gap:10px;height:76px;margin:0 0 12px} .perks .prizes img{width:62px;height:62px;margin:0}
   @media (max-width:1000px) and (min-width:701px){ .perks .prizes{gap:4px} .perks .prizes img{width:46px;height:46px} }
   @media (max-width:520px){ .perks .prizes{height:60px} .perks .prizes img{width:54px;height:54px} }
-  .join-btn{font-size:17px;padding:15px 32px}
+  .join .perks{margin-bottom:0}
   @media (max-width:860px){ .perks{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} }
   @media (max-width:520px){ .perks li{padding:16px 10px 14px} .perks img{width:60px;height:60px} .perks b{font-size:14px} .perks span{font-size:12px} }
 

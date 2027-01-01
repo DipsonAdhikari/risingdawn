@@ -217,7 +217,9 @@ const KINDS = ["war", "raid", "games", "upgrades"]; // what the main switch turn
 const canPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
+let changes = 0; // something was saved on this page
 async function api(body, query = ""){
+  if(body) changes++;
   const r = await fetch("/api/notify" + query, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
   const d = await r.json().catch(() => ({}));
   if(r.status === 401) location.reload();
@@ -321,7 +323,7 @@ function renderWeek(){
 let weekAt = 0;
 async function loadWeek(){
   weekAt = Date.now();
-  try{ W = await api(null, "?week=1"); renderWeek(); }
+  try{ W = await api(null, "?week=1"); renderWeek(); remember(); }
   catch(e){ if(!W) $("accs").innerHTML = `<p>${esc(e.message)}</p>`; }
 }
 
@@ -385,25 +387,49 @@ $("villages").addEventListener("click", async e => {
   try{ S = await api({action:"forget", tag:b.dataset.forget}); render(); }catch(x){ say("pMsg", x.message, "bad"); }
 });
 
+/* ---------- last visit, kept in this browser until you log out ---------- */
+function remember(x = {S, W}){ try{ x ? localStorage.setItem("my-village", JSON.stringify({...x, at:Date.now()})) : localStorage.removeItem("my-village"); }catch{} }
+function remembered(){
+  try{
+    const x = JSON.parse(localStorage.getItem("my-village"));
+    if(!x || !x.S || !x.S.user) return null;
+    if(Date.now() - x.at > 30 * 60000) x.W = null; // old attack counts would be wrong
+    return x;
+  }catch{ return null; }
+}
+
 /* ---------- start ---------- */
 (async () => {
   const err = new URLSearchParams(location.search).get("auth_error");
   if(err) history.replaceState({}, "", location.pathname);
+  let shown = false, accounts = "";
+  const show = () => { $("gate").hidden = true; $("app").hidden = false; render(); shown = true; };
+  const tags = () => S.accounts.map(a => a.tag).sort().join();
+  // What this browser showed last time appears at once, while the fresh data loads.
+  const old = remembered();
+  if(canPush) sub = await navigator.serviceWorker.getRegistration("/").then(r => r ? r.pushManager.getSubscription() : null).catch(() => null);
+  if(old){ S = old.S; W = old.W; show(); renderWeek(); }
+  const week = fetch("/api/notify?week=1").then(r => r.ok ? r.json() : null).catch(() => null); // at the same time, not after
   try{
     S = await api();
     if(!S.user){
+      remember(null); $("app").hidden = true; $("gate").hidden = false;
       $("gateText").textContent = err === "discord_not_configured" ? "Discord sign-in isn't set up yet." : err ? "Discord sign-in didn't work. Please try again." : "Log in with Discord to track your linked accounts and choose your alerts.";
       $("gateBtn").innerHTML = '<a class="btn primary discord-btn" href="/api/auth/discord?next=tracker">Log in with Discord</a>';
       return;
     }
-    if(canPush) sub = await navigator.serviceWorker.getRegistration("/").then(r => r ? r.pushManager.getSubscription() : null).catch(() => null);
-    $("gate").hidden = true; $("app").hidden = false; render();
-    loadWeek();
+    if(old && old.S.user.id !== S.user.id){ W = null; $("accs").innerHTML = "<p>Checking your accounts…</p>"; }
+    show(); accounts = tags();
+    week.then(w => { if(w){ W = w; weekAt = Date.now(); renderWeek(); remember(); } else return loadWeek(); });
+    remember();
     setInterval(() => {
       renderVillages(); renderWeek();
       if(!document.hidden && Date.now() - weekAt > 5 * 60000) loadWeek(); // fresh attack counts every 5 minutes
     }, 30000);
-  }catch(e){ $("gateText").textContent = e.message; }
+    // Accounts linked in Discord since last time: Dusk is slow to answer, so the page doesn't wait for it.
+    const was = changes, next = await api(null, "?sync=1").catch(() => null);
+    if(next && next.user && was === changes){ S = next; render(); remember(); if(tags() !== accounts) loadWeek(); }
+  }catch(e){ if(!shown) $("gateText").textContent = e.message; }
 })();
 </script>
 </body>

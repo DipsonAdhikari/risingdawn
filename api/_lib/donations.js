@@ -1,5 +1,5 @@
 // Donations given and received, per Clash league season, and the CWL bonus picks made from them.
-// The timer (/api/notify tick) reads every FWA and CWL clan twice an hour. The game sets a player's counters
+// The timer (/api/notify tick) reads every FWA and CWL clan every 6 minutes. The game sets a player's counters
 // back to 0 when the season ends or they change clan, so we add up what is new since the last read.
 // Seasons from before the site tracked them can be pasted from the ClashPerk leaderboard (staff panel, Bonuses tab).
 const crypto = require("node:crypto");
@@ -22,7 +22,15 @@ function monthOf(season) {
   return [month(0), month(1)].find((m) => bonusSeason(m).id === season.id) || null;
 }
 
-const rowsOf = (id) => db(`donations?season=eq.${enc(id)}&select=*`);
+// Every player of a season. The database sends at most 1000 rows at a time, so read it in pages.
+async function rowsOf(id) {
+  const out = [];
+  for (;;) {
+    const page = await db(`donations?season=eq.${enc(id)}&select=*&order=id&limit=1000&offset=${out.length}`);
+    out.push(...page);
+    if (page.length < 1000) return out;
+  }
+}
 
 // What is new since the last read of a counter. Lower than before = it was set back to 0 in between.
 const added = (now, last) => (last === undefined || now < last ? now : now - last);
@@ -60,12 +68,30 @@ async function readMembers(clans) {
 const allClans = async (cwl) => [...new Map([...(await familyClans()), ...((cwl && cwl.clans) || [])].map((c) => [c.tag, c])).values()];
 
 async function trackDonations(cwl, now = Date.now()) {
-  const season = leagueSeason(now), [rows, before] = await Promise.all([rowsOf(season.id), rowsOf(leagueSeason(now, 1).id)]);
-  const fresh = countDonations(season, await readMembers(await allClans(cwl)), rows, before);
+  const season = leagueSeason(now), [rows, members] = await Promise.all([rowsOf(season.id), allClans(cwl).then(readMembers)]);
+  if (!members.length) throw new Error("no clan could be read");
+  // Last season's counters are only needed for players who have no row in this season yet.
+  const known = new Set(rows.map((r) => r.player_tag)), before = members.some((m) => !known.has(m.tag)) ? await rowsOf(leagueSeason(now, 1).id) : [];
+  const fresh = countDonations(season, members, rows, before);
   if (fresh.length) await db("donations", { method: "POST", body: fresh, prefer: "resolution=merge-duplicates,return=minimal" });
   const names = new Set(fresh.map((r) => plain(r.name)));
   for (const r of rows) if (!r.player_tag && names.has(plain(r.name))) await db(`donations?id=eq.${enc(r.id)}`, { method: "DELETE" });
-  return fresh.length;
+  return members.length;
+}
+
+// Called on every run of the timer (each 2 minutes): counts when the last count is long enough ago, and notes how it went.
+const EVERY = 5 * 60000; // in practice every 6 minutes
+async function countIfDue(cwl, now = Date.now()) {
+  const last = await readSetting("donation_count");
+  if (last && now - Date.parse(last.at) < EVERY) return false;
+  const note = { at: new Date(now).toISOString(), players: 0, problem: null };
+  try { note.players = await trackDonations(cwl, now); }
+  catch (e) {
+    console.error("donations:", e.message);
+    note.problem = /^Database/.test(e.message) ? "database" : /no clan/.test(e.message) ? "clash" : "other";
+  }
+  await saveSetting("donation_count", note);
+  return true;
 }
 
 // ---------- ClashPerk leaderboard, pasted ----------
@@ -110,7 +136,7 @@ async function importLeaderboard(season, text, cwl) {
   return { players: rows.size, unmatched: [...rows.values()].filter((r) => !r.player_tag).map((r) => r.name) };
 }
 
-const ranked = (rows) => rows.map((r) => ({ tag: r.player_tag, name: r.name, given: r.given, received: r.received, total: r.given + r.received }))
+const ranked = (rows) => rows.map((r) => ({ tag: r.player_tag, clan: r.clan_tag, name: r.name, given: r.given, received: r.received, total: r.given + r.received }))
   .filter((r) => r.total > 0).sort((a, b) => b.total - a.total || b.given - a.given || a.name.localeCompare(b.name));
 
 // ---------- Bonuses ----------
@@ -147,13 +173,14 @@ async function noteRep(user, context) {
 }
 const repRoles = async () => (await readSetting("rep_roles")) || {};
 
-// What everyone can see on the Lazy CWL page.
+// What everyone can see on the Lazy CWL page: the top 100. Everyone is recorded: staff see the full list, and the bonuses use it.
+const TOP = 100;
 async function publicDonations(cwl, now = Date.now()) {
   const month = cwl ? cwl.id : new Date(now).toISOString().slice(0, 7), use = bonusSeason(month).id;
-  const seasons = await Promise.all([0, 1, 2].map(async (back) => { const s = leagueSeason(now, back); return { ...s, month: monthOf(s), live: !back, players: ranked(await rowsOf(s.id)).map(({ tag, ...p }) => p) }; }));
-  const bonuses = await savedBonuses(month);
-  return { month, use, seasons: seasons.filter((s) => s.players.length), winners: bonuses.public ? cwl.clans.filter((c) => bonuses.clans[c.tag]?.list.length)
+  const seasons = await Promise.all([0, 1, 2].map(async (back) => { const s = leagueSeason(now, back); return { ...s, month: monthOf(s), live: !back, players: ranked(await rowsOf(s.id)).slice(0, TOP).map(({ tag, clan, ...p }) => p) }; }));
+  const [bonuses, counted] = await Promise.all([savedBonuses(month), readSetting("donation_count")]);
+  return { month, use, counted, seasons: seasons.filter((s) => s.players.length), winners: bonuses.public ? cwl.clans.filter((c) => bonuses.clans[c.tag]?.list.length)
     .map((c) => ({ tag: c.tag, name: c.name, list: bonuses.clans[c.tag].list.map(({ name, why }) => ({ name, why })) })) : [] };
 }
 
-module.exports = { noteRep, repRoles, leagueSeason, bonusSeason, monthOf, rowsOf, countDonations, trackDonations, parseLeaderboard, seasonInText, importLeaderboard, ranked, pickBonuses, savedBonuses, savedReps, saveSetting, publicDonations };
+module.exports = { noteRep, repRoles, leagueSeason, bonusSeason, monthOf, rowsOf, countDonations, trackDonations, countIfDue, parseLeaderboard, seasonInText, importLeaderboard, ranked, pickBonuses, savedBonuses, savedReps, saveSetting, publicDonations };

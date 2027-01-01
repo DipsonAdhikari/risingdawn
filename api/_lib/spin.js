@@ -11,6 +11,7 @@
 const { db } = require("./db");
 const { coc, enc } = require("./coc");
 const { tellStaff } = require("./cwl-people");
+const { pool } = require("./wars");
 const Rotation = require("../../public/rotation.js");
 
 const DAY = 24 * 3600 * 1000;
@@ -74,7 +75,7 @@ async function checkSpin(season, { force = false, now = Date.now() } = {}) {
   if (!season || !season.clans || (!force && !inWindow(season, now))) return null;
   const spin = { ...(season.spin || {}) };
   const before = new Set(Object.keys(spin).filter((t) => spin[t].roster));
-  for (const clan of season.clans) spin[clan.tag] = await readClan(season, clan, spin[clan.tag]);
+  await pool(season.clans, 5, async (clan) => { spin[clan.tag] = await readClan(season, clan, spin[clan.tag]); });
   await db(`cwl_seasons?id=eq.${enc(season.id)}`, { method: "PATCH", body: { spin }, prefer: "return=minimal" });
 
   const fresh = season.clans.filter((c) => spin[c.tag].roster && !before.has(c.tag));

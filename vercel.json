@@ -1,5 +1,9 @@
 {
   "cleanUrls": true,
+  "regions": ["bom1"],
+  "headers": [
+    { "source": "/(img|fonts)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }] }
+  ],
   "functions": { "api/notify.js": { "maxDuration": 60 }, "api/cwl.js": { "maxDuration": 60 } },
   "redirects": [
     { "source": "/guide", "destination": "/fwa#bases", "permanent": false }

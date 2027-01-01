@@ -22,7 +22,7 @@ If the database already exists, run `schema.sql` again. It is safe to re-run and
 - Non-lazy CWL clans: set "CWL type" for the clan in the Season tab. The Lazy CWL page labels them.
 - Expected league: staff set it per clan in the Season tab. It is used while a clan is "Unranked"; after the spin the real league is read from the other clans in the group.
 - FWA rep role: suggested in the Bonuses tab once that person logs in (`DUSK_REP_ROLES`, role names or IDs, default any role that starts with "FWA rep").
-- CWL bonuses: staff panel, Bonuses tab (`api/_lib/donations.js`). Donations are counted twice an hour by the `/api/notify` timer, per 28-day Clash season. A month's bonuses use the last season that ended before that CWL.
+- CWL bonuses: staff panel, Bonuses tab (`api/_lib/donations.js`). Donations are counted every 6 minutes by the `/api/notify` timer, per 28-day Clash season. A month's bonuses use the last season that ended before that CWL.
 - FWA family clans: staff add, remove, order and label them (Competitive / Active / Chill) in the staff panel (FWA clans tab). `api/_lib/family.js` and `FAMILY_FALLBACK` in `public/home.js` only hold the list used before the first save, or if the database is down. The Founder clan is `FOUNDER` in `public/home.js` (by slug).
 - Special events (Clan Rush and others): staff set dates, repeats and the giveaway in the staff panel (Events tab). The first list is in `api/_lib/calendar.js`.
 

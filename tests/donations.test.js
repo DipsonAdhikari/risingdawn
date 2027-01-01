@@ -80,3 +80,17 @@ test("the FWA rep role is remembered when someone with it logs in, and forgotten
   await D.noteRep(user, ctx("member", "Member"));
   assert.deepEqual(await D.repRoles(), {});
 });
+
+test("the timer counts every few minutes, records everyone, and notes a failed count", async () => {
+  CLANS = { [A]: Array.from({ length: 50 }, (_, i) => m(`#A${i}`, `a${i}`, i + 1, 0)), [B]: Array.from({ length: 70 }, (_, i) => m(`#B${i}`, `b${i}`, 1, 1)) };
+  const note = () => DATA.site_settings.find((r) => r.key === "donation_count").value;
+  assert.equal(await D.countIfDue(null, NOW), true);
+  assert.equal(await D.countIfDue(null, NOW + 2 * 60000), false, "too soon");
+  assert.equal(await D.countIfDue(null, NOW + 6 * 60000), true);
+  assert.deepEqual([note().players, note().problem, DATA.donations.length], [120, null, 120]);
+  assert.equal((await D.publicDonations(null, NOW)).seasons[0].players.length, 100, "the website gets the top 100");
+  CLANS = {};
+  await D.countIfDue(null, NOW + 12 * 60000);
+  assert.equal(note().problem, "clash");
+  assert.equal(DATA.donations.length, 120, "a failed count changes nothing");
+});

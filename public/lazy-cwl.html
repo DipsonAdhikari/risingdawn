@@ -413,7 +413,7 @@
       <p class="lead" id="donLead"></p>
       <div class="view" id="donSeasons" role="group" aria-label="Season"></div>
       <div class="wtbl dont" id="donTable"></div>
-      <div style="text-align:center;margin-top:12px"><button class="btn" id="donMore">Show all players</button></div>
+      <div style="text-align:center;margin-top:12px"><button class="btn" id="donMore"></button></div>
     </div>
   </section>
 </main>
@@ -948,6 +948,7 @@ function signInDiscord(){ window.location.assign("/api/auth/discord"); }
 async function signOut(){
   ME_SESSION_VERSION++;
   await fetch("/api/auth/session", {method:"POST"}).catch(() => {});
+  try{ localStorage.removeItem("my-village"); }catch{}
   ME = {user:null, accounts:[]}; if(typeof saveMe === "function") saveMe(ME); renderMe(); showView("vChoose"); setMsg("Signed out of Discord.");
   window.refreshAccount?.();
 }
@@ -995,15 +996,17 @@ async function start(){
 
 // Jump only after everything above the clans has its final height.
 /* ================= DONATIONS AND BONUSES ================= */
-let DON = null, donPick = "", donAll = false;
+const STEPS = [10, 50, 100]; // how many players each press of the button shows
+let DON = null, donPick = "", donStep = 0;
 const donDay = iso => new Date(iso).toLocaleDateString("en-GB", {day:"numeric", month:"short", timeZone:"UTC"});
 function renderDonations(){
   const s = DON.seasons.find(x => x.id === donPick) || DON.seasons[0];
   $("donBox").hidden = !s; if(!s) return;
-  $("donLead").textContent = `Troops given and received in our clans, added together.${s.month ? ` This season decides the ${monthName(s.month)} bonuses.` : ""}`;
+  $("donLead").textContent = `Troops given and received in our clans, added together.${s.month ? ` This season decides the ${monthName(s.month)} bonuses.` : ""}${s.live && DON.counted ? ` Updated ${new Date(DON.counted.at).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}.` : ""}`;
   $("donSeasons").innerHTML = DON.seasons.map(x => `<button data-s="${esc(x.id)}" class="${x === s ? "on" : ""}" aria-pressed="${x === s}">${x.live ? "This season" : `${donDay(x.start)} – ${donDay(x.end)}`}</button>`).join("");
-  $("donTable").innerHTML = `<table><thead><tr><th>#</th><th>Player</th><th>Given</th><th>Received</th><th>Total</th></tr></thead><tbody>${s.players.slice(0, donAll ? 1000 : 10).map((p, i) => `<tr><td>${i + 1}</td><td><b>${esc(p.name)}</b></td><td>${fmt(p.given)}</td><td>${fmt(p.received)}</td><td>${fmt(p.total)}</td></tr>`).join("")}</tbody></table>`;
-  $("donMore").hidden = s.players.length <= 10; $("donMore").textContent = donAll ? "Show less" : `Show all ${s.players.length} players`;
+  $("donTable").innerHTML = `<table><thead><tr><th>#</th><th>Player</th><th>Given</th><th>Received</th><th>Total</th></tr></thead><tbody>${s.players.slice(0, STEPS[donStep]).map((p, i) => `<tr><td>${i + 1}</td><td><b>${esc(p.name)}</b></td><td>${fmt(p.given)}</td><td>${fmt(p.received)}</td><td>${fmt(p.total)}</td></tr>`).join("")}</tbody></table>`;
+  const more = s.players.length > STEPS[donStep] && STEPS[donStep + 1];
+  $("donMore").hidden = !more && !donStep; $("donMore").textContent = more ? `Show top ${more}` : "Show less"; $("donMore").dataset.next = more ? donStep + 1 : 0;
 }
 async function loadDonations(){
   try{ DON = await api("/api/cwl?donations=1"); }catch{ return; }
@@ -1012,8 +1015,8 @@ async function loadDonations(){
   $("winners").hidden = !DON.winners.length;
   $("winners").innerHTML = `<h3 class="donh">${esc(monthName(DON.month))} bonus winners</h3><div class="wins">${DON.winners.map(c => `<div class="winner"><b>${esc(c.name)}</b><ul>${c.list.map(p => `<li>${esc(p.name)}<small>${why[p.why]}</small></li>`).join("")}</ul></div>`).join("")}</div>`;
 }
-$("donSeasons").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if(b){ donPick = b.dataset.s; donAll = false; renderDonations(); } });
-$("donMore").addEventListener("click", () => { donAll = !donAll; renderDonations(); });
+$("donSeasons").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if(b){ donPick = b.dataset.s; donStep = 0; renderDonations(); } });
+$("donMore").addEventListener("click", e => { donStep = +e.target.dataset.next; renderDonations(); if(!donStep) $("donBox").scrollIntoView(); });
 loadDonations();
 
 Promise.all([loadClans(), loadWars(), start()]).then(openFromHash);

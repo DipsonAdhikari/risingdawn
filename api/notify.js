@@ -1,5 +1,6 @@
 // Upgrade tracker and alerts.
-//   GET                                       -> the signed-in member's settings, villages and upcoming alerts
+//   GET                                       -> the signed-in member's settings, villages and upcoming alerts (from our database, fast)
+//   GET ?sync=1                               -> the same, after asking Dusk for newly linked accounts (slower)
 //   GET ?week=1                               -> raid weekend, clan games, CWL and war progress of their accounts
 //   POST { action: "settings", war, raid, games, upgrades, dm }
 //   POST { action: "subscribe", subscription } / { action: "unsubscribe", endpoint }  this device's browser notifications
@@ -20,7 +21,7 @@ const { thisWeek, queueReminders, reminderBody, saveStartingPoints, settingFor, 
 const { staffRecipients, queueJoinReminders } = require("./_lib/cwl-people");
 const { checkSpin } = require("./_lib/spin");
 const { refreshWars } = require("./_lib/cwl-wars");
-const { trackDonations } = require("./_lib/donations");
+const { countIfDue } = require("./_lib/donations");
 
 // CWL messages to players ("you're placed", "join your clan") have no on/off switch: anyone
 // who turned on notifications on this device gets them.
@@ -45,10 +46,10 @@ async function settingsOf(id) {
 }
 const subsOf = (id) => db(`push_subs?discord_id=eq.${enc(id)}&select=*`);
 
-async function overview(user) {
+async function overview(user, { dusk = false } = {}) {
   const now = enc(new Date().toISOString());
   const [links, settings, subs, villages, alerts] = await Promise.all([
-    linksFor(user.id, { dusk: true }),
+    linksFor(user.id, { dusk }),
     settingsOf(user.id),
     subsOf(user.id),
     db(`villages?discord_id=eq.${enc(user.id)}&select=*&order=town_hall.desc.nullslast`),
@@ -162,6 +163,9 @@ async function sendDue() {
 
 async function tick(now = new Date()) {
   const iso = enc(now.toISOString());
+  // First, so nothing slow further down can hold it up: donations given and received.
+  const season = await currentSeason().catch(() => null);
+  await countIfDue(season, +now).catch((e) => console.error("donations:", e.message));
   // Look for wars twice an hour, and again right before a "hours left" alert so its attack count is current.
   const soon = await db(`notify_queue?sent_at=is.null&kind=${inList(["war_12h", "war_3h"])}&due_at=lte.${iso}&expires_at=gt.${iso}&select=id&limit=1`);
   const halfHour = now.getUTCMinutes() % 30 < 2;
@@ -173,13 +177,8 @@ async function tick(now = new Date()) {
   await checkSpin(await currentSeason(), { now: +now }).catch((e) => console.error("cwl spin:", e.message));
   const sent = await sendDue();
   // Every 10 minutes during CWL: save the war results for the Lazy CWL page.
-  if (now.getUTCMinutes() % 10 >= 4 && now.getUTCMinutes() % 10 < 6) {
-    const season = await currentSeason().catch(() => null);
-    if (season) await refreshWars(season, { now: +now }).catch((e) => console.error("cwl wars:", e.message));
-  }
-  // Twice an hour: donations given and received, for the ranking on the Lazy CWL page.
-  if (now.getUTCMinutes() % 30 >= 12 && now.getUTCMinutes() % 30 < 14) {
-    await trackDonations(await currentSeason().catch(() => null), +now).catch((e) => console.error("donations:", e.message));
+  if (season && now.getUTCMinutes() % 10 >= 4 && now.getUTCMinutes() % 10 < 6) {
+    await refreshWars(season, { now: +now }).catch((e) => console.error("cwl wars:", e.message));
   }
   if (now.getUTCMinutes() % 10 < 2) await saveStartingPoints().catch((e) => console.error("clan games totals:", e.message));
   if (now.getUTCHours() === 4 && now.getUTCMinutes() < 2) {
@@ -196,9 +195,10 @@ module.exports = async (req, res) => {
     const user = readSession(req);
     if (req.method === "GET" && new URL(req.url, "http://localhost").searchParams.get("week")) {
       if (!user) return res.status(401).json({ error: "Log in with Discord first." });
-      return res.status(200).json(await thisWeek(user.id, Date.now(), { dusk: true }));
+      return res.status(200).json(await thisWeek(user.id));
     }
-    if (req.method === "GET") return res.status(200).json({ ...features, ...(user ? await overview(user) : { user: null }) });
+    const dusk = new URL(req.url, "http://localhost").searchParams.has("sync");
+    if (req.method === "GET") return res.status(200).json({ ...features, ...(user ? await overview(user, { dusk }) : { user: null }) });
 
     if (req.method !== "POST") return res.status(405).json({ error: "GET or POST only" });
     // JSON only: another website's form can't send this, so it can't act for a signed-in member.

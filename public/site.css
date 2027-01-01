@@ -1,5 +1,6 @@
 /* Shared styles for every public page: base theme, header/nav and footer. */
-@import url("https://fonts.googleapis.com/css2?family=Lilita+One&display=swap");
+/* Lilita One (Open Font License), served from our own site so titles don't wait for Google. */
+@font-face{font-family:"Lilita One";src:url(/fonts/lilita-one.woff2) format("woff2");font-weight:400;font-display:swap}
 
 :root{
   --accent:#f08a24; --accent2:#ffb25e; --bg:#0b0b0c; --card:#1d1d1f; --line:#353438;

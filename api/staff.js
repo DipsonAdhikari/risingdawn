@@ -37,8 +37,8 @@ const { tellPlaced, tierOf } = require("./_lib/cwl-people");
 const { checkSpin } = require("./_lib/spin");
 const { DEFAULT_FAMILY, FAMILY_TIERS, familyClans, familyTags } = require("./_lib/family");
 const { REPEATS, savedEvents } = require("./_lib/calendar");
-const { saveSetting } = require("./_lib/settings");
-const { bonusSeason, seasonInText, rowsOf, ranked, importLeaderboard, pickBonuses, savedBonuses, savedReps, repRoles } = require("./_lib/donations");
+const { readSetting, saveSetting } = require("./_lib/settings");
+const { leagueSeason, bonusSeason, seasonInText, rowsOf, ranked, importLeaderboard, pickBonuses, savedBonuses, savedReps, repRoles } = require("./_lib/donations");
 const { LEAGUES, currentWars, warsOverview } = require("./_lib/cwl-wars");
 
 const MAX_FAILED = 8;          // failed password attempts per IP...
@@ -249,8 +249,11 @@ function readEvents(list) {
 async function bonusView(season) {
   const from = bonusSeason(season.id), [rows, reps, saved, wars, roles, regs] = await Promise.all([rowsOf(from.id), savedReps(), savedBonuses(season.id), currentWars(season).catch(() => []), repRoles(),
     db("registrations?assigned_clan=not.is.null&select=player_tag,name,discord_id")]);
+  // The full ranking (everyone), for the season these bonuses use and the one running now.
+  const now = leagueSeason(), seasons = [{ ...from, players: ranked(rows) }];
+  if (now.id !== from.id) seasons.push({ ...now, live: true, players: ranked(await rowsOf(now.id)) });
   const suggested = regs.filter((r) => roles[r.discord_id] && !reps.includes(r.player_tag)).map((r) => ({ tag: r.player_tag, name: r.name, who: roles[r.discord_id] }));
-  return { month: season.id, from, players: ranked(rows).length, unmatched: rows.filter((r) => !r.player_tag).map((r) => r.name), reps, suggested, public: saved.public,
+  return { month: season.id, from, seasons, counted: await readSetting("donation_count"), players: seasons[0].players.length, unmatched: rows.filter((r) => !r.player_tag).map((r) => r.name), reps, suggested, public: saved.public,
     clans: warsOverview(season, wars).clans.map((c) => ({ tag: c.tag, name: c.name, league: c.league, expected: c.expected, count: c.bonuses, ...saved.clans[c.tag] })) };
 }
 

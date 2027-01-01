@@ -115,6 +115,7 @@ window.BRAND = {
         out.disabled = true;
         fetch("/api/auth/session", { method: "POST" }).then(function (r) {
           if (!r.ok) throw new Error();
+          try { localStorage.removeItem("my-village"); } catch (e) {}
           location.reload();
         }).catch(function () { out.disabled = false; out.textContent = "Couldn't log out, try again"; });
       });

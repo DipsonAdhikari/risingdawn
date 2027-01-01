@@ -45,11 +45,11 @@
   /* ---------- stats ---------- */
   .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
   @media (max-width:900px){ .stats{grid-template-columns:repeat(2,1fr)} }
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+  .stat{background:var(--tile);border:1px solid var(--tile-line);border-radius:16px;padding:14px 16px}
   .stat b{display:block;font-family:var(--display);font-weight:400;font-size:30px;line-height:1;color:var(--accent2)}
   .stat span{display:block;margin-top:6px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
   .caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:12px}
-  .cap{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;text-align:left;color:var(--text)}
+  .cap{display:flex;gap:10px;align-items:center;background:var(--tile);border:1px solid var(--tile-line);border-radius:14px;padding:10px 12px;cursor:pointer;text-align:left;color:var(--text)}
   .cap:hover{border-color:var(--accent)}
   .cap img{width:34px;height:34px;object-fit:contain;flex:none}
   .cap .nm{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -66,8 +66,8 @@
   .tabs button{background:none;color:var(--muted);font-weight:700;font-size:14px;padding:12px 14px;border-bottom:2px solid transparent;white-space:nowrap}
   .tabs button.on{color:var(--accent2);border-color:var(--accent)}
   .tabs button .n{font-size:11px;background:rgba(var(--tint),.08);padding:1px 7px;border-radius:99px;margin-left:4px}
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
-  .panel h3{margin:0 0 4px;font-size:17px}
+  .panel{background:var(--tile);border:1px solid var(--tile-line);border-radius:18px;padding:18px}
+  .panel h3{margin:0 0 4px;font-size:18px}
   .panel > p{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.5}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 
@@ -112,6 +112,11 @@
   /* ---------- season ---------- */
   .panel + .panel{margin-top:14px}
   .spin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px}
+  .spin-grid .group{background:rgba(0,0,0,.24);border-color:var(--tile-line)} .spin-grid .group.in{border-color:rgba(52,211,153,.45)}
+  .spin-grid .cl{display:flex;align-items:center;gap:12px} .spin-grid .cl img{width:44px;height:44px;object-fit:contain;flex:none} .spin-grid .cl > div{min-width:0;flex:1}
+  .spin-grid .cl b{display:block;font-size:15px} .spin-grid .cl .lg{color:var(--accent2);font-weight:600;font-size:13px} .spin-grid .cl .lg.none{color:var(--muted);font-weight:400}
+  .spinbar{height:8px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden;margin:12px 0} .spinbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .limits label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
   .spin-grid h4{display:flex;justify-content:space-between;gap:8px;margin:0 0 6px;font-size:15px}
   .spin-grid small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
   .spin-grid .counts{margin:8px 0 4px;font-size:13px;line-height:1.6}
@@ -122,8 +127,8 @@
   .dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
   .dates label,.crow label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
   .dates input{width:100%;color-scheme:dark}
-  .crow{display:grid;grid-template-columns:minmax(150px,1.3fr) 92px minmax(150px,1.1fr) 206px minmax(220px,1.4fr) 34px;gap:12px;align-items:end;padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
-  .crow > *{min-width:0}
+  .crow{display:grid;grid-template-columns:minmax(150px,1.3fr) 92px minmax(150px,1.1fr) 206px minmax(220px,1.4fr) 34px;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--tile-line);border-radius:14px;margin-bottom:8px;background:rgba(0,0,0,.24)}
+  .crow > *{min-width:0} .crow .lgtag{display:block;margin-top:8px;color:var(--accent2);font-size:13px;font-weight:600}
   .crow input,.crow select{padding:8px 10px;font-size:14px} .crow .tagin{width:100%}
   .crow .cname{min-height:17px;margin-bottom:5px;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .crow input[type=range]{width:100%;padding:0;accent-color:var(--accent)} .crow .two{display:flex;gap:6px;align-items:center} .crow .two > *{min-width:0;flex:1} .crow .two span{flex:none}
@@ -135,6 +140,7 @@
 
   /* ---------- bonuses ---------- */
   .borow{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px 110px;gap:10px;align-items:end;padding:12px 0;border-top:1px solid var(--line)} .borow small{display:block;font-size:12px} .borow label{font-size:12px;color:var(--muted)} .borow input{width:100%;padding:8px 10px;font-size:14px}
+  .dotbl{min-width:560px} .dotbl th{background:#232225} .dotbl td:nth-child(n+4),.dotbl th:nth-child(n+4){text-align:right;font-variant-numeric:tabular-nums} .dotbl td:first-child,.dotbl th:first-child{width:52px;color:var(--muted)}
   .bolist select{padding:6px 10px;font-size:14px;max-width:170px}
   .bolist{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px} .bochip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 12px;border:1px solid var(--line);border-radius:99px;font-size:14px} .bochip small{display:inline;color:var(--muted)} .bochip .x{background:none;color:var(--muted);padding:4px 6px} .bochip .x:hover{color:var(--bad)}
   @media (max-width:560px){ .borow{grid-template-columns:1fr 1fr 1fr} .borow > div:first-child{grid-column:1/-1} }
@@ -151,7 +157,7 @@
 
   /* ---------- board ---------- */
   .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-items:start}
-  .col{border:1px solid var(--line);border-radius:14px;background:var(--card);min-width:0}
+  .col{border:1px solid var(--line);border-radius:14px;background:var(--tile);min-width:0}
   .col.over{border-color:var(--accent);background:rgba(240,138,36,.1)}
   .col header{padding:10px 12px;border-bottom:1px solid var(--line)} .col header b{display:flex;justify-content:space-between;gap:8px;font-size:14px}
   .col header small{display:block;color:var(--muted);font-size:12px;margin-top:2px} .col .full{color:var(--gold)} .col .toomany{color:var(--bad)}
@@ -419,6 +425,12 @@
       <div id="boClans"></div>
       <div class="row" style="margin-top:14px"><button class="btn primary" id="boPublic"></button><span class="muted" id="boState" style="font-size:13px"></span></div>
     </div>
+    <div class="panel">
+      <h3>All donations</h3>
+      <p id="doNote">Everyone the site has recorded.</p>
+      <div class="toolbar"><input type="search" id="doQ" placeholder="Search player or clan" aria-label="Search donations"><div class="pills" id="doSea" style="margin:0"></div></div>
+      <div class="tbl" style="max-height:560px;overflow:auto"><table class="dotbl"><thead><tr><th>#</th><th>Player</th><th>Clan</th><th>Given</th><th>Received</th><th>Total</th></tr></thead><tbody id="doRows"></tbody></table></div>
+    </div>
     <p class="bad" id="boErr" role="alert"></p>
   </section>
 
@@ -467,7 +479,7 @@ const short = n => n >= 1000 ? (Math.round(n / 100) / 10) + "k" : String(n || 0)
 const thImg = n => n >= 9 && n <= 19 ? `<img src="/img/th/th${n}.png" alt="">` : "";
 const METHOD = {discord:"Discord", discord_bot:"Discord bot", discord_dusk:"Dusk", guest:"Guest", staff:"Staff import", legacy:"Older"};
 
-let STAFF = null, REGS = [], CLANS = [], SEASON = null, DRAFT = null, LIVE = {}, BADGE = {}, SEL = new Set();
+let STAFF = null, REGS = [], CLANS = [], SEASON = null, DRAFT = null, LIVE = {}, BADGE = {}, LEAGUE = {}, SEL = new Set();
 
 function toast(msg, bad){
   const t = $("toast"); t.textContent = msg; t.className = "toast show" + (bad ? " bad" : "");
@@ -538,12 +550,12 @@ async function loadAll(){
 async function loadLive(){
   try{
     const d = await fetch("/api/clans").then(r => r.json());
-    LIVE = {}; BADGE = {};
+    LIVE = {}; BADGE = {}; LEAGUE = {};
     for(const c of d.clans || []){
-      BADGE[c.tag] = c.badge;
+      BADGE[c.tag] = c.badge; LEAGUE[c.tag] = c.league;
       for(const m of c.members) if(m.assignedHere) LIVE[m.tag] = m.inClan;
     }
-    renderAll();
+    renderAll(); document.querySelectorAll("#seaClans .crow").forEach(drawLeague);
   }catch{}
 }
 
@@ -931,13 +943,21 @@ $("appView").addEventListener("click", async e => {
 
 const THS = [1, ...Array.from({length:14}, (_, i) => i + 7)]; // 1 means no lower limit
 const LEAGUES = ["Legend League", ...["Titan","Champion","Master","Crystal","Gold","Silver","Bronze"].flatMap(n => ["I","II","III"].map(d => `${n} League ${d}`))];
+// The clan's own league in the game, or "" when it is unranked or not known. Only those need an expected league.
+const leagueOf = tag => [((SEASON && SEASON.spin || {})[tag] || {}).league, LEAGUE[tag]].find(l => l && l !== "Unranked") || "";
+function leagueField(c){
+  const own = leagueOf(c.tag);
+  return own ? `<input type="hidden" data-k="expect" value=""><small class="lgtag" title="From the game">🏆 ${esc(own)}</small>`
+    : `<select data-k="expect" aria-label="Expected league" title="Unranked clans only. Used until the game shows the real league" style="width:100%;margin-top:6px"><option value="">Expected league: not set</option>${LEAGUES.map(l => `<option value="${l}" ${c.expect === l ? "selected" : ""}>Expect ${l.replace(" League", "")}</option>`).join("")}</select>`;
+}
+const drawLeague = row => { const tag = field(row, "tag").value, box = row.querySelector("[data-lg]"); if(!!leagueOf(tag) === !!box.querySelector("select")) box.innerHTML = leagueField({tag}); };
 function clanRow(c = {}){
   const div = document.createElement("div"); div.className = "crow";
   const th = (v, low) => THS.filter(t => low || t > 1).map(t => `<option value="${t}" ${t === v ? "selected" : ""}>${t === 1 ? "Any" : "TH" + t}</option>`).join("");
   const limit = c.minWeight || c.maxWeight;
   div.innerHTML = `<div><div class="cname">${esc(c.name || "New clan")}</div><input class="tagin" data-k="tag" value="${esc(c.tag || "")}" placeholder="#CLANTAG" aria-label="Clan tag">
       <select data-k="lazy" aria-label="CWL type" style="width:100%;margin-top:6px"><option value="1">Lazy CWL</option><option value="0" ${c.lazy === false ? "selected" : ""}>Non-lazy CWL</option></select>
-      <select data-k="expect" aria-label="Expected league" title="Used until the game shows the real league" style="width:100%;margin-top:6px"><option value="">Expected league: not set</option>${LEAGUES.map(l => `<option value="${l}" ${c.expect === l ? "selected" : ""}>Expect ${l.replace(" League", "")}</option>`).join("")}</select></div>
+      <div data-lg>${leagueField(c)}</div></div>
     <div><label>War size</label><select data-k="size" aria-label="War size"><option>15</option><option ${c.size === 30 ? "selected" : ""}>30</option></select></div>
     <div><label>Players who can sign up: <b data-out></b></label><input type="range" data-k="max" min="15" max="40" value="${c.max || 17}" aria-label="Players who can sign up"><small data-hint style="font-size:11px"></small></div>
     <div><label>Town Hall</label><div class="two"><select data-k="minTh" aria-label="Lowest Town Hall">${th(c.minTh || 1, true)}</select><span class="muted">to</span><select data-k="maxTh" aria-label="Highest Town Hall">${th(c.maxTh || 19)}</select></div></div>
@@ -979,7 +999,7 @@ $("seaClans").addEventListener("click", e => { if(e.target.closest(".del")){ e.t
 $("seaClans").addEventListener("change", async e => {
   if(e.target.dataset.k !== "tag") return;
   const name = e.target.closest(".crow").querySelector(".cname"); name.textContent = "Checking…";
-  try{ const d = await api({action:"clan-lookup", tag:e.target.value}); name.textContent = d.name; e.target.value = d.tag; }catch(err){ name.innerHTML = `<span class="bad">${esc(err.message)}</span>`; }
+  try{ const d = await api({action:"clan-lookup", tag:e.target.value}); name.textContent = d.name; e.target.value = d.tag; drawLeague(e.target.closest(".crow")); }catch(err){ name.innerHTML = `<span class="bad">${esc(err.message)}</span>`; }
 });
 
 async function saveSeason(publish){
@@ -1065,22 +1085,22 @@ function renderSpin(){
   const s = SEASON, box = $("spinBox");
   const show = s && (Object.keys(s.spin || {}).length || Date.now() >= Date.parse(s.spin_at) - 2 * 864e5);
   box.hidden = !show; if(!show) return;
-  const matched = s.clans.filter(c => spinOf(c.tag)).length;
+  const matched = s.clans.filter(c => spinOf(c.tag)).length, checked = Object.values(s.spin || {}).map(e => e.checkedAt).filter(Boolean).sort().pop();
   box.innerHTML = `<div class="row" style="justify-content:space-between"><h3 style="margin:0">CWL spin · ${matched} of ${s.clans.length} clans matched</h3><button class="btn sm" id="spinCheck">Check now</button></div>
-    <p class="muted" style="font-size:13px;margin:6px 0 0">From a day before to a day after the spin date (${esc(when(s.spin_at))}) the site checks every 2 minutes. When a clan matches, its CWL roster is saved straight away, so players leaving afterwards don't matter, and its rotation is made from the signed-up players who made it in.</p>
+    <div class="spinbar" aria-hidden="true"><i style="width:${Math.round(matched / s.clans.length * 100)}%"></i></div>
+    <p class="muted" style="font-size:13px;margin:0;line-height:1.5">${checked ? `Last checked ${esc(when(checked))}. ` : ""}From a day before to a day after the spin date (${esc(when(s.spin_at))}) the site checks every 2 minutes. When a clan matches, its CWL roster is saved straight away, so players leaving afterwards don't matter, and its rotation is made from the signed-up players who made it in.</p>
     <div class="spin-grid">${s.clans.map(c => {
       const e = (s.spin || {})[c.tag] || {}, sp = spinSplit(c.tag);
       const state = sp ? '<span class="tag j">✓ Matched</span>' : e.error === "private" ? '<span class="tag p">War log private</span>' : e.error ? '<span class="tag p">Clash API error</span>' : e.checkedAt ? '<span class="tag">Not matched yet</span>' : '<span class="tag">Waiting</span>';
-      const league = e.league ? (e.leagueBefore && e.leagueBefore !== e.league ? `${esc(e.leagueBefore)} → <b>${esc(e.league)}</b>` : esc(e.league)) : "";
+      const league = e.league ? (e.leagueBefore && e.leagueBefore !== e.league ? `${esc(e.leagueBefore)} → <b>${esc(e.league)}</b>` : esc(e.league)) : esc(leagueOf(c.tag));
       const list = (title, rows, line) => rows.length ? `<details><summary>${title} (${rows.length})</summary><ul>${rows.map(line).join("")}</ul></details>` : "";
-      return `<div class="group"><h4><span>${esc(c.name)}</span>${state}</h4>
-        ${league ? `<small>League: ${league}</small>` : ""}
+      return `<div class="group ${sp ? "in" : ""}"><div class="cl">${BADGE[c.tag] ? `<img src="${esc(BADGE[c.tag])}" alt="">` : ""}<div><b>${esc(c.name)}</b><span class="lg ${!league || league === "Unranked" ? "none" : ""}">${league || "League not known yet"}</span></div>${state}</div>
         ${sp ? `<div class="counts"><span class="good">✓ ${sp.madeIt.length} signed up and made it in</span><br>${sp.missed.length ? `<span class="bad">✕ ${sp.missed.length} signed up but missed the spin</span><br>` : ""}<span class="muted">${sp.extra.length} in the roster but not signed up</span></div>
           ${list("Missed the spin", sp.missed, r => `<li>${esc(r.name)} <span>TH${esc(r.town_hall)}${r.other ? ` · in ${esc(r.other.name)}'s roster` : ""}</span></li>`)}
           ${list("Made it in", sp.madeIt, r => `<li>${esc(r.name)} <span>TH${esc(r.town_hall)}</span></li>`)}
           ${list("In the roster, not signed up", sp.extra, m => `<li>${esc(m.name)} <span>TH${esc(m.th)} · ${esc(m.tag)}</span></li>`)}` : ""}
         ${e.error === "private" ? `<small>Make the clan's war log public so the site can see its CWL group.</small>` : ""}
-        <small>${sp ? `Matched ${esc(when(e.matchedAt))}${e.opponents && e.opponents.length ? ` · group: ${esc(e.opponents.join(", "))}` : ""}` : e.checkedAt ? `Checked ${esc(when(e.checkedAt))}` : "Not checked yet"}</small></div>`;
+        ${sp ? `<small>Matched ${esc(when(e.matchedAt))}${e.opponents && e.opponents.length ? ` · group: ${esc(e.opponents.join(", "))}` : ""}</small>` : ""}</div>`;
     }).join("")}</div>`;
 }
 $("spinBox").addEventListener("click", async e => {
@@ -1256,14 +1276,27 @@ function renderBonuses(){
   $("boSug").innerHTML = '<span class="muted">Has the role in Discord:</span>' + BO.suggested.map(p => `<button type="button" class="btn sm" data-sug="${esc(p.tag)}">+ ${esc(p.name)} (${esc(p.who)})</button>`).join("");
   $("boPlayers").innerHTML = REGS.filter(r => r.assigned_clan && !BO.reps.includes(r.player_tag)).map(r => `<option value="${esc(r.player_tag)}">${esc(r.name)} · ${esc(clanName(r.assigned_clan))}</option>`).join("");
   $("boClans").innerHTML = BO.clans.map(c => { const total = c.total || c.count || ""; return `<div class="borow" data-clan="${esc(c.tag)}">
-    <div><b>${esc(c.name)}</b><small class="muted">${esc(c.league || (c.expected ? `${c.expected} (expected)` : "League not known: set the expected league in Season"))}${c.count ? ` · ${c.count} so far` : ""}</small></div>
+    <div><b>${esc(c.name)}</b><small class="muted">${esc(c.league || leagueOf(c.tag) || (c.expected ? `${c.expected} (expected)` : "League not known: set the expected league in Season"))}${c.count ? ` · ${c.count} so far` : ""}</small></div>
     <label>Bonuses<input type="number" min="1" max="30" data-k="total" value="${total}"></label>
     <label>Random<input type="number" min="0" max="30" data-k="random" value="${c.random ?? 0}"></label>
     <button class="btn sm" data-pick>${c.list ? "Pick again" : "Pick"}</button>
     ${c.list ? `<div class="bolist">${c.list.map(p => `<span class="bochip">${esc(p.name)} <small>${WHY[p.why]}${p.total ? " " + fmt(p.total) : ""}</small> <button class="x" data-out="${esc(p.tag)}" aria-label="Leave out ${esc(p.name)}" title="Leave out">✕</button></span>`).join("")}${c.list.length < c.total ? `<span class="bad">Only ${c.list.length} of ${c.total}: not enough members in this clan.</span>` : ""}<select data-give aria-label="Give a bonus to a player in ${esc(c.name)}"><option value="">Give to…</option>${REGS.filter(r => r.assigned_clan === c.tag && !c.list.some(p => p.tag === r.player_tag)).sort((a, b) => a.name.localeCompare(b.name)).map(r => `<option value="${esc(r.player_tag)}">${esc(r.name)}</option>`).join("")}</select></div>` : ""}</div>`; }).join("");
+  renderDonations();
   $("boPublic").textContent = BO.public ? "Hide from the website" : "Show on the website";
   $("boState").textContent = BO.public ? "Everyone can see the picks on the Lazy CWL page." : "Only staff can see the picks.";
 }
+// Everyone's donations, for both seasons. The website itself shows the top 100.
+let doPick = "";
+function renderDonations(){
+  const s = BO.seasons.find(x => x.id === doPick) || BO.seasons[0], q = $("doQ").value.trim().toLowerCase(), n = BO.counted;
+  const clan = t => (CLANS.find(c => c.tag === t) || FAM.find(c => c.tag === t) || {}).name || "";
+  const rows = s.players.map((p, i) => ({...p, n:i + 1, clan:clan(p.clan)})).filter(p => !q || `${p.name} ${p.tag || ""} ${p.clan}`.toLowerCase().includes(q));
+  $("doNote").innerHTML = `Everyone the site has recorded: <b>${fmt(s.players.length)}</b> players. The website shows the top 100. ${!n ? "The site hasn't counted yet." : n.problem ? `<b class="bad">The last count (${esc(when(n.at))}) didn't work: ${n.problem === "clash" ? "Clash of Clans didn't answer" : n.problem === "database" ? "database problem" : "unknown problem"}.</b> It tries again every few minutes.` : `Last counted ${esc(when(n.at))}: ${fmt(n.players)} players read.`}`;
+  $("doSea").innerHTML = BO.seasons.map(x => `<button data-s="${esc(x.id)}" class="${x === s ? "on" : ""}">${x.live ? "This season" : `${boDay(x.start)} – ${boDay(x.end)}`}</button>`).join("");
+  $("doRows").innerHTML = rows.map(p => `<tr><td>${p.n}</td><td><b>${esc(p.name)}</b></td><td>${esc(p.clan)}</td><td>${fmt(p.given)}</td><td>${fmt(p.received)}</td><td>${fmt(p.total)}</td></tr>`).join("") || '<tr><td colspan="6" class="empty">Nobody found.</td></tr>';
+}
+$("doQ").addEventListener("input", renderDonations);
+$("doSea").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if(b){ doPick = b.dataset.s; renderDonations(); } });
 $("boReps").addEventListener("click", e => { const b = e.target.closest("[data-rep]"); if(b) boSend(b, {action:"reps-save", tags:BO.reps.filter(t => t !== b.dataset.rep)}); });
 $("boSug").addEventListener("click", e => { const b = e.target.closest("[data-sug]"); if(b) boSend(b, {action:"reps-save", tags:[...BO.reps, b.dataset.sug]}); });
 function boAddRep(e){
