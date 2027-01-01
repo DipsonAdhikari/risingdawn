@@ -68,7 +68,8 @@ module.exports = async (req, res) => {
         rows.sort((a, b) => rank(a) - rank(b) || b.th - a.th || a.name.localeCompare(b.name));
 
         const assigned = rows.filter((x) => x.assignedHere);
-        const weights = assigned.map((x) => x.weight).filter((w) => w > 0);
+        // Average of the heaviest 15 (or 30) placed players: the war size, without the spares.
+        const weights = assigned.map((x) => x.weight).filter((w) => w > 0).sort((a, b) => b - a).slice(0, c.size);
 
         return {
           name: (info && info.name) || c.name,
