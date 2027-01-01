@@ -19,8 +19,12 @@ If the database already exists, run `schema.sql` again. It is safe to re-run and
 
 ### 3. Your clans
 - CWL clans: staff set them every month in the staff panel (Season tab). `api/_lib/config.js` only holds the list the first season starts from.
-- FWA family clans on the home page: edit `api/_lib/family.js` **and** the `FAMILY_FALLBACK` list in `public/index.html`. Put each clan's badge at `public/img/badges/<slug>.png`.
-- Clan tiers (Competitive / Active / Chill) and the Founder clan: edit `TIERS` and `FOUNDER` in `public/index.html` (by slug).
+- Non-lazy CWL clans: set "CWL type" for the clan in the Season tab. The Lazy CWL page labels them.
+- Expected league: staff set it per clan in the Season tab. It is used while a clan is "Unranked"; after the spin the real league is read from the other clans in the group.
+- FWA rep role: suggested in the Bonuses tab once that person logs in (`DUSK_REP_ROLES`, role names or IDs, default any role that starts with "FWA rep").
+- CWL bonuses: staff panel, Bonuses tab (`api/_lib/donations.js`). Donations are counted twice an hour by the `/api/notify` timer, per 28-day Clash season. A month's bonuses use the last season that ended before that CWL.
+- FWA family clans: staff add, remove, order and label them (Competitive / Active / Chill) in the staff panel (FWA clans tab). `api/_lib/family.js` and `FAMILY_FALLBACK` in `public/home.js` only hold the list used before the first save, or if the database is down. The Founder clan is `FOUNDER` in `public/home.js` (by slug).
+- Special events (Clan Rush and others): staff set dates, repeats and the giveaway in the staff panel (Events tab). The first list is in `api/_lib/calendar.js`.
 
 ### 4. Deploy on Vercel
 1. Put this folder in a GitHub repo
@@ -44,13 +48,15 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 4. Deploy. The home page is at `/`, CWL registration at `/lazy-cwl`, staff panel at `/staff`.
 
 ## How it works
-- `/` (`public/index.html`): home page: what's on now (Clan Games and its giveaway, CWL sign-ups), small clan tiles, the live CWL box with compact clan cards while a season is on, and Discord
-- `/clans` (`public/clans.html`): full clan cards, what Lazy CWL is and how it works, and the monthly giveaways with how to enter
+- `/` (`public/index.html`): home page: what's on (only events that are on or start within 3 days, plus a "Next up" line), Discord and clan numbers, small clan tiles, the live CWL box while a season is on, and Discord
+- `/clans` (`public/clans.html`): full clan cards grouped by how they play, with FWA points read from points.fwafarm.com at most once an hour (`api/_lib/points.js`), and how Lazy CWL works
+- `/giveaways` (`public/giveaways.html`): giveaways that are on or coming up (Clan Games and the special events from the staff panel), prizes and how to enter
 - `/fwa` (`public/fwa.html`): the FWA Guide: what FWA is, the FWA war base for each Town Hall (live from Dusk, with `BASE_IDS` in the page as the fallback), the clan rules and the FWA sites
 - `/commands` (`public/commands.html`): searchable list of Dusk bot commands; see "Dusk commands page" below
-- `/tracker` (`public/tracker.html`): upgrade tracker, war alerts and notification settings; see "Village tracker and alerts" below
-- `/api/family`: live level, members, Capital Hall and war wins for the family clans (cached 5 min); the page falls back to static names and badges if it fails
-- Menu: Clans, Lazy CWL, FWA Guide, Tracker, Commands. Old `/guide` and `/giveaways` links redirect (see `vercel.json`) to `/fwa#bases` and `/clans#giveaways`. Home, clans and FWA share `public/home.css` and `public/home.js`. Clan Games are taken as the 22nd to the 28th, 08:00 UTC, and CWL as starting on the 1st.
+- `/tracker` (`public/tracker.html`): upgrade tracker, war alerts and notification settings; called "My Village" in the menu; see "Village tracker and alerts" below
+- `/api/family`: the family clans live from the game, Discord member and online counts (from the public invite link, no key), and special events (cached 5 min); the page falls back to static names and badges if it fails
+- `/api/cwl`: each CWL clan's wars this month, day by day, with every player's attack and defense. Public; only the CWL clans, never FWA wars. Shown on `/lazy-cwl` under **War results** as soon as clans have matched. The timer saves them every 10 minutes in `cwl_wars`, because the game drops them when the next CWL starts; without the timer the page reads the game itself
+- Menu: Clans, Lazy CWL, Giveaways, FWA Guide, My Village (`/tracker`). Commands is linked in the footer and at the top of the staff panel. Old `/guide` links redirect (see `vercel.json`) to `/fwa#bases`. Home, clans, giveaways and FWA share `public/home.css` and `public/home.js`. Clan Games are taken as the 22nd to the 28th, 08:00 UTC, and CWL as starting on the 1st.
 - `public/site.css`: shared header, footer and theme colors; `public/brand.js`: name, Discord link and colors
 - `public/img/`: game art (Town Halls, heroes, icons) from the Clash of Clans Fandom wiki, and clan badges
 - `/api/player`: checks a player tag and returns the in-game name, Town Hall, clan and this month's CWL registration status
@@ -112,7 +118,7 @@ Everyone can play at least 6 days with up to 17 players in a 15v15 clan or 35 in
 
 If you have an older database, run the migration statements in `schema.sql` so the new auth method and ownership verification fields can be saved.
 
-## Village tracker and alerts (`/tracker`)
+## Village tracker and alerts (`/tracker`, called "My Village" on the site)
 Members who sign in with Discord see what's on (raid weekend, clan games, CWL) and what each linked account has left to do, and can turn on these alerts:
 - **War alerts**: when war starts (24 hours left), when 12 hours are left, and at 3 hours if they still have attacks. CWL wars too.
 - **Raid weekend reminders**: 12 and 3 hours before it ends, only for accounts with attacks left.

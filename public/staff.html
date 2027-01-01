@@ -133,6 +133,22 @@
   @media (max-width:560px){ .crow{grid-template-columns:1fr} }
   .check{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;margin:14px 0;cursor:pointer} .check input{accent-color:var(--accent);margin-top:2px}
 
+  /* ---------- bonuses ---------- */
+  .borow{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px 110px;gap:10px;align-items:end;padding:12px 0;border-top:1px solid var(--line)} .borow small{display:block;font-size:12px} .borow label{font-size:12px;color:var(--muted)} .borow input{width:100%;padding:8px 10px;font-size:14px}
+  .bolist select{padding:6px 10px;font-size:14px;max-width:170px}
+  .bolist{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px} .bochip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 12px;border:1px solid var(--line);border-radius:99px;font-size:14px} .bochip small{display:inline;color:var(--muted)} .bochip .x{background:none;color:var(--muted);padding:4px 6px} .bochip .x:hover{color:var(--bad)}
+  @media (max-width:560px){ .borow{grid-template-columns:1fr 1fr 1fr} .borow > div:first-child{grid-column:1/-1} }
+
+  /* ---------- FWA clans and events ---------- */
+  .frow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+  .frow img{width:34px;height:34px;object-fit:contain} .frow .nm{flex:1 1 180px;min-width:0;overflow-wrap:anywhere} .frow .nm small{display:block;color:var(--muted);font:12px ui-monospace,monospace}
+  .frow .x{background:none;color:var(--muted);font-size:17px;padding:6px 8px;border-radius:8px} .frow .x:hover:not(:disabled){color:var(--bad)} .frow .x:disabled{opacity:.3}
+  .erow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 34px;gap:10px;align-items:end;padding:14px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+  .erow label{display:block;font-size:12px;color:var(--muted)} .erow label > input,.erow label > select{width:100%;margin-top:5px;color-scheme:dark} .erow .wide{grid-column:span 3}
+  .erow .gv{display:flex;gap:8px;align-items:center;padding-bottom:12px;font-size:13px;color:var(--text)} .erow .gv input{width:auto;margin:0;accent-color:var(--accent)}
+  .erow .x{background:none;color:var(--muted);font-size:18px;padding:8px;border-radius:8px} .erow .x:hover{color:var(--bad)}
+  @media (max-width:760px){ .erow{grid-template-columns:1fr 1fr} .erow .wide{grid-column:1/-1} }
+
   /* ---------- board ---------- */
   .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-items:start}
   .col{border:1px solid var(--line);border-radius:14px;background:var(--card);min-width:0}
@@ -198,6 +214,7 @@
     <a class="brand" href="/"><img data-logo src="/logo.png" alt=""><div><b>RISING DAWN</b><small>Staff panel</small></div></a>
     <div class="who">
       <span class="chip" id="whoChip"></span>
+      <a class="btn sm" href="/commands" target="_blank" rel="noopener">Bot commands ↗</a>
       <a class="btn sm" href="/lazy-cwl" target="_blank" rel="noopener">View CWL page ↗</a>
       <button class="btn sm" onclick="logout()">Log out</button>
     </div>
@@ -222,6 +239,9 @@
     <button data-tab="auto">Auto-assign</button>
     <button data-tab="rosters">Rosters</button>
     <button data-tab="import">Bulk import</button>
+    <button data-tab="bonuses">Bonuses</button>
+    <button data-tab="family">FWA clans</button>
+    <button data-tab="events">Events</button>
     <button data-tab="log">Activity</button>
     <button data-tab="season">Season reset</button>
   </nav>
@@ -361,6 +381,58 @@
     </div>
   </section>
 
+  <!-- FWA clans: the family on the home and clans pages -->
+  <section data-pane="family" hidden>
+    <div class="panel">
+      <h3>FWA clans</h3>
+      <p>The clans on the home page and the Clans page. Their members also count as clan members when they sign up for CWL. Names and badges come from the game. These are not the CWL clans: change those in Season.</p>
+      <div id="famList"></div>
+      <form class="row" onsubmit="famAdd(event)"><input id="famTag" placeholder="#CLANTAG" aria-label="Tag of the clan to add" autocomplete="off"><button class="btn" id="famAddGo">+ Add clan</button><span class="bad" id="famErr" role="alert" style="font-size:14px"></span></form>
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="famSave" onclick="famSave()" disabled>Save clans</button><span class="muted" id="famNote" style="font-size:13px">The site updates within about 5 minutes of saving.</span></div>
+    </div>
+  </section>
+
+  <!-- CWL bonuses -->
+  <section data-pane="bonuses" hidden>
+    <div class="panel">
+      <h3>1. Donations</h3>
+      <p id="boFrom">Loading…</p>
+      <details><summary style="cursor:pointer">Paste a ClashPerk leaderboard</summary>
+        <p style="margin-top:10px">Copy the whole donation leaderboard from Discord, with its dates, and paste it here. The site finds the season from the dates, so you can add last season's list and this season's list, one at a time. From then on the site counts by itself. If a player isn't found, add their tag at the end of their line, like <b>Name #ABC123</b>, and import again.</p>
+        <textarea id="boText" rows="8" style="width:100%" aria-label="ClashPerk leaderboard" placeholder=":1: 17870 11658  Player name"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn" onclick="boSend(this, {action:'donations-import', text:$('boText').value}, 'Donations imported')">Import</button></div>
+        <p id="boImp" role="status" style="margin-top:8px"></p>
+      </details>
+    </div>
+    <div class="panel">
+      <h3>2. FWA representatives</h3>
+      <p>They get a bonus first. Add each account that should count. The list stays for next month. People with the FWA rep role in Discord are suggested here after they log in on the website.</p>
+      <div class="row" id="boReps" style="margin-bottom:10px"></div>
+      <div class="row" id="boSug" style="margin-bottom:10px" hidden></div>
+      <form class="row" onsubmit="boAddRep(event)"><input id="boRep" list="boPlayers" placeholder="Player name or #TAG" aria-label="Representative's player tag" autocomplete="off"><datalist id="boPlayers"></datalist><button class="btn">+ Add</button></form>
+    </div>
+    <div class="panel">
+      <h3>3. Pick the bonuses</h3>
+      <p>Representatives first, then the most donations. If nobody with donations is left, random members of our FWA clans. Use "Random" to always keep some spots for random players. The number of bonuses comes from the league and the wins so far, so do this after the last war.</p>
+      <p>Someone doesn't want it? ✕ gives the spot to the next player, or choose a player yourself under "Give to".</p>
+      <div class="row" style="margin-bottom:14px"><button class="btn" id="boAll">Calculate all clans</button></div>
+      <div id="boClans"></div>
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="boPublic"></button><span class="muted" id="boState" style="font-size:13px"></span></div>
+    </div>
+    <p class="bad" id="boErr" role="alert"></p>
+  </section>
+
+  <!-- Events: Clan Rush and others -->
+  <section data-pane="events" hidden>
+    <div class="panel">
+      <h3>Special events</h3>
+      <p>Clan Rush and other events with dates you set, because the game doesn't share them. The home page shows an event from 3 days before it starts until it ends. Events start and end at 08:00 UTC. Clan Games (22nd to 28th) and Lazy CWL show up by themselves, so don't add them here.</p>
+      <div id="evList"></div>
+      <div class="row"><button class="btn sm" onclick="evAdd()">+ Add event</button></div>
+      <div class="row" style="margin-top:14px"><button class="btn primary" id="evSave" onclick="evSave()" disabled>Save events</button><span class="bad" id="evErr" role="alert" style="font-size:14px"></span><span class="muted" style="font-size:13px">The site updates within about 5 minutes of saving.</span></div>
+    </div>
+  </section>
+
   <!-- Season reset -->
   <section data-pane="season" hidden>
     <div class="panel">
@@ -452,6 +524,8 @@ async function logout(){
 async function loadAll(){
   const d = await api();
   STAFF = d.staff; REGS = d.registrations; CLANS = d.clans; SEASON = d.season; DRAFT = d.draft;
+  if(!famDirty){ FAM = d.family || []; renderFam(); }
+  if(!evDirty) $("evList").replaceChildren(...(d.events || []).map(evRow));
   if(!rotDirty.size) ROT = Object.fromEntries(d.rotations.map(r => [r.clan_tag, {size:r.size, players:r.players}]));
   $("loginView").hidden = true; $("appView").hidden = false;
   $("whoChip").textContent = `👤 ${STAFF.name}` + (STAFF.via === "discord" ? " · Discord" : "");
@@ -731,6 +805,12 @@ function describe(l){
     case "season_save": return `${d.published ? "<b>published sign-ups</b> for" : "saved the season"} ${esc(d.id)} · ${d.clans} clans`;
     case "season_state": return d.spun === true ? `confirmed that all clans have spun (${esc(d.id)})` : d.spun === false ? "undid the spin confirmation" : d.closed === true ? "closed sign-ups" : d.closed === false ? "reopened sign-ups" : "edited the CWL message";
     case "rotations_save": return `saved rotations for ${d.clans.length === 1 ? esc(clanName(d.clans[0])) : d.clans.length + " clans"}`;
+    case "family_save": return `saved the FWA clans (${d.clans})${d.added?.length ? ` · added <b>${esc(d.added.join(", "))}</b>` : ""}${d.removed?.length ? ` · removed <b>${esc(d.removed.join(", "))}</b>` : ""}`;
+    case "events_save": return `saved the events: ${d.events?.length ? esc(d.events.join(", ")) : "none"}`;
+    case "donations_import": return `imported the donations of ${d.players} players (season from ${esc(d.season)})`;
+    case "reps_save": return `saved the FWA representatives (${d.count})`;
+    case "bonus_pick": return `picked the bonuses for <b>${esc(clanName(d.clan))}</b>: ${esc(d.names.join(", "))}`;
+    case "bonus_public": return d.on ? "showed the bonus winners on the website" : "hid the bonus winners";
     case "reset_assignments": return '<span class="bad">unassigned everyone</span>';
     case "reset_all": return '<span class="bad">deleted all registrations</span>';
     case "season_limits": return `set the sign-up limits: visitors ${d.visitor ?? "no limit"}, guests ${d.guest ?? "no limit"}`;
@@ -785,7 +865,7 @@ The rotations are on this page. Everyone plays at least six days!
 
 We're doing FWA wars and CWL at the same time. If you're in the RD alliance, only leave your FWA clan briefly for your CWL attack, so you're back when we spin. Keep your war base set to your FWA base.
 
-Reminders: turn on War alerts on the Tracker page to hear when each war starts and when 12 and 3 hours are left. #lazy-cwl in Discord also pings you 24, 12, 6, 2 and 1 hours before the end. Mute that channel if you don't want pings.
+Reminders: turn on War alerts on the My Village page to hear when each war starts and when 12 and 3 hours are left. #lazy-cwl in Discord also pings you 24, 12, 6, 2 and 1 hours before the end. Mute that channel if you don't want pings.
 
 Confused? Ask us in Discord.`;
 
@@ -850,11 +930,14 @@ $("appView").addEventListener("click", async e => {
 });
 
 const THS = [1, ...Array.from({length:14}, (_, i) => i + 7)]; // 1 means no lower limit
+const LEAGUES = ["Legend League", ...["Titan","Champion","Master","Crystal","Gold","Silver","Bronze"].flatMap(n => ["I","II","III"].map(d => `${n} League ${d}`))];
 function clanRow(c = {}){
   const div = document.createElement("div"); div.className = "crow";
   const th = (v, low) => THS.filter(t => low || t > 1).map(t => `<option value="${t}" ${t === v ? "selected" : ""}>${t === 1 ? "Any" : "TH" + t}</option>`).join("");
   const limit = c.minWeight || c.maxWeight;
-  div.innerHTML = `<div><div class="cname">${esc(c.name || "New clan")}</div><input class="tagin" data-k="tag" value="${esc(c.tag || "")}" placeholder="#CLANTAG" aria-label="Clan tag"></div>
+  div.innerHTML = `<div><div class="cname">${esc(c.name || "New clan")}</div><input class="tagin" data-k="tag" value="${esc(c.tag || "")}" placeholder="#CLANTAG" aria-label="Clan tag">
+      <select data-k="lazy" aria-label="CWL type" style="width:100%;margin-top:6px"><option value="1">Lazy CWL</option><option value="0" ${c.lazy === false ? "selected" : ""}>Non-lazy CWL</option></select>
+      <select data-k="expect" aria-label="Expected league" title="Used until the game shows the real league" style="width:100%;margin-top:6px"><option value="">Expected league: not set</option>${LEAGUES.map(l => `<option value="${l}" ${c.expect === l ? "selected" : ""}>Expect ${l.replace(" League", "")}</option>`).join("")}</select></div>
     <div><label>War size</label><select data-k="size" aria-label="War size"><option>15</option><option ${c.size === 30 ? "selected" : ""}>30</option></select></div>
     <div><label>Players who can sign up: <b data-out></b></label><input type="range" data-k="max" min="15" max="40" value="${c.max || 17}" aria-label="Players who can sign up"><small data-hint style="font-size:11px"></small></div>
     <div><label>Town Hall</label><div class="two"><select data-k="minTh" aria-label="Lowest Town Hall">${th(c.minTh || 1, true)}</select><span class="muted">to</span><select data-k="maxTh" aria-label="Highest Town Hall">${th(c.maxTh || 19)}</select></div></div>
@@ -902,7 +985,7 @@ $("seaClans").addEventListener("change", async e => {
 async function saveSeason(publish){
   const clans = [...$("seaClans").children].map(r => {
     const limit = field(r, "limit").checked, v = k => field(r, k).value;
-    return {tag:v("tag"), size:+v("size"), max:+v("max"), minTh:+v("minTh"), maxTh:+v("maxTh"), minWeight:limit ? +v("minWeight") : 0, maxWeight:limit ? +v("maxWeight") : 0, limit};
+    return {tag:v("tag"), size:+v("size"), max:+v("max"), lazy:v("lazy") !== "0", expect:v("expect"), minTh:+v("minTh"), maxTh:+v("maxTh"), minWeight:limit ? +v("minWeight") : 0, maxWeight:limit ? +v("maxWeight") : 0, limit};
   });
   $("seaErr").textContent = "";
   if(clans.some(c => c.limit && !c.minWeight && !c.maxWeight)) return $("seaErr").textContent = "Enter the minimum war weight for every ticked clan, or untick it.";
@@ -1090,13 +1173,131 @@ function rotDownload(){
   const id = SEASON ? SEASON.id : "", list = CLANS.filter(c => ROT[c.tag]).map(c => ({clan:c, players:ROT[c.tag].players}));
   const a = document.createElement("a"); a.href = URL.createObjectURL(Rotation.writeXlsx(id, list)); a.download = `cwl-rotations${id && "-" + id}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-window.addEventListener("beforeunload", e => { if(rotDirty.size) e.preventDefault(); });
+window.addEventListener("beforeunload", e => { if(rotDirty.size || famDirty || evDirty) e.preventDefault(); });
+
+/* ================= FWA CLANS ================= */
+let FAM = [], famDirty = false;
+const FAM_TIERS = [["comp","🔥 Competitive"],["active","⚔️ Active"],["chill","🌙 Chill"],["","No label"]];
+function famMark(on = true){ famDirty = on; $("famSave").disabled = !on; }
+function renderFam(){
+  $("famList").innerHTML = FAM.map((c, i) => `<div class="frow" data-i="${i}">
+    <img src="${esc(c.badge || `/img/badges/${c.slug}.png`)}" alt="">
+    <div class="nm"><b>${esc(c.name)}</b><small>${esc(c.tag)}</small></div>
+    <select aria-label="How ${esc(c.name)} plays">${FAM_TIERS.map(([v, n]) => `<option value="${v}" ${v === (c.tier || "") ? "selected" : ""}>${n}</option>`).join("")}</select>
+    <button class="x" data-move="-1" aria-label="Move ${esc(c.name)} up" title="Move up" ${i ? "" : "disabled"}>↑</button><button class="x" data-move="1" aria-label="Move ${esc(c.name)} down" title="Move down" ${i < FAM.length - 1 ? "" : "disabled"}>↓</button>
+    <button class="x" data-del aria-label="Remove ${esc(c.name)}" title="Remove" ${FAM.length > 1 ? "" : "disabled"}>✕</button></div>`).join("");
+}
+$("famList").addEventListener("change", e => { const r = e.target.closest("[data-i]"); FAM[r.dataset.i].tier = e.target.value; famMark(); });
+$("famList").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  const i = +b.closest("[data-i]").dataset.i;
+  if("del" in b.dataset) FAM.splice(i, 1);
+  else { const [c] = FAM.splice(i, 1); FAM.splice(i + +b.dataset.move, 0, c); }
+  famMark(); renderFam();
+});
+async function famAdd(e){
+  e.preventDefault(); $("famErr").textContent = "";
+  const go = $("famAddGo"); go.disabled = true;
+  try{
+    const d = await api({action:"clan-lookup", tag:$("famTag").value});
+    if(FAM.some(c => c.tag === d.tag)) throw new Error(`${d.name} is already in the list.`);
+    FAM.push({tag:d.tag, name:d.name, badge:d.badge, slug:"", tier:""}); $("famTag").value = ""; famMark(); renderFam();
+  }catch(err){ $("famErr").textContent = err.message; }
+  go.disabled = false;
+}
+async function famSave(){
+  $("famSave").disabled = true; $("famErr").textContent = "";
+  try{ const d = await api({action:"family-save", clans:FAM.map(c => ({tag:c.tag, tier:c.tier || ""}))}); FAM = d.family; famMark(false); renderFam(); toast("FWA clans saved"); }
+  catch(err){ $("famErr").textContent = err.message; $("famSave").disabled = false; }
+}
+
+/* ================= EVENTS ================= */
+let evDirty = false;
+const REPEAT = [[0,"Only once"],[1,"Every month"],[2,"Every 2 months"],[3,"Every 3 months"],[4,"Every 4 months"],[6,"Every 6 months"],[12,"Every year"]];
+function evMark(on = true){ evDirty = on; $("evSave").disabled = !on; }
+function evRow(v){
+  const div = document.createElement("div"); div.className = "erow";
+  div.innerHTML = `<label>Name<input data-k="name" maxlength="40" value="${esc(v.name || "")}" placeholder="Clan Rush"></label>
+    <label>Starts<input type="date" data-k="start" value="${esc(v.start || "")}"></label>
+    <label>Ends<input type="date" data-k="end" value="${esc(v.end || "")}"></label>
+    <label>Repeats<select data-k="every">${REPEAT.map(([n, t]) => `<option value="${n}" ${n === (v.every || 0) ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+    <button type="button" class="x" aria-label="Remove event" title="Remove event">✕</button>
+    <label class="wide">Text on the card<input data-k="text" maxlength="200" value="${esc(v.text || "")}" placeholder="What players do and what they can win"></label>
+    <label class="gv"><input type="checkbox" data-k="giveaway" ${v.giveaway ? "checked" : ""}> Has a giveaway</label>`;
+  return div;
+}
+function evAdd(){ $("evList").append(evRow({giveaway:true})); evMark(); $("evList").lastChild.querySelector("input").focus(); }
+$("evList").addEventListener("input", () => evMark());
+$("evList").addEventListener("click", e => { if(e.target.closest(".x")){ e.target.closest(".erow").remove(); evMark(); } });
+async function evSave(){
+  $("evSave").disabled = true; $("evErr").textContent = "";
+  const events = [...$("evList").children].map(r => { const f = k => r.querySelector(`[data-k="${k}"]`); return {name:f("name").value, start:f("start").value, end:f("end").value, every:Number(f("every").value), text:f("text").value, giveaway:f("giveaway").checked}; });
+  try{ await api({action:"events-save", events}); evMark(false); toast("Events saved"); }
+  catch(err){ $("evErr").textContent = err.message; $("evSave").disabled = false; }
+}
+
+/* ================= BONUSES ================= */
+let BO = null;
+const WHY = {rep:"FWA rep", donations:"Donations", random:"Random", staff:"Chosen by staff"};
+const boDay = iso => new Date(iso).toLocaleDateString("en-GB", {day:"numeric", month:"short", timeZone:"UTC"});
+async function loadBonuses(){ $("boErr").textContent = ""; try{ BO = await api(null, "?view=bonuses"); renderBonuses(); }catch(e){ $("boErr").textContent = e.message; } }
+async function boSend(btn, body, done){
+  btn.disabled = true; $("boErr").textContent = "";
+  try{ BO = await api(body); renderBonuses(); if(done) toast(done); }catch(e){ $("boErr").textContent = e.message; toast(e.message, true); }
+  btn.disabled = false;
+}
+const nameOf = tag => (REGS.find(r => r.player_tag === tag) || {}).name || tag;
+function renderBonuses(){
+  $("boFrom").innerHTML = `The ${esc(monthName(BO.month))} bonuses use the season <b>${boDay(BO.from.start)} to ${boDay(BO.from.end)}</b>. ${BO.players ? `<b>${BO.players}</b> players have donations.` : '<b class="bad">No donations saved for it yet.</b> Paste the ClashPerk list below.'}`
+    + (BO.unmatched.length ? `<br><span class="muted">Not found in our clans (${BO.unmatched.length}): ${esc(BO.unmatched.join(", "))}</span>` : "");
+  if(BO.imported) $("boImp").innerHTML = `Saved <b>${BO.imported.players}</b> players for ${boDay(BO.imported.start)} to ${boDay(BO.imported.end)}.${BO.imported.unmatched.length ? ` No tag found for ${BO.imported.unmatched.length}: ${esc(BO.imported.unmatched.join(", "))}` : ""}`;
+  $("boReps").innerHTML = BO.reps.map(t => `<span class="bochip">${esc(nameOf(t))} <button class="x" data-rep="${esc(t)}" aria-label="Remove ${esc(nameOf(t))}">✕</button></span>`).join("") || '<span class="muted">Nobody added yet.</span>';
+  $("boSug").hidden = !BO.suggested.length;
+  $("boSug").innerHTML = '<span class="muted">Has the role in Discord:</span>' + BO.suggested.map(p => `<button type="button" class="btn sm" data-sug="${esc(p.tag)}">+ ${esc(p.name)} (${esc(p.who)})</button>`).join("");
+  $("boPlayers").innerHTML = REGS.filter(r => r.assigned_clan && !BO.reps.includes(r.player_tag)).map(r => `<option value="${esc(r.player_tag)}">${esc(r.name)} · ${esc(clanName(r.assigned_clan))}</option>`).join("");
+  $("boClans").innerHTML = BO.clans.map(c => { const total = c.total || c.count || ""; return `<div class="borow" data-clan="${esc(c.tag)}">
+    <div><b>${esc(c.name)}</b><small class="muted">${esc(c.league || (c.expected ? `${c.expected} (expected)` : "League not known: set the expected league in Season"))}${c.count ? ` · ${c.count} so far` : ""}</small></div>
+    <label>Bonuses<input type="number" min="1" max="30" data-k="total" value="${total}"></label>
+    <label>Random<input type="number" min="0" max="30" data-k="random" value="${c.random ?? 0}"></label>
+    <button class="btn sm" data-pick>${c.list ? "Pick again" : "Pick"}</button>
+    ${c.list ? `<div class="bolist">${c.list.map(p => `<span class="bochip">${esc(p.name)} <small>${WHY[p.why]}${p.total ? " " + fmt(p.total) : ""}</small> <button class="x" data-out="${esc(p.tag)}" aria-label="Leave out ${esc(p.name)}" title="Leave out">✕</button></span>`).join("")}${c.list.length < c.total ? `<span class="bad">Only ${c.list.length} of ${c.total}: not enough members in this clan.</span>` : ""}<select data-give aria-label="Give a bonus to a player in ${esc(c.name)}"><option value="">Give to…</option>${REGS.filter(r => r.assigned_clan === c.tag && !c.list.some(p => p.tag === r.player_tag)).sort((a, b) => a.name.localeCompare(b.name)).map(r => `<option value="${esc(r.player_tag)}">${esc(r.name)}</option>`).join("")}</select></div>` : ""}</div>`; }).join("");
+  $("boPublic").textContent = BO.public ? "Hide from the website" : "Show on the website";
+  $("boState").textContent = BO.public ? "Everyone can see the picks on the Lazy CWL page." : "Only staff can see the picks.";
+}
+$("boReps").addEventListener("click", e => { const b = e.target.closest("[data-rep]"); if(b) boSend(b, {action:"reps-save", tags:BO.reps.filter(t => t !== b.dataset.rep)}); });
+$("boSug").addEventListener("click", e => { const b = e.target.closest("[data-sug]"); if(b) boSend(b, {action:"reps-save", tags:[...BO.reps, b.dataset.sug]}); });
+function boAddRep(e){
+  e.preventDefault();
+  const v = $("boRep").value.trim(), low = v.toLowerCase(), hits = REGS.filter(r => r.player_tag.toLowerCase() === low || r.name.toLowerCase() === low);
+  if(hits.length !== 1){ $("boErr").textContent = hits.length ? "More than one player has that name. Use the player tag." : "That player isn't signed up for this CWL."; return; }
+  $("boRep").value = ""; boSend(e.submitter, {action:"reps-save", tags:[...BO.reps, hits[0].player_tag]}, `${hits[0].name} added`);
+}
+$("boClans").addEventListener("click", e => {
+  const row = e.target.closest("[data-clan]"), pick = e.target.closest("[data-pick]"), x = e.target.closest("[data-out]"); if(!row || !(pick || x)) return;
+  const c = BO.clans.find(k => k.tag === row.dataset.clan), v = k => Number(row.querySelector(`[data-k="${k}"]`).value);
+  if(pick && c.list && !confirm(`Pick again for ${c.name}? Your changes for this clan are undone and random players are drawn again.`)) return;
+  boSend(pick || x, {action:"bonus-pick", clan:c.tag, total:x ? c.total : v("total"), random:x ? c.random : v("random"), out:x ? [...(c.out || []), x.dataset.out] : [], add:x ? (c.add || []).filter(t => t !== x.dataset.out) : []});
+});
+// Staff choose someone: they take a spot, and the last player in the list makes room.
+$("boClans").addEventListener("change", e => {
+  if(!("give" in e.target.dataset) || !e.target.value) return;
+  const c = BO.clans.find(k => k.tag === e.target.closest("[data-clan]").dataset.clan), tag = e.target.value;
+  boSend(e.target, {action:"bonus-pick", clan:c.tag, total:c.total, random:c.random, out:(c.out || []).filter(t => t !== tag), add:[...(c.add || []), tag]});
+});
+$("boAll").addEventListener("click", async e => {
+  const todo = BO.clans.filter(c => c.count), skip = BO.clans.filter(c => !c.count && !c.list).map(c => c.name);
+  if(todo.some(c => c.list) && !confirm("Calculate all clans again? Changes you made are undone.")) return;
+  for(const c of todo){ await boSend(e.target, {action:"bonus-pick", clan:c.tag, total:c.count, random:0, out:[], add:[]}); if($("boErr").textContent) return; }
+  toast(skip.length ? `Done. Enter the number of bonuses yourself for: ${skip.join(", ")}` : "All clans calculated");
+});
+$("boPublic").addEventListener("click", e => boSend(e.target, {action:"bonus-public", on:!BO.public}));
 
 /* ================= TABS ================= */
 function switchTab(name){
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
   document.querySelectorAll("[data-pane]").forEach(p => p.hidden = p.dataset.pane !== name);
   if(name === "log") loadLog();
+  if(name === "bonuses") loadBonuses();
 }
 document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if(b) switchTab(b.dataset.tab); });
 

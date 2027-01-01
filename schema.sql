@@ -127,7 +127,7 @@ create table if not exists cwl_seasons (
   signups_close_at timestamptz not null,
   join_by          timestamptz not null,
   spin_at          timestamptz not null,
-  clans            jsonb not null,     -- [{ tag, name, size, max, minTh, maxTh, minWeight, maxWeight }]
+  clans            jsonb not null,     -- [{ tag, name, size, max, minTh, maxTh, minWeight, maxWeight, lazy, expect }]
   published_at     timestamptz,        -- empty = draft, only staff can see it
   closed_at        timestamptz,        -- staff closed sign-ups early
   spun_at          timestamptz,        -- staff confirmed that every clan has spun
@@ -152,6 +152,45 @@ create table if not exists cwl_archive (
   registrations jsonb not null,
   saved_at      timestamptz not null default now()
 );
+
+-- CWL war results, one row per clan and day, kept after the game drops them (api/_lib/cwl-wars.js).
+create table if not exists cwl_wars (
+  id         text primary key,         -- month|clan tag|day
+  season     text not null,
+  clan_tag   text not null,
+  day        int  not null,
+  rounds     int  not null default 7,
+  war_tag    text not null,
+  war        jsonb not null,
+  updated_at timestamptz not null default now()
+);
+create index if not exists cwl_wars_season_idx on cwl_wars (season);
+alter table cwl_wars enable row level security;
+
+-- Troops donated and received per player and Clash season (api/_lib/donations.js), used for the CWL bonuses.
+create table if not exists donations (
+  id            text primary key,      -- season|player tag (or season|name:... when the tag isn't known)
+  season        text not null,         -- first day of the season, e.g. 2026-11-30
+  player_tag    text,
+  name          text not null,
+  clan_tag      text,
+  given         int  not null default 0,
+  received      int  not null default 0,
+  last_given    int,                   -- the game's own counters at the last read
+  last_received int,
+  source        text not null default 'site', -- site, clashperk
+  updated_at    timestamptz not null default now()
+);
+create index if not exists donations_season_idx on donations (season);
+alter table donations enable row level security;
+
+-- Settings staff change in the staff panel: the FWA family clans, the special events, CWL bonuses.
+create table if not exists site_settings (
+  key        text primary key,         -- family, events, bonuses, fwa_reps, rep_roles
+  value      jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table site_settings enable row level security;
 
 alter table cwl_seasons enable row level security;
 alter table cwl_rotations enable row level security;

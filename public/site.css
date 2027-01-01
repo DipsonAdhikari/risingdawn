@@ -2,8 +2,8 @@
 @import url("https://fonts.googleapis.com/css2?family=Lilita+One&display=swap");
 
 :root{
-  --accent:#f08a24; --accent2:#ffb25e; --bg:#0d0a07; --card:#17120d; --line:#2e2418;
-  --text:#f6f1ea; --muted:#a89c8c; --green:#34d399; --gold:#f5c04a; --red:#f87171;
+  --accent:#f08a24; --accent2:#ffb25e; --bg:#0b0b0c; --card:#1d1d1f; --line:#353438;
+  --text:#f6f1ea; --muted:#b1aba6; --green:#34d399; --gold:#f5c04a; --red:#f87171;
   --display:"Lilita One",system-ui,sans-serif;
   --wrap:1200px;
   /* Shared colors: pages use these instead of fixed values. */
@@ -11,12 +11,14 @@
   --text2:#d6c9b8;              /* body text on cards, between --text and --muted */
   --accent-text:var(--accent);  /* orange words in titles */
   --tint:255,255,255;           /* faint overlays: rgba(var(--tint),.05) */
-  --bg-rgb:13,10,7;
-  --panel:#16110c;              /* menus, pop-ups, toasts */
-  --glass:rgba(20,15,10,.72);   /* header bar */
-  --glass2:rgba(23,18,13,.8);   /* cards over pictures */
-  --card-top:#1c150e;           /* top of card gradients */
-  --field:#0b0805;              /* text boxes */
+  --bg-rgb:11,11,12;
+  /* every card: dark grey with a small orange glow at the top */
+  --tile:radial-gradient(120% 240px at 50% 0%,rgba(240,138,36,.16),transparent 70%),#1d1d1f; --tile-line:rgba(255,255,255,.13);
+  --panel:#19191b;              /* menus, pop-ups, toasts */
+  --glass:rgba(18,18,20,.8);   /* header bar */
+  --glass2:rgba(29,29,31,.88);   /* cards over pictures */
+  --card-top:#29272a;           /* top of card gradients */
+  --field:#101012;              /* text boxes */
   --switch-off:#3a2f22;
   --sunk:rgba(0,0,0,.3);
   --warn:#fde68a; --bad:#fda4af; --bad2:#fecaca;
@@ -108,15 +110,29 @@ img{max-width:100%}
 }
 @media (max-width:340px){ .brand b{font-size:15px;letter-spacing:.03em} .brand img{width:36px;height:36px} }
 
+/* ---------- back to top (added by brand.js) ---------- */
+.to-top{position:fixed;right:20px;bottom:20px;z-index:15;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;
+  background:var(--panel);color:var(--accent2);border:1px solid rgba(240,138,36,.55);box-shadow:0 10px 26px var(--shadow);
+  opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .2s,transform .2s,visibility .2s,background .15s,color .15s}
+.to-top.show{opacity:1;visibility:visible;transform:none}
+.to-top:hover{background:var(--accent);color:#1a0f03}
+.to-top svg{width:22px;height:22px}
+@media (max-width:640px){ .to-top{right:14px;bottom:14px;width:44px;height:44px} }
+
 /* ---------- footer ---------- */
 .site-footer{max-width:var(--wrap);margin:40px auto 0;padding:30px 16px 40px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
-.site-footer .f-top{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.site-footer .f-top{display:flex;align-items:center;justify-content:space-between;gap:16px 28px;flex-wrap:wrap}
+.site-footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px}
+.site-footer nav a{padding:6px 0;font-size:14px;font-weight:600;color:var(--text2);text-decoration:none}
+.site-footer nav a:hover{color:var(--accent2)}
+.site-footer .f-join{padding:9px 16px;border:1px solid var(--accent);border-radius:99px;color:var(--accent2);font-size:14px;font-weight:700;text-decoration:none}
+.site-footer .f-join:hover{background:var(--accent);color:#1a0f03}
+@media (max-width:900px){ .site-footer .f-top{flex-direction:column} .site-footer .f-end{justify-content:center!important;text-align:center} }
 .site-footer .f-brand{display:flex;align-items:center;gap:10px;color:var(--text);font-family:var(--display);font-size:17px;letter-spacing:.04em}
 .site-footer .f-brand img{width:30px;height:30px;border-radius:8px}
-.site-footer .f-links{display:flex;gap:16px;flex-wrap:wrap}
-.site-footer .f-links a{text-decoration:none}
-.site-footer .f-links a:hover{color:var(--accent2)}
-.site-footer .legal{margin:18px 0 0;font-size:12px;line-height:1.5;opacity:.8;max-width:760px}
+.site-footer .f-end{display:flex;justify-content:space-between;align-items:center;gap:8px 24px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;line-height:1.5}
+.site-footer .f-end p{margin:0}
+.site-footer .made{font-size:13px} .site-footer .made b{color:var(--accent2)}
 .site-footer .legal a{color:var(--accent2)}
 
 @media (prefers-reduced-motion:reduce){

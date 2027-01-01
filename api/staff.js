@@ -17,6 +17,13 @@
 //   POST { action: "season-limits", visitor, guest }   places for visitors / guests this season (null = no limit)
 //   POST { action: "clan-lookup", tag }
 //   POST { action: "rotations-save", rotations: [{ clan, size, players }] }
+//   POST { action: "family-save", clans: [{ tag, tier }] }      the FWA family clans
+//   POST { action: "events-save", events: [{ name, start, end, every, giveaway, text }] }
+//   GET  /api/staff?view=bonuses         -> donation season, FWA reps and bonus picks of this CWL
+//   POST { action: "donations-import", text }      a ClashPerk leaderboard (the season comes from its dates)
+//   POST { action: "reps-save", tags: [] }         the FWA representatives' accounts
+//   POST { action: "bonus-pick", clan, total, random, out: [], add: [] }   pick who gets a clan's bonuses
+//   POST { action: "bonus-public", on }            show or hide the picks on the Lazy CWL page
 //   POST { action: "sheet", url }              download a shared Google Sheet so the browser can read it
 const crypto = require("node:crypto");
 const { db } = require("./_lib/db");
@@ -28,6 +35,11 @@ const {
 const { duskStaffRole } = require("./_lib/links");
 const { tellPlaced, tierOf } = require("./_lib/cwl-people");
 const { checkSpin } = require("./_lib/spin");
+const { DEFAULT_FAMILY, FAMILY_TIERS, familyClans, familyTags } = require("./_lib/family");
+const { REPEATS, savedEvents } = require("./_lib/calendar");
+const { saveSetting } = require("./_lib/settings");
+const { bonusSeason, seasonInText, rowsOf, ranked, importLeaderboard, pickBonuses, savedBonuses, savedReps, repRoles } = require("./_lib/donations");
+const { LEAGUES, currentWars, warsOverview } = require("./_lib/cwl-wars");
 
 const MAX_FAILED = 8;          // failed password attempts per IP...
 const LOCK_MINUTES = 15;       // ...within this window lock the login
@@ -87,6 +99,7 @@ async function importEntries(body, CLANS) {
 
   const results = [];
   const rows = [];
+  const family = await familyTags();
   for (let i = 0; i < queue.length; i += 6) {
     await Promise.all(
       queue.slice(i, i + 6).map(async (e) => {
@@ -98,7 +111,7 @@ async function importEntries(body, CLANS) {
           const row = { player_tag: e.tag, name: p.name, town_hall: p.townHallLevel };
           if (e.weight) { row.weight = e.weight; row.weight_source = "staff"; }
           if (e.discord) row.discord = e.discord;
-          if (!existing.has(e.tag)) { row.auth_method = "staff"; row.tier = tierOf(p, null); }
+          if (!existing.has(e.tag)) { row.auth_method = "staff"; row.tier = tierOf(p, null, family); }
           if (clan) row.assigned_clan = clan; // otherwise keep any existing assignment
           rows.push(row);
           results.push({ tag: e.tag, ok: true, name: p.name, th: p.townHallLevel });
@@ -147,7 +160,7 @@ async function readSeason(body) {
     seen.add(tag);
     const info = await coc(`/clans/${enc(tag)}`);
     if (!info) throw new BadInput(`No clan has the tag ${tag}.`);
-    const out = { tag, name: info.name, size: int(c.size), max: int(c.max), minTh: int(c.minTh), maxTh: int(c.maxTh), minWeight: int(c.minWeight) || null, maxWeight: int(c.maxWeight) || null };
+    const out = { tag, name: info.name, size: int(c.size), max: int(c.max), minTh: int(c.minTh), maxTh: int(c.maxTh), minWeight: int(c.minWeight) || null, maxWeight: int(c.maxWeight) || null, lazy: c.lazy !== false, expect: LEAGUES.includes(c.expect) ? c.expect : null };
     if (out.size !== 15 && out.size !== 30) throw new BadInput(`${info.name}: the war size must be 15 or 30.`);
     if (out.max < MIN_PLAYERS || out.max > MAX_PLAYERS) throw new BadInput(`${info.name}: players must be ${MIN_PLAYERS} to ${MAX_PLAYERS}.`);
     if (out.max < out.size) throw new BadInput(`${info.name}: ${out.size}-player wars need at least ${out.size} players.`);
@@ -201,7 +214,46 @@ function readRotations(list, season) {
   });
 }
 
+// The FWA family list. Names and badges come from the game, so a wrong tag can't be saved.
+async function readFamily(list) {
+  if (!Array.isArray(list) || !list.length) throw new BadInput("Keep at least one clan in the list.");
+  if (list.length > 30) throw new BadInput("You can add up to 30 clans.");
+  const known = new Map([...DEFAULT_FAMILY, ...(await familyClans())].map((c) => [c.tag, c])), seen = new Set();
+  return Promise.all(list.map(async (c) => {
+    const tag = normTag(c.tag), tier = FAMILY_TIERS.includes(c.tier) ? c.tier : "";
+    if (!validTag(tag)) throw new BadInput(`"${String(c.tag || "").slice(0, 20)}" isn't a valid clan tag.`);
+    if (seen.has(tag)) throw new BadInput(`${tag} is in the list twice.`);
+    seen.add(tag);
+    const info = await coc(`/clans/${enc(tag)}`);
+    if (!info) throw new BadInput(`No clan has the tag ${tag}.`);
+    return { name: info.name, tag, slug: known.get(tag)?.slug || `clan-${tag.slice(1).toLowerCase()}`, tier, badge: info.badgeUrls ? info.badgeUrls.large || info.badgeUrls.medium || null : null };
+  }));
+}
+
+function readEvents(list) {
+  if (!Array.isArray(list) || list.length > 20) throw new BadInput("You can have up to 20 events.");
+  const day = (v) => /^20\d\d-\d\d-\d\d$/.test(String(v)) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().startsWith(v) ? v : null;
+  return list.map((e, i) => {
+    const name = String(e.name || "").trim().slice(0, 40), start = day(e.start), end = day(e.end), every = Number(e.every);
+    if (!name) throw new BadInput("Give every event a name.");
+    if (!start || !end) throw new BadInput(`${name}: choose the start and end dates.`);
+    if (end <= start) throw new BadInput(`${name}: it has to end after it starts.`);
+    if (!REPEATS.includes(every)) throw new BadInput(`${name}: choose how often it repeats.`);
+    if (every && Date.parse(end) - Date.parse(start) > every * 28 * 864e5) throw new BadInput(`${name}: it would start again before it ends.`);
+    return { id: `event-${i + 1}`, name, start, end, every, giveaway: !!e.giveaway, text: String(e.text || "").trim().slice(0, 200) };
+  });
+}
+
 // Only Google Sheets links, so this can't be used to reach anything else.
+// Everything the Bonuses tab shows.
+async function bonusView(season) {
+  const from = bonusSeason(season.id), [rows, reps, saved, wars, roles, regs] = await Promise.all([rowsOf(from.id), savedReps(), savedBonuses(season.id), currentWars(season).catch(() => []), repRoles(),
+    db("registrations?assigned_clan=not.is.null&select=player_tag,name,discord_id")]);
+  const suggested = regs.filter((r) => roles[r.discord_id] && !reps.includes(r.player_tag)).map((r) => ({ tag: r.player_tag, name: r.name, who: roles[r.discord_id] }));
+  return { month: season.id, from, players: ranked(rows).length, unmatched: rows.filter((r) => !r.player_tag).map((r) => r.name), reps, suggested, public: saved.public,
+    clans: warsOverview(season, wars).clans.map((c) => ({ tag: c.tag, name: c.name, league: c.league, expected: c.expected, count: c.bonuses, ...saved.clans[c.tag] })) };
+}
+
 async function downloadSheet(url) {
   const m = /^https:\/\/docs\.google\.com\/spreadsheets\/d\/(e\/)?([\w-]{20,200})/.exec(String(url || "").trim());
   if (!m) throw new BadInput("Paste a Google Sheets link.");
@@ -271,9 +323,15 @@ module.exports = async (req, res) => {
         const rows = await db("staff_log?select=at,actor,action,detail&order=at.desc&limit=150").catch(() => null);
         return res.status(200).json({ log: rows, missing: rows === null });
       }
-      const [rows, seasons] = await Promise.all([
+      if (view === "bonuses") {
+        const season = await currentSeason();
+        return season ? res.status(200).json(await bonusView(season)) : res.status(400).json({ error: "Publish a season first." });
+      }
+      const [rows, seasons, family, events] = await Promise.all([
         db("registrations?select=*&order=created_at.desc"),
         db("cwl_seasons?select=*&order=id.desc&limit=2"),
+        familyClans(),
+        savedEvents(),
       ]);
       const season = seasons.find((s) => s.published_at) || null;
       return res.status(200).json({
@@ -283,6 +341,7 @@ module.exports = async (req, res) => {
         season,
         draft: seasons.find((s) => !s.published_at && (!season || s.id > season.id)) || null,
         rotations: season ? await rotationsOf(season.id) : [],
+        family, events,
       });
     }
 
@@ -290,7 +349,7 @@ module.exports = async (req, res) => {
 
     if (action === "clan-lookup") {
       const tag = normTag(body.tag), info = validTag(tag) ? await coc(`/clans/${enc(tag)}`) : null;
-      return info ? res.status(200).json({ tag, name: info.name }) : res.status(404).json({ error: "No clan has that tag." });
+      return info ? res.status(200).json({ tag, name: info.name, badge: info.badgeUrls?.medium || null }) : res.status(404).json({ error: "No clan has that tag." });
     }
 
     if (action === "season-save") {
@@ -342,6 +401,60 @@ module.exports = async (req, res) => {
       await db("cwl_rotations", { method: "POST", body: rows, prefer: "resolution=merge-duplicates,return=minimal" });
       await log(req, staff.name, "rotations_save", { clans: rows.map((r) => r.clan_tag) });
       return res.status(200).json({ ok: true, count: rows.length });
+    }
+
+    if (action === "family-save") {
+      const clans = await readFamily(body.clans), before = await familyClans();
+      await saveSetting("family", clans);
+      const has = (list, tag) => list.some((c) => c.tag === tag);
+      await log(req, staff.name, "family_save", { clans: clans.length, added: clans.filter((c) => !has(before, c.tag)).map((c) => c.name), removed: before.filter((c) => !has(clans, c.tag)).map((c) => c.name) });
+      return res.status(200).json({ ok: true, family: clans });
+    }
+
+    if (action === "events-save") {
+      const events = readEvents(body.events);
+      await saveSetting("events", events);
+      await log(req, staff.name, "events_save", { events: events.map((e) => e.name) });
+      return res.status(200).json({ ok: true, events });
+    }
+
+    if (["donations-import", "reps-save", "bonus-pick", "bonus-public"].includes(action)) {
+      const season = await currentSeason();
+      if (!season) return res.status(400).json({ error: "Publish a season first." });
+      if (action === "donations-import") {
+        const from = seasonInText(body.text);
+        if (!from) return res.status(400).json({ error: 'The dates are missing. Also copy the line with the season, like "30 Nov – 28 Dec 2026".' });
+        if (Date.parse(from.start) > Date.now()) return res.status(400).json({ error: "That season hasn't started yet." });
+        const result = await importLeaderboard(from, body.text, season);
+        if (!result) return res.status(400).json({ error: "No players found. Paste the list as it is in Discord, one player per line." });
+        await log(req, staff.name, "donations_import", { season: from.id, players: result.players });
+        return res.status(200).json({ ...(await bonusView(season)), imported: { ...from, ...result } });
+      }
+      if (action === "reps-save") {
+        const tags = tagList(body.tags);
+        await saveSetting("fwa_reps", tags);
+        await log(req, staff.name, "reps_save", { count: tags.length });
+      }
+      if (action === "bonus-pick") {
+        const clan = season.clans.find((c) => c.tag === body.clan), total = Number(body.total), random = Number(body.random);
+        if (!clan) return res.status(400).json({ error: "Unknown clan." });
+        if (!Number.isInteger(total) || total < 1 || total > 30 || !Number.isInteger(random) || random < 0 || random > total) return res.status(400).json({ error: "Check the number of bonuses: 1 to 30, and no more random picks than bonuses." });
+        const [regs, rows, reps, saved] = await Promise.all([db(`registrations?assigned_clan=eq.${enc(clan.tag)}&select=player_tag,name,tier`), rowsOf(bonusSeason(season.id).id), savedReps(), savedBonuses(season.id)]);
+        const sums = new Map(rows.filter((r) => r.player_tag).map((r) => [r.player_tag, r.given + r.received])), old = saved.clans[clan.tag], out = tagList(body.out), add = tagList(body.add);
+        // Leaving someone out or adding someone keeps the other random picks. A new pick draws all of them again.
+        const keep = old && (out.length || add.length) ? old.list.filter((p) => p.why === "random").map((p) => p.tag) : [];
+        const list = pickBonuses(regs.map((r) => ({ tag: r.player_tag, name: r.name, member: r.tier === "member", total: sums.get(r.player_tag) || 0 })), { total, random, reps, add, out, keep });
+        saved.clans[clan.tag] = { total, random, out, add, list };
+        await saveSetting("bonuses", saved);
+        await log(req, staff.name, "bonus_pick", { clan: clan.tag, names: list.map((p) => p.name) });
+      }
+      if (action === "bonus-public") {
+        const saved = await savedBonuses(season.id);
+        saved.public = !!body.on;
+        await saveSetting("bonuses", saved);
+        await log(req, staff.name, "bonus_public", { on: saved.public });
+      }
+      return res.status(200).json(await bonusView(season));
     }
 
     if (action === "sheet") return res.status(200).json({ xlsx: await downloadSheet(body.url) });
@@ -410,6 +523,8 @@ module.exports = async (req, res) => {
   } catch (e) {
     if (e instanceof BadInput) return res.status(400).json({ error: e.message });
     console.error("staff:", e.message);
+    if (/Database \d+/.test(e.message || "") && /donations/.test(e.message)) return res.status(500).json({ error: "Run the latest schema.sql in Supabase (donations table)." });
+    if (/site_settings/.test(e.message || "")) return res.status(500).json({ error: "Run the latest schema.sql in Supabase (site_settings table)." });
     if (/Database \d+/.test(e.message || "") && /cwl_/.test(e.message)) return res.status(500).json({ error: "Run the latest schema.sql in Supabase (CWL season tables)." });
     if (/staff_log/i.test(e.message || "")) return res.status(500).json({ error: "Run the latest schema.sql in Supabase (staff_log table)." });
     return res.status(500).json({ error: "Something went wrong. Please try again." });

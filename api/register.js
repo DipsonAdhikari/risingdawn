@@ -4,6 +4,8 @@ const { readSession } = require("./_lib/auth");
 const { linkFor, sendKnownError } = require("./_lib/links");
 const { currentSeason, stateOf, takenSpots, ruleProblem, publicSeason } = require("./_lib/season");
 const { fetchOwnMemberContext } = require("./_lib/dusk-member");
+const { familyTags } = require("./_lib/family");
+const { noteRep } = require("./_lib/donations");
 const { tierOf, tierLimit, TIER_NAMES, tellStaff } = require("./_lib/cwl-people");
 
 const OVER = "CWL sign-ups are over. See you next month!";
@@ -37,6 +39,7 @@ module.exports = async (req, res) => {
 
     // One Dusk read serves the link check, the member type and the weight.
     const ctx = duskOn() ? await fetchOwnMemberContext(session).catch(() => null) : null;
+    await noteRep(session, ctx).catch((e) => console.error("fwa rep role:", e.message));
     const link = await linkFor(session.id, tag, { dusk: true, duskPage: ctx || { links: null } });
     if (!link) {
       return res.status(403).json({ error: "Link this account first: in our Discord with Dusk, or here with its in-game API token.", code: "not_linked" });
@@ -46,7 +49,7 @@ module.exports = async (req, res) => {
     // Look the player up in the game so name and town hall can't be faked.
     const player = await coc(`/players/${enc(tag)}`);
     if (!player) return res.status(404).json({ error: "Player not found in Clash of Clans." });
-    const tier = tierOf(player, ctx);
+    const tier = tierOf(player, ctx, await familyTags());
 
     const [old] = await db(`registrations?player_tag=eq.${enc(tag)}&select=weight,weight_source`);
     const fromDusk = (ctx?.links?.accounts || []).find((a) => a.tag === tag)?.profile?.effectiveWeight;

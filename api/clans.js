@@ -1,20 +1,27 @@
 const { coc, enc } = require("./_lib/coc");
 const { db } = require("./_lib/db");
-const { clanList } = require("./_lib/season");
+const { currentWars, warsOverview } = require("./_lib/cwl-wars");
+const { DEFAULT_CLANS, currentSeason } = require("./_lib/season");
 
 module.exports = async (req, res) => {
   try {
     // All sign-ups (assigned or not) so we can tell who in a clan has registered.
-    const [regs, CLANS] = await Promise.all([db("registrations?select=*"), clanList()]);
+    const [regs, season] = await Promise.all([db("registrations?select=*"), currentSeason().catch(() => null)]);
+    const CLANS = season ? season.clans : DEFAULT_CLANS, month = season ? season.id : new Date().toISOString().slice(0, 7);
+    // The league of this CWL: the real one once the wars are read, before that the one staff expect.
+    const overview = season ? warsOverview(season, await currentWars(season).catch(() => [])).clans : [];
+    const leagues = new Map(overview.map((c) => [c.tag, c]));
     const regMap = new Map(regs.map((r) => [r.player_tag, r]));
 
     const clans = await Promise.all(
       CLANS.map(async (c) => {
-        const [info, group] = await Promise.all([
+        const [info, latest] = await Promise.all([
           coc(`/clans/${enc(c.tag)}`),
           coc(`/clans/${enc(c.tag)}/currentwar/leaguegroup`).catch(() => null),
         ]);
 
+        // Last month's group stays in the game until the clan spins again: that isn't "in CWL".
+        const group = latest && latest.season === month ? latest : null;
         const memberList = (info && info.memberList) || [];
         const inClan = new Set(memberList.map((m) => m.tag));
 
@@ -75,12 +82,13 @@ module.exports = async (req, res) => {
           name: (info && info.name) || c.name,
           tag: c.tag,
           badge: info && info.badgeUrls ? info.badgeUrls.medium : null,
-          league: info && info.warLeague ? info.warLeague.name : null,
+          league: leagues.get(c.tag)?.league || (info && info.warLeague ? info.warLeague.name : null),
+          expected: leagues.get(c.tag)?.expected || null, // only counts while the league is "Unranked"
           membersInClan: info ? info.members : 0,
           inCwl: !!group,
           assigned: assigned.length,
           slots: c.max,
-          rules: { size: c.size, minTh: c.minTh, maxTh: c.maxTh, minWeight: c.minWeight || null, maxWeight: c.maxWeight || null },
+          rules: { size: c.size, minTh: c.minTh, maxTh: c.maxTh, minWeight: c.minWeight || null, maxWeight: c.maxWeight || null, lazy: c.lazy !== false },
           joined: assigned.filter((x) => x.inClan).length,
           unregistered: rows.filter((x) => !x.registered).length,
           lineupSize: lineup ? lineup.size : null,

@@ -8,6 +8,7 @@ const { readSession, renewSession } = require("./_lib/auth");
 const { clanList } = require("./_lib/season");
 const { verifyOwnership, linksFor, saveLink, removeLink, sendKnownError, syncDusk } = require("./_lib/links");
 const { fetchOwnMemberContext } = require("./_lib/dusk-member");
+const { noteRep } = require("./_lib/donations");
 
 const MAX_LINKS = 20;
 
@@ -59,6 +60,7 @@ module.exports = async (req, res) => {
       // Then copy Dusk's links into our database; only if that changed something is the list
       // loaded again. A "load more" page request leaves the links alone.
       const [memberContext, saved] = await Promise.all([contextRequest, accountsFor(session.id)]);
+      await noteRep(session, memberContext).catch((e) => console.error("fwa rep role:", e.message));
       let accounts = saved;
       if (!cursors[0] && memberContext && await syncDusk(session.id, memberContext)) accounts = await accountsFor(session.id);
       // War weight and roles from Dusk, for display (weight also pre-fills the sign-up form).

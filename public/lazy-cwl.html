@@ -8,7 +8,7 @@
 <meta property="og:title" content="Rising Dawn · Lazy CWL">
 <meta property="og:description" content="Join a relaxed CWL clan for bonus medals. Register first so leaders can place you.">
 <meta property="og:image" content="/img/badges/rising-dawn.png">
-<meta name="theme-color" content="#0d0a07">
+<meta name="theme-color" content="#0b0b0c">
 <link rel="icon" type="image/png" href="/logo.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/site.css">
@@ -41,26 +41,24 @@
   main.wrap{overflow-x:clip} /* the glow below must not make the page scroll sideways */
   .hero-art::before{content:"";position:absolute;inset:-40px;background:radial-gradient(circle,rgba(240,138,36,.35),transparent 65%);z-index:-1}
 
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:34px}
-  @media (max-width:700px){ .stats{grid-template-columns:repeat(2,1fr)} }
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-  .stat b{display:block;font-family:var(--display);font-weight:400;font-size:32px;line-height:1;color:var(--accent2)}
-  .stat b small{font-size:18px;color:var(--muted)}
-  .stat span{display:block;margin-top:6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .overview{margin-top:30px;padding:20px 24px;border:1px solid var(--tile-line);border-radius:20px;background:var(--tile)}
+  .stats{display:flex;flex-wrap:wrap;gap:6px 28px;color:var(--muted);font-size:15px}
+  .stats b{font-size:18px;color:var(--accent2);font-variant-numeric:tabular-nums} .stats b small{font-size:14px;color:var(--muted)}
+  .stats [hidden]{display:none}
+  .season:not([hidden]) + .stats{margin-top:12px}
 
   /* ---------- steps ---------- */
-  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
-  @media (max-width:760px){ .steps{grid-template-columns:1fr} }
-  .step{display:flex;gap:14px;align-items:flex-start;background:rgba(var(--tint),.03);border:1px solid var(--line);border-radius:16px;padding:16px}
-  .step img{width:46px;height:46px;object-fit:contain;flex:none}
-  .step h4{margin:0 0 4px;font-size:15px}
-  .step h4 i{font-style:normal;color:var(--accent2);margin-right:6px}
-  .step p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+  .steps{counter-reset:s;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:10px 28px;margin:16px 0 0;padding:0 24px}
+  .steps[hidden]{display:none}
+  .steps li{counter-increment:s;position:relative;padding-left:36px;font-size:14px;line-height:1.5}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:rgba(240,138,36,.16);color:var(--accent2);font-size:13px;font-weight:800}
+  .steps b{display:block;font-size:15px} .steps span{color:var(--muted)}
+  @media (max-width:760px){ .steps{grid-template-columns:1fr;padding:0 6px} .overview{padding:16px} .stats{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:13px} .stats b{font-size:16px} }
 
   /* ---------- status ---------- */
   .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
   @media (max-width:860px){ .status-grid{grid-template-columns:1fr} }
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+  .panel{background:var(--tile);border:1px solid var(--line);border-radius:20px;padding:20px}
   .panel h3{margin:0 0 4px;font-size:18px}
   .panel > p{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.5}
   .lookup-row{display:flex;gap:8px}
@@ -93,7 +91,7 @@
 
   /* ---------- clan cards ---------- */
   .grid{margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr));gap:18px;container-type:inline-size}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;align-self:start;min-width:0;container:clan-card / inline-size}
+  .card{scroll-margin-top:96px;background:var(--tile);border:1px solid var(--line);border-radius:20px;overflow:hidden;align-self:start;min-width:0;container:clan-card / inline-size}
   .card.cwl-on{border-color:rgba(52,211,153,.35)}
   .top{display:flex;gap:14px;padding:18px 18px 14px;justify-content:space-between;flex-wrap:wrap}
   .id{display:flex;gap:14px;align-items:center;min-width:0}
@@ -134,7 +132,7 @@
   tr.unreg td{opacity:.75}
   tr.hit td{background:rgba(240,138,36,.1)}
   .scroll{max-height:440px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-  .scroll th{position:sticky;top:0;background:var(--card);z-index:1}
+  .scroll th{position:sticky;top:0;background:var(--tile);z-index:1}
   .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
   .foot .btn{font-size:13px;padding:8px 14px}
   .empty{padding:18px;color:var(--muted);font-size:14px}
@@ -162,8 +160,7 @@
   }
 
   /* ---------- season: state, dates, message, rotations ---------- */
-  .season{margin-top:26px;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
-  .season.open{border-color:rgba(52,211,153,.45)}
+  .overview:has(.season.open){border-color:rgba(52,211,153,.45)}
   .season h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(24px,3.4vw,32px);line-height:1.15;letter-spacing:.01em}
   .season .sub{margin:6px 0 0;color:var(--muted);line-height:1.5}
   .season .text{margin:12px 0 0;max-width:760px;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere}
@@ -174,7 +171,7 @@
   .pills{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 12px}
   .pills button{font-size:13px;font-weight:700;color:var(--muted);background:rgba(var(--tint),.05);border:1px solid var(--line);border-radius:99px;padding:7px 12px}
   .pills button.on{color:#1a0f03;background:var(--accent);border-color:var(--accent)}
-  .rotbox{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
+  .rotbox{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--tile)}
   .rot{table-layout:fixed} .rot th,.rot td{padding:9px 4px;text-align:center;font-size:13px} .rot th:first-child,.rot td:first-child{width:30%;padding-left:14px;text-align:left;overflow:hidden;text-overflow:ellipsis}
   .rot td.in{color:var(--green);font-weight:700} .rot td.out{color:var(--bad);font-weight:700;background:rgba(248,113,113,.1)} .rot tr.me td:first-child{color:var(--accent2);font-weight:700;box-shadow:inset 3px 0 var(--accent)}
   @media (max-width:560px){ .rot th,.rot td{padding:8px 1px;font-size:11px} .rot th:first-child,.rot td:first-child{padding-left:8px} .rot .dl{display:none} }
@@ -183,6 +180,66 @@
   select:focus{outline:2px solid var(--accent);border-color:transparent}
   .signup{display:grid;grid-template-columns:1fr 110px auto;gap:8px;margin:-2px 0 6px;padding:0 2px 8px}
   .signup input{padding:10px} @media (max-width:520px){ .signup{grid-template-columns:1fr 100px} .signup select{grid-column:1/-1} }
+
+  #wars[hidden],#memberBar[hidden],#grid[hidden]{display:none}
+
+  /* ---------- wars ---------- */
+  .view{display:flex;gap:6px;margin-top:22px}
+  .view button,.view a{text-decoration:none;display:inline-flex;align-items:center;gap:8px;background:rgba(var(--tint),.05);border:1px solid var(--line);color:var(--muted);font-weight:700;font-size:15px;padding:11px 18px;border-radius:12px}
+  .view a{margin-left:auto}
+  .view[hidden],.view [hidden]{display:none}
+  .view button.on{background:var(--accent);border-color:var(--accent);color:#1a0f03}
+  .wlist{display:grid;gap:10px;margin-top:18px}
+  .wclan{border:1px solid var(--tile-line);border-radius:18px;background:var(--tile);overflow:hidden;min-width:0;scroll-margin-top:96px}
+  .wclan.open{border-color:rgba(240,138,36,.5)}
+  .whead{display:grid;grid-template-columns:44px minmax(130px,1fr) minmax(0,1.5fr) auto 20px;gap:14px;align-items:center;width:100%;padding:14px 18px;background:none;color:var(--text);text-align:left}
+  .whead:hover{background:rgba(var(--tint),.025)}
+  /* same small bounce as the cards on the other pages (home.css) */
+  .wclan{transition:translate .35s cubic-bezier(.34,1.7,.5,1),border-color .2s} .whead img{transition:scale .35s cubic-bezier(.34,1.7,.5,1)}
+  @media (hover:hover){ .wclan:not(.open):hover{translate:0 -3px;border-color:rgba(240,138,36,.55)} .whead:hover img{scale:1.1} }
+  .whead img{width:44px;height:44px;object-fit:contain}
+  .whead b.nm{display:block;font-family:var(--display);font-weight:400;font-size:19px;letter-spacing:.02em}
+  .whead small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .whead .now{min-width:0;font-size:14px} .whead .now > span{display:block;overflow-wrap:anywhere} .whead .now .sc{color:var(--gold);font-weight:800}
+  .whead .rec{text-align:right;font-size:13px;color:var(--muted);white-space:nowrap} .whead .rec b{display:block;color:var(--text);font-size:15px}
+  .whead .arr{color:var(--muted);transition:transform .2s} .wclan.open .arr{transform:rotate(180deg)}
+  .wbody{padding:0 18px 18px}
+  .days{display:flex;flex-wrap:wrap;gap:6px;padding:14px 0;border-top:1px solid var(--line)}
+  .days button{min-width:62px;padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(var(--tint),.04);color:var(--muted);font-size:13px;font-weight:700}
+  .days button small{display:block;font-size:11px;font-weight:600} .days button.on{border-color:var(--accent);background:rgba(240,138,36,.14);color:var(--text)}
+  .days button:disabled{opacity:.4;cursor:default}
+  .win{color:var(--green)} .loss{color:var(--bad)} .livec{color:var(--accent2)}
+  .score{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;padding:16px;border-radius:14px;background:var(--tile);border:1px solid var(--tile-line);text-align:center}
+  .score b{display:block;font-size:15px;overflow-wrap:anywhere} .score span{color:var(--muted);font-size:13px}
+  .score .big{font-family:var(--display);font-size:30px;color:var(--gold);white-space:nowrap} .score .mid small{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+  .wtbl{margin-top:12px;border:1px solid var(--tile-line);border-radius:14px;overflow-x:auto;background:var(--tile)} .wtbl td,.wtbl th{border-color:var(--tile-line)} .wtbl th{border-top:0;color:var(--text2);border-bottom:1px solid var(--tile-line)} .wtbl td{vertical-align:middle}
+  .stars{color:var(--gold);letter-spacing:1px;white-space:nowrap} .stars i{font-style:normal;color:rgba(var(--tint),.18)}
+  .wtbl .sub{color:var(--muted);font-size:12px} .wtbl tr.me td:first-child{box-shadow:inset 3px 0 var(--accent)} .wtbl tr.me b{color:var(--accent2)}
+  .allt td,.allt th{text-align:center;padding:9px 6px} .allt td:first-child,.allt th:first-child{text-align:left;padding-left:14px}
+  .allt .s{font-weight:800;color:var(--gold)} .allt .miss{color:var(--bad);font-weight:700} .allt .wait{color:var(--accent2)} .allt .no{color:rgba(var(--tint),.25)}
+  @media (min-width:761px){ /* bigger text on computers */
+    .whead b.nm{font-size:21px} .whead small{font-size:14px} .whead .now{font-size:16px} .whead .rec{font-size:14px} .whead .rec b{font-size:17px}
+    .days button{font-size:15px;padding:9px 14px} .days button small{font-size:12px}
+    .score{padding:20px} .score b{font-size:19px} .score span{font-size:15px} .score .big{font-size:38px} .score .mid small{font-size:14px}
+    .wtbl td{font-size:16px;padding:13px 16px} .wtbl th{font-size:14px;padding:12px 16px} .wtbl td b{font-size:17px} .wtbl .sub{font-size:14px;margin-top:2px} .stars{font-size:18px}
+    .allt td,.allt th{padding:11px 8px} .allt td:first-child,.allt th:first-child{padding-left:16px}
+  }
+  @media (max-width:760px){ .bon{display:block} .bon i{display:none} }
+  .donh{margin:34px 0 0;font-family:var(--display);font-weight:400;font-size:26px;letter-spacing:.02em} #donBox .lead{margin-top:4px}
+  .dont{margin-top:14px;border:1px solid var(--tile-line);border-radius:18px;background:var(--tile)} .dont table{width:100%} .dont th,.dont td{text-align:right} .dont th:nth-child(1),.dont td:nth-child(1){width:44px;text-align:center;color:var(--muted)} .dont th:nth-child(2),.dont td:nth-child(2){text-align:left;overflow-wrap:anywhere} .dont td{font-variant-numeric:tabular-nums} .dont td:last-child{color:var(--accent2);font-weight:800}
+  .wins{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px;margin-top:14px} .winner{padding:16px 18px;border:1px solid var(--tile-line);border-radius:18px;background:var(--tile)} .winner b{font-family:var(--display);font-weight:400;font-size:18px} .winner li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:14px} .winner ul{list-style:none;margin:8px 0 0;padding:0} .winner small{color:var(--muted);flex:none}
+  .nonlazy{font-style:normal;color:var(--accent2);font-weight:700}
+  .bonus{margin-top:22px;padding:20px 24px;border:1px solid var(--tile-line);border-radius:20px;background:var(--tile)} .bonus .steps{margin:0;padding:0}
+  .bonus details{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);line-height:1.6} .bonus summary{cursor:pointer;color:var(--text);font-weight:700}
+  .bonus table{margin:12px 0;border-collapse:collapse;width:100%;max-width:460px} .bonus th,.bonus td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--line)} .bonus th{color:var(--muted);font-size:12px} .bonus td{color:var(--text)} .bonus p{margin:0}
+  @media (max-width:760px){ .bonus{padding:16px} }
+  .wnote{margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+  @media (max-width:760px){
+    .whead{grid-template-columns:38px minmax(0,1fr) auto 16px;gap:10px 12px;padding:13px 14px} .whead img{width:38px;height:38px}
+    .whead .now{grid-column:1/-1;grid-row:2} .wbody{padding:0 12px 14px}
+    .score{padding:12px 10px;gap:8px} .score b{font-size:13px} .score .big{font-size:24px}
+    .wtbl td,.wtbl th{padding:9px 8px;font-size:13px} .wtbl .defc{display:none} .allt td,.allt th{padding:8px 3px;font-size:12px} .allt td:first-child,.allt th:first-child{padding-left:10px} .allt .pct{display:none}
+  }
 
   /* ---------- forms ---------- */
   label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
@@ -235,9 +292,9 @@
     <nav class="site-nav" id="siteNav">
       <a href="/clans">Clans</a>
       <a href="/lazy-cwl" class="active">Lazy CWL</a>
+      <a href="/giveaways">Giveaways</a>
       <a href="/fwa">FWA Guide</a>
-      <a href="/tracker">Tracker</a>
-      <a href="/commands">Commands</a>
+      <a href="/tracker">My Village</a>
     </nav>
     <div class="nav-cta">
       <a class="btn hide-sm" data-discord href="#" target="_blank" rel="noopener">Discord</a>
@@ -264,14 +321,21 @@
     <div class="hero-art"><img src="/img/troops/electro-dragon.png" alt=""></div>
   </section>
 
-  <div class="stats">
-    <div class="stat"><b id="stCwl">—</b><span>Clans in CWL</span></div>
-    <div class="stat"><b id="stAssigned">—</b><span>Players placed</span></div>
-    <div class="stat"><b id="stJoined">—</b><span>Joined their clan</span></div>
-    <div class="stat"><b id="stOpen">—</b><span>Open spots</span></div>
+  <div class="overview">
+    <section class="season" id="season" aria-live="polite" hidden></section>
+    <div class="stats">
+      <span><b id="stCwl">—</b> clans in CWL</span>
+      <span><b id="stAssigned">—</b> players placed</span>
+      <span><b id="stJoined">—</b> joined their clan</span>
+      <span id="openSpots"><b id="stOpen">—</b> open spots</span>
+    </div>
   </div>
 
-  <section class="season" id="season" aria-live="polite" hidden></section>
+  <ol class="steps" id="regSteps">
+    <li><b>Register</b><span>Sign in with Discord and pick a clan. You don't need to be in our server.</span></li>
+    <li><b>Check your clan</b><span>Leaders may move players to balance the clans.</span></li>
+    <li><b>Join in the game</b><span>Join your CWL clan before the join date.</span></li>
+  </ol>
 
   <section class="sec" id="rotations" hidden>
     <h2 class="title">CWL <span>rotations</span></h2>
@@ -280,12 +344,6 @@
     <div class="pills" id="rotPills"></div>
     <div class="rotbox" id="rotBox"></div>
   </section>
-
-  <div class="steps">
-    <div class="step"><img src="/img/th/th17.png" alt=""><div><h4><i>1</i>Register</h4><p>Sign in with Discord (you don't need to be in our server), link your account, then pick a clan that takes your Town Hall and war weight.</p></div></div>
-    <div class="step"><img src="/img/icons/clan-castle.png" alt=""><div><h4><i>2</i>Check your clan</h4><p>Leaders may move players to balance the clans, so check your status below before CWL starts.</p></div></div>
-    <div class="step"><img src="/img/icons/raid-medal.png" alt=""><div><h4><i>3</i>Join &amp; collect</h4><p>Join your CWL clan in the game before the date above. Your status turns to Joined.</p></div></div>
-  </div>
 
   <!-- ================= STATUS ================= -->
   <section class="sec" id="status">
@@ -310,8 +368,14 @@
   <!-- ================= CLANS ================= -->
   <section class="sec" id="clans">
     <h2 class="title">CWL <span>clans</span></h2>
-    <p class="lead">Every CWL clan with its members, who's placed there and who has joined. Updates every minute.</p>
-    <div class="toolbar">
+    <p class="lead" id="clansLead">Every CWL clan with its members, who's placed there and who has joined. Updates every minute.</p>
+    <div class="view" id="viewSeg" role="group" aria-label="What to show" hidden>
+      <button data-v="wars">War results</button>
+      <button data-v="members">Members</button>
+      <a href="#rotations" id="rotLink" hidden>Rotations ↓</a>
+    </div>
+    <div id="wars" class="wlist" hidden></div>
+    <div class="toolbar" id="memberBar">
       <label class="search" style="margin:0">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="Find a player by name or tag" autocomplete="off" aria-label="Find a player">
@@ -324,17 +388,46 @@
     </div>
     <div id="grid" class="grid"><div class="skel"></div><div class="skel"></div></div>
   </section>
+
+  <!-- ================= BONUSES ================= -->
+  <section class="sec" id="bonuses">
+    <h2 class="title">CWL <span>bonuses</span></h2>
+    <p class="lead">Who gets the bonus medals when CWL ends, in this order.</p>
+    <div class="bonus">
+      <ol class="steps">
+        <li><b>FWA representatives</b><span>Our FWA reps come first, for the work they do.</span></li>
+        <li><b>Most active players</b><span>Most donations given and received, added together. If there was a Clan Rush, that counts too.</span></li>
+        <li><b>Random pick</b><span>If bonuses are left, random players get them. Only members of our FWA clans (Member role) can be drawn.</span></li>
+      </ol>
+      <details>
+        <summary>How many bonuses does a clan get?</summary>
+        <table><thead><tr><th>League</th><th>15v15</th><th>30v30</th></tr></thead><tbody>
+          <tr><td>Legend</td><td>6</td><td>–</td></tr><tr><td>Titan</td><td>5</td><td>–</td></tr><tr><td>Champion</td><td>4</td><td>8</td></tr><tr><td>Master</td><td>3</td><td>6</td></tr>
+          <tr><td>Crystal, Gold</td><td>2</td><td>4</td></tr><tr><td>Silver, Bronze</td><td>1</td><td>2</td></tr></tbody></table>
+        <p>Plus 1 more for every war the clan wins. Lazy CWL clans lose most wars, so they usually get few extra ones.</p>
+      </details>
+    </div>
+    <div id="winners" hidden></div>
+    <div id="donBox" hidden>
+      <h3 class="donh">Donation ranking</h3>
+      <p class="lead" id="donLead"></p>
+      <div class="view" id="donSeasons" role="group" aria-label="Season"></div>
+      <div class="wtbl dont" id="donTable"></div>
+      <div style="text-align:center;margin-top:12px"><button class="btn" id="donMore">Show all players</button></div>
+    </div>
+  </section>
 </main>
 
 <footer class="site-footer">
   <div class="f-top">
     <div class="f-brand"><img data-logo src="/logo.png" alt="">Rising Dawn</div>
-    <nav class="f-links">
-      <a href="/clans">Clans</a><a href="/lazy-cwl">Lazy CWL</a><a href="/clans#giveaways">Giveaways</a><a href="/fwa">FWA Guide</a>
-      <a href="/tracker">Tracker</a><a href="/commands">Commands</a><a data-discord href="#" target="_blank" rel="noopener">Discord</a><a href="/staff">Staff</a>
-    </nav>
+    <nav aria-label="Footer"><a href="/clans">Clans</a><a href="/lazy-cwl">Lazy CWL</a><a href="/giveaways">Giveaways</a><a href="/fwa">FWA Guide</a><a href="/tracker">My Village</a><a href="/commands">Bot commands</a><a href="/staff">Staff</a></nav>
+    <a class="f-join" data-discord href="#" target="_blank" rel="noopener">Join our Discord</a>
   </div>
-  <p class="legal">This content is not affiliated with, endorsed, sponsored, or specifically approved by Supercell and Supercell is not responsible for it. For more information see <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell's Fan Content Policy</a>. Clan data is live from the Clash of Clans API.</p>
+  <div class="f-end">
+    <p class="legal">This material is unofficial and is not endorsed by Supercell. See <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell's Fan Content Policy</a>.</p>
+    <p class="made">Designed and built by <b>Dipson</b></p>
+  </div>
 </footer>
 
 <!-- ================= REGISTER MODAL ================= -->
@@ -405,6 +498,8 @@ async function api(url, opts = {}){
 
 /* ================= SEASON ================= */
 let SEASON = null;
+// Not ranked yet: the league staff expect, until the game shows the real one.
+const leagueText = c => c.expected && (!c.league || c.league === "Unranked") ? `${c.expected} (expected)` : c.league;
 const monthName = id => new Date(id + "-15T12:00").toLocaleString("en-US", {month:"long", year:"numeric"});
 const isOpen = () => !!SEASON && SEASON.state === "open";
 const OVER = "CWL sign-ups are over. See you next month!";
@@ -440,7 +535,15 @@ function renderSeason(){
   $("regTitle").textContent = open ? "Register for CWL" : "Your accounts";
   $("regLead").textContent = open ? "Prove the account is yours, then pick a clan for this month's CWL." : OVER + " You can still link your accounts now.";
   $("accLead").textContent = open ? "Pick a clan for each account you want in CWL this month." : "These are linked to your Discord.";
-  renderRotations();
+  // Before the spin: how to sign up. After it: no sign-up steps or open spots.
+  $("regSteps").hidden = $("openSpots").hidden = s.state === "spun";
+  renderRotations(); placeSections();
+}
+// Once clans have matched, the war results come before the rotations.
+function placeSections(){
+  const wars = !!WARS && WARS.phase !== "none" && !!SEASON && SEASON.state === "spun";
+  $("rotLink").hidden = !wars;
+  if(wars && $("clans").previousElementSibling.id !== "regSteps") $("regSteps").after($("clans"));
 }
 
 let ROT_CLAN = "";
@@ -468,7 +571,7 @@ function clanOptions(th, weight = 0){
   const why = c => c.taken >= c.max ? "full" : !weightFits(c, weight) ? (weight ? "weight doesn't fit" : "needs a verified weight") : "";
   const free = list.filter(c => !why(c));
   if(!free.length) return "";
-  return (free.length > 1 ? '<option value="">Pick a clan</option>' : "") + list.map(c => `<option value="${esc(c.tag)}" ${why(c) ? "disabled" : ""}>${esc(c.name)} · ${esc(ruleText(c))} · ${why(c) || `${c.max - c.taken} left`}</option>`).join("");
+  return (free.length > 1 ? '<option value="">Pick a clan</option>' : "") + list.map(c => `<option value="${esc(c.tag)}" ${why(c) ? "disabled" : ""}>${esc(c.name)} · ${esc(ruleText(c))}${c.lazy === false ? " · Non-lazy" : ""} · ${why(c) || `${c.max - c.taken} left`}</option>`).join("");
 }
 const noClan = th => `No CWL clan has room for Town Hall ${esc(th)} right now.`;
 
@@ -509,15 +612,15 @@ function card(c, q){
     : '<tr><td colspan="5" class="empty">No players to show.</td></tr>';
   const slots = c.slots || 1;
   const pct = n => Math.min(100, Math.round(n / slots * 100));
-  return `<article class="card${c.inCwl ? " cwl-on" : ""}">
+  return `<article class="card${c.inCwl ? " cwl-on" : ""}" id="clan-${esc(c.tag.slice(1))}">
     <div class="top">
       <div class="id">
         ${c.badge ? `<img src="${esc(c.badge)}" alt="">` : ""}
         <div>
           <h3><a href="${gameLink(c.tag)}" target="_blank" rel="noopener">${esc(c.name)}</a></h3>
           <div class="tag">${esc(c.tag)}</div>
-          ${c.league ? `<div class="league">${esc(c.league)}</div>` : ""}
-          ${c.rules ? `<div class="tag" style="margin-top:4px">${c.rules.size}v${c.rules.size} · ${esc(ruleText(c.rules))}</div>` : ""}
+          ${c.league ? `<div class="league">${esc(leagueText(c))}</div>` : ""}
+          ${c.rules ? `<div class="tag" style="margin-top:4px">${c.rules.size}v${c.rules.size} · ${esc(ruleText(c.rules))}${c.rules.lazy === false ? ' · <em class="nonlazy">Non-lazy</em>' : ""}</div>` : ""}
         </div>
       </div>
       <span class="badge ${c.inCwl ? "on" : ""}">${c.inCwl ? "In CWL" : "Not in CWL"}</span>
@@ -556,7 +659,7 @@ async function loadClans(){
     $("stAssigned").textContent = fmt(sum("assigned"));
     $("stJoined").textContent = fmt(sum("joined"));
     $("stOpen").textContent = fmt(DATA.reduce((a, c) => a + Math.max(0, (c.slots || 0) - c.assigned), 0));
-    render();
+    render(); renderWars();
   }catch(e){
     $("grid").innerHTML = '<div class="err">Could not load clans: ' + esc(e.message) + '</div>';
   }
@@ -568,6 +671,107 @@ document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click"
   document.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x === b));
   render();
 }));
+
+/* ================= WARS ================= */
+// Each CWL clan's war per day with every player's attack (/api/cwl). Shown once clans have matched.
+let WARS = null, VIEW = "", OPEN = "", DAY = {};
+const LEAD = {wars:"How every CWL clan is doing, day by day. Tap a clan to see each player's attack.", members:$("clansLead").textContent};
+const starsHtml = n => `<span class="stars" role="img" aria-label="${n} star${n === 1 ? "" : "s"}">${"★".repeat(n)}<i>${"★".repeat(3 - n)}</i></span>`;
+const pctText = n => `${Number(n)}%`;
+const RESULT = {win:"Won", loss:"Lost", draw:"Draw"};
+// The day to open first: the one being fought, else the one coming up, else the last one played.
+const mainDay = c => c.days.find(d => d.state === "inWar") || c.days.find(d => d.state === "preparation") || c.days[c.days.length - 1];
+
+function setView(v){
+  VIEW = v;
+  const has = !!WARS && WARS.phase !== "none"; if(!has) v = "members";
+  $("viewSeg").hidden = !has; $("wars").hidden = v !== "wars"; $("memberBar").hidden = $("grid").hidden = v === "wars";
+  $("clansLead").textContent = LEAD[v];
+  document.querySelectorAll("#viewSeg button").forEach(b => { b.classList.toggle("on", b.dataset.v === v); b.setAttribute("aria-pressed", b.dataset.v === v); });
+}
+
+function warNow(c){
+  if(!c.days.length) return '<span class="sub">Not matched yet</span>';
+  const live = c.days.find(d => d.state === "inWar"), next = c.days.find(d => d.state === "preparation"), last = [...c.days].reverse().find(d => d.state === "warEnded");
+  const line = d => `<span class="sc">${d.us.stars}-${d.them.stars}</span> vs ${esc(d.them.name)}`;
+  return (live ? `<span><b class="livec">Day ${live.day} live:</b> ${line(live)}</span>` : last ? `<span>Day ${last.day}: <b class="${last.result === "draw" ? "" : last.result}">${RESULT[last.result]}</b> ${line(last)}</span>` : "")
+    + (next ? `<small>Next: vs ${esc(next.them.name)}, starts ${relative(next.start)}</small>` : "");
+}
+
+function dayHtml(c, d){
+  const mine = new Set(ME.accounts.map(a => a.tag)), ended = d.state === "warEnded", prep = d.state === "preparation";
+  const mid = prep ? `Starts ${relative(d.start)}` : ended ? `<span class="${d.result}">${RESULT[d.result]}</span>` : `Ends ${relative(d.end)}`;
+  const attack = p => p.attack ? `${starsHtml(p.attack.stars)} ${pctText(p.attack.pct)}<div class="sub">on ${esc(p.attack.name)}${p.attack.th ? ` · TH${esc(p.attack.th)}` : ""}</div>`
+    : prep ? '<span class="sub">Not started</span>' : ended ? '<span class="loss">No attack</span>' : '<span class="livec">Not yet</span>';
+  return `<div class="score"><div><b>${esc(c.name)}</b><span>${pctText(d.us.pct)} · ${d.us.attacks}/${d.size} attacks</span></div>
+      <div class="mid"><span class="big">${prep ? "vs" : `${d.us.stars} - ${d.them.stars}`}</span><small>${mid}</small></div>
+      <div><b>${esc(d.them.name)}</b><span>${pctText(d.them.pct)} · ${d.them.attacks}/${d.size} attacks</span></div></div>
+    <div class="wtbl"><table><thead><tr><th>#</th><th>Player</th><th>Attack</th><th class="defc">Defense</th></tr></thead><tbody>${d.players.map(p => `<tr class="${mine.has(p.tag) ? "me" : ""}">
+      <td>${p.pos}</td><td><b>${esc(p.name)}</b><div class="sub">TH${esc(p.th)}</div></td><td>${attack(p)}</td>
+      <td class="defc">${p.defense ? `${starsHtml(p.defense.stars)} ${pctText(p.defense.pct)}` : `<span class="sub">${prep ? "—" : ended ? "Not attacked" : "Not attacked yet"}</span>`}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+// One row per player, one column per day, most stars first.
+function allDaysHtml(c){
+  const mine = new Set(ME.accounts.map(a => a.tag)), players = new Map();
+  for(const d of c.days) if(d.state !== "preparation") for(const p of d.players){
+    const x = players.get(p.tag) || {name:p.name, tag:p.tag, days:{}, stars:0, pct:0, hits:0};
+    x.days[d.day] = {p, d}; if(p.attack){ x.stars += p.attack.stars; x.pct += p.attack.pct; x.hits++; }
+    players.set(p.tag, x);
+  }
+  if(!players.size) return '<p class="empty">The first war hasn\'t started yet.</p>';
+  const nums = Array.from({length:c.rounds}, (_, i) => i + 1);
+  const cell = x => !x ? '<td class="no" title="Not in this war">·</td>' : x.p.attack ? `<td><span class="s">${x.p.attack.stars}★</span><div class="sub pct">${Math.round(x.p.attack.pct)}%</div></td>`
+    : x.d.state === "warEnded" ? '<td class="miss" title="Didn\'t attack">✕</td>' : '<td class="wait" title="Hasn\'t attacked yet">…</td>';
+  return `<div class="wtbl allt"><table><thead><tr><th>Player</th>${nums.map(n => `<th>${n}</th>`).join("")}<th>Stars</th></tr></thead><tbody>${[...players.values()].sort((a, b) => b.stars - a.stars || b.pct - a.pct || a.name.localeCompare(b.name))
+    .map(x => `<tr class="${mine.has(x.tag) ? "me" : ""}"><td><b>${esc(x.name)}</b></td>${nums.map(n => cell(x.days[n])).join("")}<td><b>${x.stars}</b></td></tr>`).join("")}</tbody></table></div>
+    <p class="wnote">Columns are the days. ✕ = didn't attack, … = hasn't attacked yet, · = not in that war.</p>`;
+}
+
+function warCard(c){
+  const open = OPEN === c.tag, main = mainDay(c), info = DATA.find(x => x.tag === c.tag) || {}, pick = DAY[c.tag] ?? (main ? main.day : 0), d = c.days.find(x => x.day === pick);
+  const tabs = Array.from({length:c.rounds}, (_, i) => c.days.find(x => x.day === i + 1) || {day:i + 1, none:true});
+  return `<article class="wclan${open ? " open" : ""}" id="war-${esc(c.tag.slice(1))}">
+    <button class="whead" data-war="${esc(c.tag)}" aria-expanded="${open}" ${c.days.length ? "" : "disabled"}>
+      ${info.badge ? `<img src="${esc(info.badge)}" alt="">` : "<span></span>"}
+      <span><b class="nm">${esc(c.name)}</b><small>${c.size}v${c.size}${c.league || c.expected || info.league ? " · " + esc(leagueText({league:c.league || info.league, expected:c.expected})) : ""}${c.lazy === false ? ' · <em class="nonlazy">Non-lazy</em>' : ""}</small></span>
+      <span class="now">${warNow(c)}</span>
+      <span class="rec">${c.days.length ? `<b>${c.wins}W ${c.losses}L${c.draws ? ` ${c.draws}D` : ""}</b>${fmt(c.stars)} stars${c.bonuses ? `<span class="bon" title="Bonuses this clan can give out so far"><i> · </i>${c.bonuses} bonus${c.bonuses === 1 ? "" : "es"}</span>` : ""}` : ""}</span>
+      <span class="arr" aria-hidden="true">${c.days.length ? "▾" : ""}</span>
+    </button>
+    ${open && c.days.length ? `<div class="wbody"><div class="days">
+      <button data-day="0" class="${d ? "" : "on"}">All days<small>every player</small></button>
+      ${tabs.map(x => `<button data-day="${x.day}" class="${d && d.day === x.day ? "on" : ""}" ${x.none ? "disabled" : ""}>Day ${x.day}<small class="${x.result || (x.state === "inWar" ? "livec" : "")}">${x.none ? "—" : x.state === "inWar" ? "Live" : x.state === "preparation" ? "Next" : RESULT[x.result]}</small></button>`).join("")}</div>
+      ${d ? dayHtml(c, d) : allDaysHtml(c)}</div>` : ""}
+  </article>`;
+}
+function renderWars(){ if(WARS) $("wars").innerHTML = WARS.clans.map(warCard).join(""); }
+
+async function loadWars(){
+  try{ WARS = await api("/api/cwl"); }catch{ return; } // keep what is on the page
+  const has = WARS.phase !== "none";
+  // Once clans have matched, the results come first. A choice the visitor made stays.
+  setView(has ? VIEW || "wars" : VIEW);
+  renderWars(); placeSections();
+}
+// Links from the home page: #wars, #war-TAG (that clan's results, current day) and #clan-TAG (its members).
+function openFromHash(){
+  const [, kind, tag] = /^#(wars|war|clan)(?:-(\w+))?$/.exec(location.hash) || []; if(!kind) return;
+  const has = !!WARS && WARS.phase !== "none", wars = has && kind !== "clan";
+  if(has) setView(wars ? "wars" : "members");
+  if(wars && tag && WARS.clans.some(c => c.tag === "#" + tag && c.days.length)){ OPEN = "#" + tag; delete DAY[OPEN]; renderWars(); }
+  const el = tag && document.getElementById(`${wars ? "war" : "clan"}-${tag}`);
+  (el || $("clans")).scrollIntoView();
+}
+window.addEventListener("hashchange", openFromHash);
+$("viewSeg").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if(b) setView(b.dataset.v); });
+$("wars").addEventListener("click", e => {
+  const head = e.target.closest("[data-war]"), day = e.target.closest("[data-day]");
+  if(head) OPEN = OPEN === head.dataset.war ? "" : head.dataset.war;
+  else if(day) DAY[OPEN] = Number(day.dataset.day);
+  else return;
+  renderWars();
+});
 
 /* ================= STATUS ================= */
 function statusChips(reg, playerClanTag){
@@ -770,6 +974,7 @@ async function start(){
   const connected = params.get("discord") === "connected";
   const authError = params.get("auth_error");
   await Promise.all([loadMe(), loadSeason()]);
+  renderWars(); // marks the visitor's own accounts
   if(connected || authError || location.hash === "#register"){
     openReg();
     const errors = {
@@ -788,8 +993,32 @@ async function start(){
   }
 }
 
-loadClans();
-start();
+// Jump only after everything above the clans has its final height.
+/* ================= DONATIONS AND BONUSES ================= */
+let DON = null, donPick = "", donAll = false;
+const donDay = iso => new Date(iso).toLocaleDateString("en-GB", {day:"numeric", month:"short", timeZone:"UTC"});
+function renderDonations(){
+  const s = DON.seasons.find(x => x.id === donPick) || DON.seasons[0];
+  $("donBox").hidden = !s; if(!s) return;
+  $("donLead").textContent = `Troops given and received in our clans, added together.${s.month ? ` This season decides the ${monthName(s.month)} bonuses.` : ""}`;
+  $("donSeasons").innerHTML = DON.seasons.map(x => `<button data-s="${esc(x.id)}" class="${x === s ? "on" : ""}" aria-pressed="${x === s}">${x.live ? "This season" : `${donDay(x.start)} – ${donDay(x.end)}`}</button>`).join("");
+  $("donTable").innerHTML = `<table><thead><tr><th>#</th><th>Player</th><th>Given</th><th>Received</th><th>Total</th></tr></thead><tbody>${s.players.slice(0, donAll ? 1000 : 10).map((p, i) => `<tr><td>${i + 1}</td><td><b>${esc(p.name)}</b></td><td>${fmt(p.given)}</td><td>${fmt(p.received)}</td><td>${fmt(p.total)}</td></tr>`).join("")}</tbody></table>`;
+  $("donMore").hidden = s.players.length <= 10; $("donMore").textContent = donAll ? "Show less" : `Show all ${s.players.length} players`;
+}
+async function loadDonations(){
+  try{ DON = await api("/api/cwl?donations=1"); }catch{ return; }
+  donPick = donPick || DON.use; renderDonations();
+  const why = {rep:"FWA rep", donations:"Donations", random:"Random pick", staff:"Staff pick"};
+  $("winners").hidden = !DON.winners.length;
+  $("winners").innerHTML = `<h3 class="donh">${esc(monthName(DON.month))} bonus winners</h3><div class="wins">${DON.winners.map(c => `<div class="winner"><b>${esc(c.name)}</b><ul>${c.list.map(p => `<li>${esc(p.name)}<small>${why[p.why]}</small></li>`).join("")}</ul></div>`).join("")}</div>`;
+}
+$("donSeasons").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if(b){ donPick = b.dataset.s; donAll = false; renderDonations(); } });
+$("donMore").addEventListener("click", () => { donAll = !donAll; renderDonations(); });
+loadDonations();
+
+Promise.all([loadClans(), loadWars(), start()]).then(openFromHash);
+// While wars are on, keep the results fresh.
+setInterval(() => { if(!document.hidden && WARS && WARS.phase !== "none") loadWars(); }, 120000);
 </script>
 </body>
 </html>

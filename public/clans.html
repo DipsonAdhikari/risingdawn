@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clans, Lazy CWL & giveaways · Rising Dawn</title>
+<title>Our clans · Rising Dawn</title>
 <meta name="description" content="The eight Rising Dawn FWA clans: live clan level, members, war wins and how each clan plays.">
 <meta property="og:title" content="Our clans · Rising Dawn">
 <meta property="og:description" content="8 official FWA clans. Free war loot, relaxed wars and a monthly Lazy CWL. Join us on Discord.">
 <meta property="og:image" content="/img/badges/rising-dawn.png">
-<meta name="theme-color" content="#0d0a07">
+<meta name="theme-color" content="#0b0b0c">
 <link rel="icon" type="image/png" href="/logo.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/site.css">
@@ -26,9 +26,9 @@
     <nav class="site-nav" id="siteNav">
       <a href="/clans" class="active">Clans</a>
       <a href="/lazy-cwl">Lazy CWL</a>
+      <a href="/giveaways">Giveaways</a>
       <a href="/fwa">FWA Guide</a>
-      <a href="/tracker">Tracker</a>
-      <a href="/commands">Commands</a>
+      <a href="/tracker">My Village</a>
     </nav>
     <div class="nav-cta">
       <a class="btn primary" data-discord href="#" target="_blank" rel="noopener">
@@ -46,173 +46,47 @@
 <section class="sec page-first" id="clans">
   <div class="wrap">
     <div class="center">
-      <h1 class="title rv">Our <span>clans</span></h1>
-      <p class="lead rv">Eight official FWA clans, one family, and the same FWA rules everywhere. Pick the clan that matches how you like to play. Click a tag to copy it.</p>
-      <div class="jump rv">
-        <a href="#lazy-cwl"><img src="/img/icons/trophy.png" alt="">Lazy CWL</a>
-        <a href="#giveaways"><img src="/img/icons/gold-pass.png" alt="">Giveaways</a>
-      </div>
+      <h1 class="title rv">FWA <span>clans</span></h1>
+      <p class="lead rv"><span data-clan-count>Eight</span> official FWA clans, one family, and the same FWA rules everywhere. Tap a clan's name to open it in the game.</p>
     </div>
     <div id="clanGrid"></div>
   </div>
 </section>
 
 
-<!-- ================= LAZY CWL ================= -->
+<!-- ================= CWL CLANS ================= -->
 <section class="sec" id="lazy-cwl">
   <div class="wrap">
     <div class="center">
-      <h2 class="title rv">Lazy <span>CWL</span></h2>
-      <p class="lead rv">Clan War Leagues every month, the relaxed way. CWL runs in our separate CWL clans, so FWA wars keep going and you still collect your league medals.</p>
+      <h2 class="title rv">CWL <span>clans</span></h2>
+      <p class="lead rv">CWL runs in our separate CWL clans, so your FWA wars never stop and you still collect league medals.</p>
     </div>
-    <div class="on-one" id="onCwl" aria-live="polite"></div>
-    <div class="gw-grid">
-      <article class="gw-feature lc-feature rv">
-        <div class="gw-banner" aria-hidden="true">
-          <img class="p1" src="/img/icons/hammer-of-heroes.png" alt="" loading="lazy">
-          <img class="p2" src="/img/icons/trophy.png" alt="" loading="lazy">
-          <img class="p3" src="/img/icons/book-of-everything.png" alt="" loading="lazy">
-        </div>
-        <div class="gw-body">
-          <span class="gw-tag">Every month</span>
-          <h3>Sign up for CWL</h3>
-          <p>CWL starts on the <b>1st</b> of every month and sign-ups open about <b>a week before</b>. Log in with Discord, link your account and pick a clan that takes your Town Hall.</p>
-          <a class="btn primary" href="/lazy-cwl">Go to Lazy CWL</a>
-        </div>
-      </article>
-      <article class="gw-card rv">
-        <img src="/img/icons/shield.png" alt="" loading="lazy">
-        <h4>FWA wars don't stop</h4>
-        <p>CWL is played in our CWL clans, so your home clan keeps farming every day.</p>
-      </article>
-      <article class="gw-card rv">
-        <img src="/img/th/th17.png" alt="" loading="lazy">
-        <h4>A clan for your Town Hall</h4>
-        <p>Each CWL clan takes certain Town Halls. Pick one with room while sign-ups are open.</p>
-      </article>
-      <article class="gw-card wide rv">
-        <div class="gw-stack" aria-hidden="true">
-          <img src="/img/icons/clan-castle.png" alt="" loading="lazy">
-          <img src="/img/icons/trophy.png" alt="" loading="lazy">
-          <img src="/img/icons/gem.png" alt="" loading="lazy">
-        </div>
-        <div>
-          <h4>League medals, no stress</h4>
-          <p>Attack on your IN days and take the OUT days off. Spend your medals in the League Shop on hammers, books and more.</p>
-        </div>
-      </article>
+    <div class="whats-on" id="onCwl" aria-live="polite"></div>
+    <div id="cwlGrid"></div>
+    <div class="steps" id="cwl-how">
+      <div class="step rv"><span class="n">1</span><img src="/img/icons/trophy.png" alt="" loading="lazy"><h4>Sign up</h4><p>Sign-ups open about a week before the 1st. Log in with Discord and pick a clan that takes your Town Hall.</p></div>
+      <div class="step rv"><span class="n">2</span><img src="/img/icons/clan-castle.png" alt="" loading="lazy"><h4>Join your clan</h4><p>Join your CWL clan in the game before the join date. Leaders may move players to balance the clans.</p></div>
+      <div class="step rv"><span class="n">3</span><img src="/img/icons/shield.png" alt="" loading="lazy"><h4>Attack on your days</h4><p>Check the rotations. IN means you attack that day, OUT means you have the day off.</p></div>
+      <div class="step rv"><span class="n">4</span><img src="/img/icons/gem.png" alt="" loading="lazy"><h4>Collect medals</h4><p>Spend your league medals in the League Shop on hammers, books and more.</p></div>
     </div>
-    <div class="gw-how rv" id="cwl-how">
-      <h3>How Lazy CWL works</h3>
-      <ol>
-        <li>Sign-ups open about a week before CWL starts on the 1st.</li>
-        <li>Log in with Discord on the Lazy CWL page, link your Clash account and pick a clan with room for your Town Hall.</li>
-        <li>Join your CWL clan in the game before the join date. Leaders may move players to balance the clans.</li>
-        <li>Check the rotations, attack on your IN days and collect your medals.</li>
-      </ol>
-      <a class="btn" href="/lazy-cwl">Lazy CWL page</a>
-    </div>
+    <div class="cc-more"><a class="btn primary" href="/lazy-cwl">Go to Lazy CWL</a></div>
   </div>
 </section>
-
-<!-- ================= GIVEAWAYS ================= -->
-<section class="sec" id="giveaways">
-  <div class="wrap">
-    <div class="center">
-      <h2 class="title rv">Monthly <span>giveaways</span></h2>
-      <p class="lead rv">Playing in Rising Dawn pays off. Every month, 4,000 Clan Games points in one of our clans gives you a chance to win a Gold Pass. Special events bring extra giveaways too.</p>
-    </div>
-    <div class="on-one" id="onGames" aria-live="polite"></div>
-    <div class="gw-grid">
-      <article class="gw-feature rv">
-        <div class="gw-banner" aria-hidden="true">
-          <img class="p1" src="/img/icons/event-pass.png" alt="" loading="lazy">
-          <img class="p2" src="/img/icons/gold-pass.png" alt="" loading="lazy">
-          <img class="p3" src="/img/icons/book-of-everything.png" alt="" loading="lazy">
-        </div>
-        <div class="gw-body">
-          <span class="gw-tag">Every month</span>
-          <h3>Clan Games giveaway</h3>
-          <p>Every month during the Clan Games: score <b>4,000 points</b> in one of our clans for a chance to win a <b>Gold Pass</b>.</p>
-          <a class="btn primary" data-discord href="#" target="_blank" rel="noopener">Rules &amp; winners on Discord</a>
-        </div>
-      </article>
-      <article class="gw-card rv">
-        <img src="/img/icons/gold-pass.png" alt="" loading="lazy">
-        <h4>Gold Pass</h4>
-        <p>Faster builds and research, extra rewards and hero skins for the whole season.</p>
-      </article>
-      <article class="gw-card rv">
-        <img src="/img/icons/event-pass.png" alt="" loading="lazy">
-        <h4>Event Pass</h4>
-        <p>Unlock the premium rewards track of the current in-game event.</p>
-      </article>
-      <article class="gw-card wide rv">
-        <div class="gw-stack" aria-hidden="true">
-          <img src="/img/icons/book-of-everything.png" alt="" loading="lazy">
-          <img src="/img/icons/hammer-of-heroes.png" alt="" loading="lazy">
-          <img src="/img/icons/gem.png" alt="" loading="lazy">
-        </div>
-        <div>
-          <h4>Special event giveaways</h4>
-          <p>Clan Rush, our server anniversary and other community events come with giveaways of their own. Watch the Discord announcements so you don't miss one.</p>
-        </div>
-      </article>
-    </div>
-    <div class="gw-how rv" id="enter">
-      <h3>How to enter the Clan Games giveaway</h3>
-      <ol>
-        <li>Play the Clan Games in one of our clans. Every <b>4,000 points</b> is one entry, up to <b>3 entries</b>.</li>
-        <li>Post a screenshot of your points in our Discord. A moderator checks it.</li>
-        <li>Join the giveaway on Discord. Your Discord account needs to be linked to your Clash account.</li>
-      </ol>
-      <p>The full rules and the winners are on Discord.</p>
-      <a class="btn primary" data-discord href="#" target="_blank" rel="noopener">Join our Discord</a>
-    </div>
-  </div>
-</section>
-
-
-<!-- ================= JOIN ================= -->
-<section class="sec">
-  <div class="wrap">
-    <div class="join rv" id="join">
-      <div class="join-main">
-        <h2 class="title">Clash with us <span>on Discord</span></h2>
-        <p class="lead">Active members who love Clash of Clans. If you're reading this, you'd fit right in.</p>
-        <ol class="join-steps">
-          <li>Join our Discord</li>
-          <li>Apply for a clan</li>
-          <li><a href="/fwa#bases">Set your FWA base</a></li>
-          <li>Farm loot</li>
-        </ol>
-        <a class="btn primary join-btn" data-discord href="#" target="_blank" rel="noopener">Join Rising Dawn on Discord</a>
-      </div>
-      <ul class="perks">
-        <li><img src="/img/icons/shield.png" alt="" loading="lazy">Easy, relaxed FWA wars</li>
-        <li><img src="/img/icons/trophy.png" alt="" loading="lazy">Lazy CWL every month</li>
-        <li><img src="/img/icons/capital-hall.png" alt="" loading="lazy">Capital raids for 1,500+ Raid Medals</li>
-        <li><img src="/img/icons/gold-pass.png" alt="" loading="lazy">Monthly Clan Games giveaways</li>
-        <li><img src="/img/icons/gem.png" alt="" loading="lazy">Server games &amp; events</li>
-        <li><img src="/img/icons/clan-castle.png" alt="" loading="lazy">Fun with fellow clashers</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
 
 <footer class="site-footer">
   <div class="f-top">
     <div class="f-brand"><img data-logo src="/logo.png" alt="">Rising Dawn</div>
-    <nav class="f-links">
-      <a href="/clans">Clans</a><a href="/lazy-cwl">Lazy CWL</a><a href="/clans#giveaways">Giveaways</a><a href="/fwa">FWA Guide</a>
-      <a href="/tracker">Tracker</a><a href="/commands">Commands</a><a data-discord href="#" target="_blank" rel="noopener">Discord</a><a href="/staff">Staff</a>
-    </nav>
+    <nav aria-label="Footer"><a href="/clans">Clans</a><a href="/lazy-cwl">Lazy CWL</a><a href="/giveaways">Giveaways</a><a href="/fwa">FWA Guide</a><a href="/tracker">My Village</a><a href="/commands">Bot commands</a><a href="/staff">Staff</a></nav>
+    <a class="f-join" data-discord href="#" target="_blank" rel="noopener">Join our Discord</a>
   </div>
-  <p class="legal">This content is not affiliated with, endorsed, sponsored, or specifically approved by Supercell and Supercell is not responsible for it. For more information see <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell's Fan Content Policy</a>. Clan data is live from the Clash of Clans API.</p>
+  <div class="f-end">
+    <p class="legal">This material is unofficial and is not endorsed by Supercell. See <a href="https://supercell.com/en/fan-content-policy/" target="_blank" rel="noopener">Supercell's Fan Content Policy</a>.</p>
+    <p class="made">Designed and built by <b>Dipson</b></p>
+  </div>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>if(location.hash === "#giveaways" || location.hash === "#enter") location.replace("/giveaways" + (location.hash === "#enter" ? "#enter" : ""));</script>
 <script src="/home.js"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@ const { db } = require("./db");
 const { enc } = require("./coc");
 const { staffDiscordIds } = require("./auth");
 const { staffWebhook } = require("./push");
-const FAMILY = require("./family");
+const { DEFAULT_FAMILY } = require("./family");
 
 // ---------- Member types ----------
 // member:  the account is in one of the family clans, or the person has a member role in
@@ -12,10 +12,11 @@ const FAMILY = require("./family");
 // guest:   not in the Discord server (website only). If Dusk can't say, they count as a visitor.
 const TIERS = ["member", "visitor", "guest"];
 const TIER_NAMES = { member: "Clan member", visitor: "Visitor", guest: "Guest" };
-const familyTags = new Set(FAMILY.map((c) => c.tag));
+const defaultTags = new Set(DEFAULT_FAMILY.map((c) => c.tag));
 
-function tierOf(player, memberContext) {
-  if (player?.clan && familyTags.has(player.clan.tag)) return "member";
+// family: the tags of the current family clans (familyTags() in family.js).
+function tierOf(player, memberContext, family = defaultTags) {
+  if (player?.clan && family.has(player.clan.tag)) return "member";
   const d = memberContext?.discord;
   if (!d || !["member", "nonmember"].includes(d.status)) return "visitor"; // Dusk down or unsure
   if (d.status === "nonmember") return "guest";

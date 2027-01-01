@@ -19,6 +19,8 @@ const { currentSeason, takenSpots, shortAlert } = require("./_lib/season");
 const { thisWeek, queueReminders, reminderBody, saveStartingPoints, settingFor, isReminder } = require("./_lib/events");
 const { staffRecipients, queueJoinReminders } = require("./_lib/cwl-people");
 const { checkSpin } = require("./_lib/spin");
+const { refreshWars } = require("./_lib/cwl-wars");
+const { trackDonations } = require("./_lib/donations");
 
 // CWL messages to players ("you're placed", "join your clan") have no on/off switch: anyone
 // who turned on notifications on this device gets them.
@@ -170,6 +172,15 @@ async function tick(now = new Date()) {
   // Around the CWL spin (a day either side), every run: has each clan matched yet? (see _lib/spin.js)
   await checkSpin(await currentSeason(), { now: +now }).catch((e) => console.error("cwl spin:", e.message));
   const sent = await sendDue();
+  // Every 10 minutes during CWL: save the war results for the Lazy CWL page.
+  if (now.getUTCMinutes() % 10 >= 4 && now.getUTCMinutes() % 10 < 6) {
+    const season = await currentSeason().catch(() => null);
+    if (season) await refreshWars(season, { now: +now }).catch((e) => console.error("cwl wars:", e.message));
+  }
+  // Twice an hour: donations given and received, for the ranking on the Lazy CWL page.
+  if (now.getUTCMinutes() % 30 >= 12 && now.getUTCMinutes() % 30 < 14) {
+    await trackDonations(await currentSeason().catch(() => null), +now).catch((e) => console.error("donations:", e.message));
+  }
   if (now.getUTCMinutes() % 10 < 2) await saveStartingPoints().catch((e) => console.error("clan games totals:", e.message));
   if (now.getUTCHours() === 4 && now.getUTCMinutes() < 2) {
     await db(`notify_queue?due_at=lt.${enc(new Date(now - 14 * 86400000).toISOString())}`, { method: "DELETE" });

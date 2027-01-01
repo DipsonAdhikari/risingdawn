@@ -11,9 +11,9 @@ window.BRAND = {
   // Colors (any CSS color). Accent comes from your logo's orange.
   accent: "#f08a24",            // buttons and highlights
   accent2: "#ffb25e",           // lighter glow / headings
-  bg: "#0d0a07",                // page background
-  card: "#17120d",              // card background
-  line: "#2e2418"               // borders
+  bg: "#0b0b0c",                // page background
+  card: "#1d1d1f",              // card background
+  line: "#353438"               // borders
 };
 
 (function () {
@@ -40,7 +40,27 @@ window.BRAND = {
       });
     }
     addAccountButton(nav, btn);
+    addTopButton();
   });
+
+  // Round "back to top" button on every public page. Shows after scrolling down two screens.
+  function addTopButton() {
+    if (!document.querySelector(".site-header")) return; // not on the staff panel
+    var up = document.createElement("button");
+    up.type = "button"; up.className = "to-top"; up.title = "Back to top";
+    up.setAttribute("aria-label", "Back to top");
+    up.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>';
+    up.addEventListener("click", function () {
+      var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+      var home = document.querySelector(".site-header .brand");
+      if (home) home.focus({ preventScroll: true }); // keyboard users continue from the top too
+    });
+    document.body.appendChild(up);
+    function check() { up.classList.toggle("show", window.scrollY > window.innerHeight * 2); }
+    window.addEventListener("scroll", check, { passive: true });
+    check();
+  }
 
   // "Log in" button in the header of every public page: log in as a member or as staff.
   // Once a member is signed in with Discord it shows their name instead.
@@ -85,7 +105,7 @@ window.BRAND = {
       btn.title = user ? "Signed in as " + user.username : "";
       panel.innerHTML = user
         ? option("/lazy-cwl#status", "My accounts", "Your linked accounts and CWL status") +
-          option("/tracker", "Tracker and alerts", "Upgrade timers, war and upgrade alerts") +
+          option("/tracker", "My Village and alerts", "Upgrade timers, war and upgrade alerts") +
           option("/staff", "Staff panel", "Needs staff access") +
           '<button type="button" class="acct-out">Log out</button>'
         : option("/api/auth/discord?next=member", "Log in as member", "Use Discord to see your accounts and sign up for CWL") +
