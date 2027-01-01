@@ -1,4 +1,5 @@
--- Tells the website to send alerts that are due, every 2 minutes.
+-- Tells the website to send alerts that are due, every minute.
+-- Every minute, because Supabase sometimes drops every second call: that still leaves one every 2 minutes.
 -- Run once in Supabase: SQL Editor -> New query -> paste -> replace the secret -> Run.
 --
 -- Replace PASTE_CRON_SECRET_HERE with the CRON_SECRET you set in Vercel.
@@ -10,7 +11,7 @@ create extension if not exists pg_net with schema extensions;
 
 select cron.schedule(
   'rising-dawn-alerts',
-  '*/2 * * * *',
+  '* * * * *',
   $$
   select net.http_post(
     url     := 'https://risingdawn.vercel.app/api/notify',
