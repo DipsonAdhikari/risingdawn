@@ -49,7 +49,7 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 
 ## How it works
 - `/` (`public/index.html`): home page: what's on (only events that are on or start within 3 days, plus a "Next up" line), Discord and clan numbers, small clan tiles, the live CWL box while a season is on, and Discord
-- `/clans` (`public/clans.html`): full clan cards grouped by how they play, with FWA points read from points.fwafarm.com at most once an hour (`api/_lib/points.js`), and how Lazy CWL works
+- `/clans` (`public/clans.html`): full clan cards grouped by how they play, with FWA points read from points.fwafarm.com about every 2 days, when they change (`api/_lib/points.js`), and how Lazy CWL works
 - `/giveaways` (`public/giveaways.html`): giveaways that are on or coming up (Clan Games and the special events from the staff panel), prizes and how to enter
 - `/fwa` (`public/fwa.html`): the FWA Guide: what FWA is, the FWA war base for each Town Hall (live from Dusk, with `BASE_IDS` in the page as the fallback), the clan rules and the FWA sites
 - `/commands` (`public/commands.html`): searchable list of Dusk bot commands; see "Dusk commands page" below

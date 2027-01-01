@@ -5,7 +5,7 @@
 const { coc, enc } = require("./_lib/coc");
 const { familyClans } = require("./_lib/family");
 const { upcomingEvents } = require("./_lib/calendar");
-const { clanPoints } = require("./_lib/points");
+const { clanPoints, pointsProblem } = require("./_lib/points");
 
 const INVITE = "risingdawn"; // discord.gg/<this>, same as in public/brand.js
 
@@ -56,5 +56,5 @@ module.exports = async (req, res) => {
 
   // Public clan info changes slowly: cache for 5 minutes at the edge.
   res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=600");
-  res.status(200).json({ clans: clans.map((c) => ({ ...c, points: points[c.tag] ?? null })), discord, events });
+  res.status(200).json({ clans: clans.map((c) => ({ ...c, points: points[c.tag] ?? null })), discord, events, ...(pointsProblem() ? { pointsProblem: pointsProblem() } : {}) });
 };
