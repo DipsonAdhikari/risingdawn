@@ -156,6 +156,7 @@ function ccCard(c){
       <span class="cc-badge${c.inCwl ? " on" : ""}">${c.inCwl ? "In CWL" : "Not in CWL"}</span>
     </div>
     ${c.league || c.rules ? `<div class="cc-rules">${c.league ? `<span class="cc-league">${esc(c.league)}</span>` : ""}${c.rules ? `<span>${esc(ruleText(c.rules))}</span>` : ""}</div>` : ""}
+    <div class="cc-lbl cc-avg"><span>Avg weight</span><b>${c.avgWeight ? fmt(c.avgWeight) : "—"}</b></div>
     <div class="cc-lbl"><span>Placed <b>${esc(c.assigned || 0)}</b> / ${esc(c.slots || 0)}</span><span>Joined <b style="color:var(--green)">${esc(c.joined || 0)}</b></span></div>
     <div class="cc-track"><i class="a" style="width:${pct(c.assigned || 0)}%"></i><i class="j" style="width:${pct(c.joined || 0)}%"></i></div>
   </article>`;

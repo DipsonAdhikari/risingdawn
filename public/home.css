@@ -217,6 +217,7 @@
   .cc-rules{display:flex;justify-content:space-between;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:10px 0 12px;padding:7px 10px;border-radius:10px;background:rgba(var(--tint),.035);font-size:12px;color:var(--muted)}
   .cc-rules .cc-league{font-size:11px}
   .cc-lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:auto 0 6px} .cc-lbl b{color:var(--text)}
+  .cc-avg + .cc-lbl{margin-top:0}
   .cc-track{position:relative;height:7px;border-radius:99px;background:rgba(var(--tint),.06);overflow:hidden}
   .cc-track i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
   .cc-track i.a{background:rgba(240,138,36,.45)} .cc-track i.j{background:linear-gradient(90deg,#16a34a,var(--green))}
