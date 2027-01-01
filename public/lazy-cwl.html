@@ -558,7 +558,7 @@ function renderRotations(){
   $("rotPills").innerHTML = list.map(({c}) => `<button data-rc="${esc(c.tag)}" class="${c.tag === ROT_CLAN ? "on" : ""}">${esc(c.name)}</button>`).join("");
   const {r} = list.find(x => x.c.tag === ROT_CLAN);
   if(r.players.length <= r.size && r.players.every(p => p.days.every(Boolean))) return $("rotBox").innerHTML = '<p class="empty">This clan has no rotation. Everyone plays all 7 days.</p>';
-  $("rotBox").innerHTML = `<table class="rot"><thead><tr><th>Player</th>${[1,2,3,4,5,6,7].map(d => `<th><span class="dl">Day </span>${d}</th>`).join("")}</tr></thead><tbody>${r.players.map(p => `<tr class="${mine.has(p.tag) ? "me" : ""}"><td title="${esc(p.tag)}">${esc(p.name)}</td>${p.days.map(d => `<td class="${d ? "in" : "out"}">${d ? "IN" : "OUT"}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  $("rotBox").innerHTML = `<table class="rot"><thead><tr><th>Player</th>${[1,2,3,4,5,6,7].map(d => `<th><span class="dl">Day </span>${d}</th>`).join("")}</tr></thead><tbody>${r.players.map((p, i) => `<tr class="${mine.has(p.tag) ? "me" : ""}"><td title="${esc(p.tag)}"><span style="display:inline-block;min-width:1.9em;color:var(--muted)">${i + 1}.</span>${esc(p.name)}</td>${p.days.map(d => `<td class="${d ? "in" : "out"}">${d ? "IN" : "OUT"}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
 $("rotPills").addEventListener("click", e => { const b = e.target.closest("[data-rc]"); if(b){ ROT_CLAN = b.dataset.rc; renderRotations(); } });
 

@@ -131,9 +131,9 @@ const Rotation = (() => {
       for (let i = 2; used.has(name.toLowerCase()); i++) name = `${base} ${i}`;
       used.add(name.toLowerCase());
       const cell = v => typeof v === "number" ? `<c><v>${v}</v></c>` : `<c t="inlineStr"${v === "OUT" ? ' s="1"' : v === "IN" ? ' s="2"' : ""}><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
-      const rows = [[`Season: ${season}`], [`Clan: ${r.clan.name}`], [`Clan Tag: ${r.clan.tag}`], [], ["Member","Player Tag","Total Wars",...[1,2,3,4,5,6,7].map(d => "Day " + d)],
-        ...r.players.map(p => [p.name, p.tag, wars(p), ...p.days.map(d => d ? "IN" : "OUT")])];
-      return {name, xml:`${HEAD}<worksheet ${MAIN}><cols><col min="1" max="1" width="24" customWidth="1"/><col min="2" max="2" width="14" customWidth="1"/></cols><sheetData>${rows.map(x => `<row>${x.map(cell).join("")}</row>`).join("")}</sheetData></worksheet>`};
+      const rows = [[`Season: ${season}`], [`Clan: ${r.clan.name}`], [`Clan Tag: ${r.clan.tag}`], [], ["No.","Member","Player Tag","Total Wars",...[1,2,3,4,5,6,7].map(d => "Day " + d)],
+        ...r.players.map((p, i) => [i + 1, p.name, p.tag, wars(p), ...p.days.map(d => d ? "IN" : "OUT")])];
+      return {name, xml:`${HEAD}<worksheet ${MAIN}><cols><col min="1" max="1" width="5" customWidth="1"/><col min="2" max="2" width="24" customWidth="1"/><col min="3" max="3" width="14" customWidth="1"/><col min="4" max="4" width="11" customWidth="1"/></cols><sheetData>${rows.map(x => `<row>${x.map(cell).join("")}</row>`).join("")}</sheetData></worksheet>`};
     });
     const each = f => tabs.map((t, i) => f(t, i + 1)).join("");
     return zip([
