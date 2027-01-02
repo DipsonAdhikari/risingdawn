@@ -20,7 +20,7 @@ const { currentSeason, takenSpots, shortAlert } = require("./_lib/season");
 const { thisWeek, queueReminders, reminderBody, saveStartingPoints, settingFor, isReminder } = require("./_lib/events");
 const { staffRecipients, queueJoinReminders } = require("./_lib/cwl-people");
 const { checkSpin } = require("./_lib/spin");
-const { refreshWars } = require("./_lib/cwl-wars");
+const { refreshWars, currentWars } = require("./_lib/cwl-wars");
 const { countIfDue } = require("./_lib/donations");
 
 // CWL messages to players ("you're placed", "join your clan") have no on/off switch: anyone
@@ -166,10 +166,13 @@ async function tick(now = new Date()) {
   // First, so nothing slow further down can hold it up: donations given and received.
   const season = await currentSeason().catch(() => null);
   await countIfDue(season, +now).catch((e) => console.error("donations:", e.message));
-  // Look for wars twice an hour, and again right before a "hours left" alert so its attack count is current.
-  const soon = await db(`notify_queue?sent_at=is.null&kind=${inList(["war_12h", "war_3h"])}&due_at=lte.${iso}&expires_at=gt.${iso}&select=id&limit=1`);
+  // Look for wars twice an hour, and again right before a war alert, so its line-up and attack count are current.
+  const soon = await db(`notify_queue?sent_at=is.null&kind=${inList(["war_start", "war_12h", "war_3h"])}&due_at=lte.${iso}&expires_at=gt.${iso}&select=id&limit=1`);
   const halfHour = now.getUTCMinutes() % 30 < 2;
-  if (halfHour || soon.length) await scanWars().catch((e) => console.error("war scan:", e.message));
+  if (halfHour || soon.length) {
+    const cwl = season ? await refreshWars(season, { now: +now }).catch((e) => { console.error("cwl wars:", e.message); return []; }) : [];
+    await scanWars({ cwl }).catch((e) => console.error("war scan:", e.message));
+  }
   if (halfHour) await queueReminders().catch((e) => console.error("reminders:", e.message));
   await queueStaffAlerts().catch((e) => console.error("staff alerts:", e.message));
   if (halfHour) await queueJoinReminders(await currentSeason()).catch((e) => console.error("cwl join reminders:", e.message));
@@ -226,7 +229,10 @@ module.exports = async (req, res) => {
         }
         await upsert("notify_settings", next);
         let privateLogs = [];
-        if (next.war && !now.war) privateLogs = (await scanWars({ onlyUser: user.id })).privateLogs;
+        if (next.war && !now.war) {
+          const season = await currentSeason().catch(() => null), cwl = season ? await currentWars(season).catch(() => []) : [];
+          privateLogs = (await scanWars({ onlyUser: user.id, cwl })).privateLogs;
+        }
         if ((next.raid && !now.raid) || (next.games && !now.games)) await queueReminders({ onlyUser: user.id });
         return done({ privateLogs });
       }

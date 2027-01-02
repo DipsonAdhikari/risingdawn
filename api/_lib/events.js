@@ -2,6 +2,8 @@
 const { coc, enc } = require("./coc");
 const { db } = require("./db");
 const { linksFor } = require("./links");
+const { currentSeason } = require("./season");
+const { currentWars, inSeason } = require("./cwl-wars");
 const { warsOf, cocTime, pool, plural } = require("./wars");
 
 const HOUR = 3600 * 1000, DAY = 24 * HOUR;
@@ -129,14 +131,47 @@ async function warProgress(player, now = Date.now()) {
   return mine[0] || { none: true, clanAtWar: wars.length > 0 };
 }
 
+// ---------- Our own CWL ----------
+// From the saved CWL wars, so it also works while the player is back in an FWA clan.
+const endOf = (r) => Date.parse(r.war.end), startOf = (r) => Date.parse(r.war.start);
+const liveWars = (rows, now) => rows.filter((r) => endOf(r) > now).sort((a, b) => startOf(a) - startOf(b));
+
+// One account: today's war, or the one being prepared. placed = the clan they signed up for. null = not in our CWL.
+function cwlProgress(tag, placed, season, rows, now = Date.now()) {
+  const playing = (r) => r.war.players.find((p) => p.tag === tag);
+  const mine = rows.filter(playing).sort((a, b) => a.day - b.day);
+  const clanTag = mine.length ? mine[mine.length - 1].clan_tag : placed;
+  const all = rows.filter((r) => r.clan_tag === clanTag);
+  if (!all.length) return null;
+  const clan = season.clans.find((c) => c.tag === clanTag)?.name || all[0].war.us.name;
+  const [today, next] = liveWars(all, now);
+  if (!today) return { clan, over: true, used: mine.filter((r) => playing(r).attack).length, limit: mine.length };
+  const me = playing(today);
+  return { clan, clanTag, day: today.day, enemy: today.war.them.name, start: startOf(today), end: endOf(today), plays: !!me, used: me && me.attack ? 1 : 0, limit: 1,
+    next: next && playing(next) ? { day: next.day, start: startOf(next) } : null };
+}
+
+// The CWL card: the day being fought or prepared, in the member's own CWL clans if they have any.
+function cwlEvent(rows, clanTags, now = Date.now()) {
+  const w = cwlWindow(now);
+  if (!rows.length) return w;
+  const own = rows.filter((r) => clanTags.includes(r.clan_tag)), list = own.length ? own : rows, [r] = liveWars(list, now);
+  if (r) return { ...w, war: { day: r.day, rounds: r.rounds, start: startOf(r), end: endOf(r) } };
+  return Math.max(...list.map((x) => x.day)) >= list[0].rounds ? { ...cwlWindow(w.end), over: true } : w;
+}
+
 // ---------- The "This week" part of the Tracker page ----------
 async function thisWeek(discordId, now = Date.now(), linkOpts = {}) {
-  const raid = raidWindow(now), games = gamesWindow(now), cwl = cwlWindow(now);
+  const raid = raidWindow(now), games = gamesWindow(now);
   const links = await linksFor(discordId, linkOpts);
   const base = await startingPoints(links.map((l) => l.player_tag), now);
+  const season = await currentSeason().catch(() => null);
+  const rows = season && inSeason(season, now) ? await currentWars(season, now).catch(() => []) : [];
+  const signed = rows.length && links.length ? await db(`registrations?player_tag=${listOf(links.map((l) => l.player_tag))}&select=player_tag,assigned_clan`).catch(() => []) : [];
+  const placed = new Map(signed.map((r) => [r.player_tag, r.assigned_clan]));
   const accounts = new Array(links.length);
   await pool(links.entries(), 5, async ([i, l]) => {
-    const a = { tag: l.player_tag, name: l.name || l.player_tag, clan: null };
+    const a = { tag: l.player_tag, name: l.name || l.player_tag, clan: null, cwl: cwlProgress(l.player_tag, placed.get(l.player_tag), season, rows, now) };
     accounts[i] = a;
     // One part failing (say, the game is in maintenance) must not hide the others.
     const part = (p) => Promise.resolve(p).catch((e) => { console.error("this week:", e.message); return { failed: true }; });
@@ -144,8 +179,10 @@ async function thisWeek(discordId, now = Date.now(), linkOpts = {}) {
     if (!player) { a.failed = true; return; }
     a.name = player.name; a.clan = player.clan?.name || null;
     const [w, r] = await Promise.all([part(warProgress(player, now)), now >= raid.start ? part(raidProgress(player, now)) : null]);
-    a.war = w; a.raid = r; a.games = gamesProgress(player, base.get(l.player_tag), now);
+    a.war = a.cwl && w && w.cwl ? { none: true } : w; // CWL has its own column
+    a.raid = r; a.games = gamesProgress(player, base.get(l.player_tag), now);
   });
+  const cwl = cwlEvent(rows, accounts.filter((a) => a.cwl && a.cwl.clanTag).map((a) => a.cwl.clanTag), now);
   return { now, events: { raid, games, cwl }, accounts };
 }
 
@@ -195,4 +232,4 @@ async function reminderBody(kind, discordId, now = Date.now()) {
   return lines.join("\n");
 }
 
-module.exports = { raidWindow, gamesWindow, cwlWindow, thisWeek, queueReminders, reminderBody, saveStartingPoints, settingFor, isReminder, memory };
+module.exports = { cwlProgress, cwlEvent, raidWindow, gamesWindow, cwlWindow, thisWeek, queueReminders, reminderBody, saveStartingPoints, settingFor, isReminder, memory };

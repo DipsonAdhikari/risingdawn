@@ -99,8 +99,24 @@ function alertsFor(war, clanTag, ownersByTag, now) {
   return rows;
 }
 
-// Checks every opted-in member (or only `onlyUser`). Safe to run as often as you like: each alert has a fixed ID.
-async function scanWars({ onlyUser, now = Date.now() } = {}) {
+// A saved CWL war (a cwl_wars row, see cwl-wars.js) in the shape the Clash API uses.
+const savedWar = ({ war_tag, war }) => ({
+  warTag: war_tag, attacksPerMember: 1, startTime: war.start.replace(/[-:]/g, ""), endTime: war.end.replace(/[-:]/g, ""),
+  clan: { tag: war.us.tag, name: war.us.name, members: war.players.map((p) => ({ tag: p.tag, name: p.name, attacks: p.attack ? [p.attack] : [] })) },
+  opponent: { tag: war.them.tag, name: war.them.name },
+});
+
+// Line-ups change while a war is being prepared. Takes back waiting alerts of players who are no longer in the war.
+async function dropOld(rows, warIds, onlyUser) {
+  const waiting = await db(`notify_queue?kind=in.(war_start,war_12h,war_3h)&sent_at=is.null&expires_at=gt.${enc(new Date().toISOString())}${onlyUser ? `&discord_id=eq.${enc(onlyUser)}` : ""}&select=id`);
+  const old = waiting.map((r) => r.id).filter((id) => warIds.has(id.split("|")[2]) && !rows.has(id));
+  for (let i = 0; i < old.length; i += 50) await db(`notify_queue?sent_at=is.null&id=in.(${enc(old.slice(i, i + 50).map((id) => `"${id}"`).join(","))})`, { method: "DELETE" });
+}
+
+// Checks every opted-in member (or only `onlyUser`). `cwl`: the season's saved CWL wars. Those count whichever clan the
+// player is in right now, because after the spin players go back to their FWA clan and only visit to attack.
+// Safe to run as often as you like: each alert has a fixed ID.
+async function scanWars({ onlyUser, cwl = [], now = Date.now() } = {}) {
   const users = onlyUser ? [onlyUser] : (await db("notify_settings?war=is.true&select=discord_id")).map((u) => u.discord_id);
   const owners = new Map(); // player tag -> Discord IDs
   await pool(users, 8, async (id) => {
@@ -113,14 +129,22 @@ async function scanWars({ onlyUser, now = Date.now() } = {}) {
     if (p && p.clan) clans.set(p.clan.tag, p.clan.name);
   });
 
-  const rows = new Map(), privateLogs = [];
+  const rows = new Map(), privateLogs = [], warIds = new Set();
+  const add = (w, clanTag) => {
+    if (w.warTag) warIds.add(w.warTag.replace(/#/g, ""));
+    for (const r of alertsFor(w, clanTag, owners, now)) rows.set(r.id, r);
+  };
+  const live = cwl.filter((r) => Date.parse(r.war.end) > now), inCwl = new Set(live.map((r) => r.clan_tag));
+  for (const r of live) add(savedWar(r), r.war.us.tag);
   await pool(clans.keys(), 5, async (clanTag) => {
+    if (inCwl.has(clanTag)) return;
     const { wars, isPrivate } = await warsOf(clanTag);
     if (isPrivate) privateLogs.push(clans.get(clanTag));
-    for (const w of wars) for (const r of alertsFor(w, clanTag, owners, now)) rows.set(r.id, r);
+    for (const w of wars) add(w, clanTag);
   });
   // Upsert without touching sent_at, so times and attack counts stay fresh but nothing is sent twice.
   if (rows.size) await db("notify_queue", { method: "POST", body: [...rows.values()], prefer: "resolution=merge-duplicates,return=minimal" });
+  if (warIds.size) await dropOld(rows, warIds, onlyUser).catch((e) => console.error("old war alerts:", e.message));
   return { alerts: rows.size, privateLogs };
 }
 
