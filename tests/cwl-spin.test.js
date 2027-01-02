@@ -129,6 +129,13 @@ test("a group that is being fought counts, even if the game labels it with anoth
   assert.equal(spin[B].game, "no group");
 });
 
+test("the game may write the season as a full date, also after the last war", () => {
+  const { isThisCwl } = require("../api/_lib/wars");
+  assert.equal(isThisCwl({ season: "2027-01-02", state: "ended" }, "2027-01"), true);
+  assert.equal(isThisCwl({ season: "2026-12-02", state: "ended" }, "2027-01"), false);
+  assert.equal(isThisCwl(null, "2027-01"), false);
+});
+
 test("a private war log is reported, not treated as matched", async () => {
   GROUPS[A] = Object.assign(new Error("Clash API 403"), { status: 403 });
   const spin = await checkSpin(season(), { now: SPIN });

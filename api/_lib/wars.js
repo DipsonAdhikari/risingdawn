@@ -20,9 +20,10 @@ function cocTime(s) {
   return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : NaN;
 }
 
-// Is this CWL group the one of this month (id, "2027-01")? Last month's group stays in the game, as "ended", until
+// Is this CWL group the one of this month (id, "2027-01")? The game writes its season as "2027-01" or as a full date, "2027-01-02".
+// Last month's group stays in the game, as "ended", until
 // the clan spins again. A group that is still being fought is always the current one, whatever month the game put on it.
-const isThisCwl = (group, id) => !!group && (group.season === id || group.state === "preparation" || group.state === "inWar");
+const isThisCwl = (group, id) => !!group && (String(group.season || "").slice(0, 7) === id || group.state === "preparation" || group.state === "inWar");
 // What the game answered, in a few words, to find out why a clan isn't matched: "2026-12 ended", "no group".
 const groupNote = (group) => (group ? `${group.season || "no season"} ${group.state || "no state"}` : "no group");
 

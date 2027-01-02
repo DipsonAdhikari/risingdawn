@@ -65,6 +65,7 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 - `/api/auth/discord`: Discord OAuth sign-in using a state check, PKCE, and a signed HttpOnly session cookie
 - `/api/clans`: for each clan, reads live data from the Clash API and joins it with your assigned players ("Joined" = player is actually in the clan)
 - `/api/staff`: staff login (password or Discord) and the staff tools; see below
+- `/rotations` (`public/rotations.html`): view-only rotation sheet for players, one tab per clan. Filled once staff confirm the spin
 - `public/rotation.js`: makes rotations and reads/writes Excel and CSV files in the browser
 - Responses are cached ~60s to stay inside Clash API limits
 
