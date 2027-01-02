@@ -882,7 +882,8 @@ Reminders: turn on War alerts on the My Village page to hear when each war start
 Confused? Ask us in Discord.`;
 
 // Clans that can't fill their war yet. Shown once sign-ups are over, or a day before the spin, until staff confirm the spin.
-const noRotation = r => r.players.length <= r.size && r.players.every(p => p.days.every(Boolean));
+// No more players than the war needs: nobody has to sit out, so there is no rotation.
+const noRotation = r => r.players.length <= r.size;
 function renderShort(){
   const s = SEASON, box = $("shortBox"), now = Date.now();
   const show = s && !s.spun_at && now < Date.parse(s.id + "-12") && (s.closed_at || new Date(s.signups_close_at) <= now || new Date(s.spin_at) - now < 864e5);
@@ -910,7 +911,7 @@ function renderLive(){
   $("seaSpin").hidden = !(over || full);
   const version = s.id + s.message;
   if($("seaMsg").dataset.version !== version){ $("seaMsg").value = s.message || defaultMessage(s.id); $("seaMsg").dataset.version = version; }
-  const missing = s.clans.filter(c => inClan(c.tag).length > c.size && (!ROT[c.tag] || rotDirty.has(c.tag))).length;
+  const missing = s.clans.filter(c => rotBase(c).length > c.size && (!ROT[c.tag] || rotDirty.has(c.tag))).length;
   $("seaSpinActs").innerHTML = (s.spun_at
     ? `<button class="btn primary" data-sea='{"message":1}'>Save message</button><button class="btn" data-sea='{"spun":false}'>Undo: clans haven't spun</button>`
     : `<button class="btn primary" data-sea='{"spun":true,"message":1}'>Confirm: all clans have spun</button>`)
@@ -1079,7 +1080,12 @@ function spinSplit(tag){
     extra: e.roster.filter(m => !signed.has(m.tag)),
   };
 }
-const rotBase = c => { const s = spinSplit(c.tag); return s ? s.madeIt : inClan(c.tag); };
+// Who counts for a rotation: signed up AND joined. Once matched, that is the CWL roster. Before the spin, who is in the
+// clan now. After the spin but not matched here yet, players have gone home already, so everyone placed.
+const rotBase = c => {
+  const s = spinSplit(c.tag), list = inClan(c.tag); if(s) return s.madeIt;
+  return SEASON && Date.now() < Date.parse(SEASON.spin_at) && Object.keys(LIVE).length ? list.filter(r => joined(r)) : list;
+};
 const when = iso => new Date(iso).toLocaleString([], {month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"});
 function renderSpin(){
   const s = SEASON, box = $("spinBox");
@@ -1091,7 +1097,7 @@ function renderSpin(){
     <p class="muted" style="font-size:13px;margin:0;line-height:1.5">${checked ? `Last checked ${esc(when(checked))}. ` : ""}From a day before to a day after the spin date (${esc(when(s.spin_at))}) the site checks every 2 minutes. When a clan matches, its CWL roster is saved straight away, so players leaving afterwards don't matter, and its rotation is made from the signed-up players who made it in.</p>
     <div class="spin-grid">${s.clans.map(c => {
       const e = (s.spin || {})[c.tag] || {}, sp = spinSplit(c.tag);
-      const state = sp ? '<span class="tag j">✓ Matched</span>' : e.error === "private" ? '<span class="tag p">War log private</span>' : e.error ? '<span class="tag p">Clash API error</span>' : e.checkedAt ? '<span class="tag">Not matched yet</span>' : '<span class="tag">Waiting</span>';
+      const state = sp ? '<span class="tag j">✓ Matched</span>' : e.error === "private" ? '<span class="tag p">War log private</span>' : e.error ? '<span class="tag p">Clash API error</span>' : e.checkedAt ? `<span class="tag" title="The game says: ${esc(e.game || "")}">Not matched yet</span>` : '<span class="tag">Waiting</span>';
       const league = e.league ? (e.leagueBefore && e.leagueBefore !== e.league ? `${esc(e.leagueBefore)} → <b>${esc(e.league)}</b>` : esc(e.league)) : esc(leagueOf(c.tag));
       const list = (title, rows, line) => rows.length ? `<details><summary>${title} (${rows.length})</summary><ul>${rows.map(line).join("")}</ul></details>` : "";
       return `<div class="group ${sp ? "in" : ""}"><div class="cl">${BADGE[c.tag] ? `<img src="${esc(BADGE[c.tag])}" alt="">` : ""}<div><b>${esc(c.name)}</b><span class="lg ${!league || league === "Unranked" ? "none" : ""}">${league || "League not known yet"}</span></div>${state}</div>
@@ -1113,9 +1119,9 @@ $("spinBox").addEventListener("click", async e => {
 /* ================= ROTATIONS ================= */
 let ROT = {}, rotClan = ""; const rotDirty = new Set();
 function rotProblems(c, r){
+  if(noRotation(r)) return rotBase(c).length > r.size ? [`${c.name} now has ${rotBase(c).length} players, so it needs a rotation. Press "Make for this clan".`] : [];
   const out = [], bad = Rotation.perDay(r.players).map((n, i) => n === r.size ? "" : `Day ${i + 1} (${n})`).filter(Boolean);
-  if(r.players.length < r.size) out.push(`Only ${r.players.length} players for ${r.size}-player wars.`);
-  else if(bad.length) out.push(`These days don't have exactly ${r.size} players IN: ${bad.join(", ")}.`);
+  if(bad.length) out.push(`These days don't have exactly ${r.size} players IN: ${bad.join(", ")}.`);
   const now = new Set(rotBase(c).map(x => x.player_tag)), then = new Set(r.players.map(p => p.tag));
   const added = [...now].filter(t => !then.has(t)).length, gone = [...then].filter(t => !now.has(t)).length;
   if(added || gone) out.push(`The clan's player list is different: ${[added && `${added} not in this rotation`, gone && `${gone} ${spinOf(c.tag) ? "didn't make it into the CWL roster" : "not placed in this clan"}`].filter(Boolean).join(", ")}. Press "Make for this clan" to start again.`);
@@ -1123,15 +1129,17 @@ function rotProblems(c, r){
 }
 function renderRot(){
   if(!CLANS.some(c => c.tag === rotClan)) rotClan = (CLANS.find(c => ROT[c.tag]) || CLANS[0] || {}).tag;
-  $("rotPills").innerHTML = CLANS.map(c => `<button data-rc="${esc(c.tag)}" class="${c.tag === rotClan ? "on" : ""}">${ROT[c.tag] ? (rotProblems(c, ROT[c.tag]).length ? "⚠ " : "✓ ") : ""}${esc(c.name)}</button>`).join("");
+  $("rotPills").innerHTML = CLANS.map(c => `<button data-rc="${esc(c.tag)}" class="${c.tag === rotClan ? "on" : ""}">${ROT[c.tag] ? (rotProblems(c, ROT[c.tag]).length ? "⚠ " : noRotation(ROT[c.tag]) ? "– " : "✓ ") : ""}${esc(c.name)}</button>`).join("");
   const c = CLANS.find(x => x.tag === rotClan), r = ROT[rotClan];
-  $("rotSave").disabled = !rotDirty.size || !SEASON; $("rotDl").disabled = !Object.keys(ROT).length;
+  $("rotSave").disabled = !rotDirty.size || !SEASON; $("rotDl").disabled = !Object.values(ROT).some(x => !noRotation(x));
   $("rotDirty").textContent = !SEASON ? "Publish a season first." : rotDirty.size ? `Not saved yet: ${[...rotDirty].map(clanName).join(", ")}` : "";
   if(!c) return $("rotOut").innerHTML = "";
   const again = `<button class="btn sm" data-remake>Make for this clan</button>`;
   const base = spinOf(c.tag) ? `<p class="muted" style="font-size:13px">${esc(c.name)} has matched: only the ${rotBase(c).length} signed-up players who made it into its CWL roster are used.</p>` : "";
+  const none = (n, size) => `<p style="font-size:14px"><b>${esc(c.name)} doesn't need a rotation.</b> It has ${n} signed-up player${n === 1 ? "" : "s"} for ${size}-player wars, so they all play all 7 days.${n < size ? ` The other ${size - n} spot${size - n === 1 ? "" : "s"} can go to players in the clan who didn't sign up.` : ""}</p>`;
+  if(!r && rotBase(c).length && rotBase(c).length <= c.size) return $("rotOut").innerHTML = base + none(rotBase(c).length, c.size);
   if(!r) return $("rotOut").innerHTML = base + `<p class="muted" style="font-size:14px">No rotation for ${esc(c.name)} yet (${rotBase(c).length} players).</p>${again}`;
-  if(noRotation(r)) return $("rotOut").innerHTML = base + rotProblems(c, r).map(p => `<p class="warn">${esc(p)}</p>`).join("") + `<p style="font-size:14px"><b>No rotation for ${esc(c.name)}.</b> It has ${r.players.length} players for ${r.size}-player wars, so everyone plays all 7 days.</p>${again}`;
+  if(noRotation(r)) return $("rotOut").innerHTML = base + rotProblems(c, r).map(p => `<p class="warn">${esc(p)}</p>`).join("") + (rotBase(c).length > r.size ? again : none(r.players.length, r.size));
   const per = Rotation.perDay(r.players);
   $("rotOut").innerHTML = base + rotProblems(c, r).map(p => `<p class="warn">${esc(p)}</p>`).join("") + `<div class="tbl"><table class="rot"><thead><tr><th>${esc(c.name)} · ${r.size}v${r.size}</th><th>Wars</th>${per.map((_, d) => `<th>Day ${d + 1}</th>`).join("")}<th></th></tr></thead>
     <tbody>${r.players.map((p, i) => `<tr><td><b><span class="muted" style="display:inline-block;width:27px;font-weight:400">${i + 1}.</span>${esc(p.name)}</b><small style="padding-left:27px">${esc(p.tag)}</small></td><td>${Rotation.wars(p)}</td>${p.days.map((d, k) => `<td><button data-day="${i},${k}" class="${d ? "" : "out"}" aria-label="${esc(p.name)} day ${k + 1}: ${d ? "IN" : "OUT"}">${d ? "IN" : "OUT"}</button></td>`).join("")}<td><button class="x" data-drop="${i}" aria-label="Remove ${esc(p.name)}" title="Remove from rotation">✕</button></td></tr>`).join("")}</tbody>
@@ -1190,7 +1198,7 @@ async function rotSave(){
   renderRot();
 }
 function rotDownload(){
-  const id = SEASON ? SEASON.id : "", list = CLANS.filter(c => ROT[c.tag]).map(c => ({clan:c, players:ROT[c.tag].players}));
+  const id = SEASON ? SEASON.id : "", list = CLANS.filter(c => ROT[c.tag] && !noRotation(ROT[c.tag])).map(c => ({clan:c, players:ROT[c.tag].players}));
   const a = document.createElement("a"); a.href = URL.createObjectURL(Rotation.writeXlsx(id, list)); a.download = `cwl-rotations${id && "-" + id}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 window.addEventListener("beforeunload", e => { if(rotDirty.size || famDirty || evDirty) e.preventDefault(); });

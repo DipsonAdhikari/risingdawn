@@ -210,6 +210,7 @@ function readRotations(list, season) {
       return { tag, name: String(p.name || tag).slice(0, 40), days: p.days.map(Boolean) };
     });
     if (new Set(players.map((p) => p.tag)).size !== players.length) throw new BadInput(`${clan.name}: a player is listed twice.`);
+    if (players.length <= r.size) for (const p of players) p.days = Array(7).fill(true); // no extra players: no rotation, everyone plays
     return { id: `${season.id}|${clan.tag}`, season: season.id, clan_tag: clan.tag, size: r.size, players, updated_at: new Date().toISOString() };
   });
 }

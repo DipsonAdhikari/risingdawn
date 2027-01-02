@@ -57,8 +57,8 @@ const SPIN = Date.parse("2027-01-02T08:00:00Z");
 const A = "#2YUYLJCGV", B = "#LQQ99UV8";
 const season = () => DATA.cwl_seasons[0];
 const member = (tag, name, th) => ({ tag, name, townHallLevel: th });
-const group = (clanTag, members, seasonId = "2027-01") => ({
-  state: "preparation", season: seasonId,
+const group = (clanTag, members, seasonId = "2027-01", state = "preparation") => ({
+  state, season: seasonId,
   clans: [{ tag: clanTag, name: "Us", members }, { tag: "#OTHER", name: "Them", members: [] }],
 });
 
@@ -82,7 +82,7 @@ test("outside the spin window nothing is checked", async () => {
 });
 
 test("not matched yet, or only last month's group: waiting, no rotation", async () => {
-  GROUPS[B] = group(B, [member("#P4", "In B", 15)], "2026-12");
+  GROUPS[B] = group(B, [member("#P4", "In B", 15)], "2026-12", "ended");
   const spin = await checkSpin(season(), { now: SPIN - 3600000 });
   assert.equal(spin[A].state, "waiting");
   assert.equal(spin[B].state, "waiting", "December's group doesn't count for January");
@@ -106,7 +106,8 @@ test("matched: roster saved, rotation only from signed-up players on it, staff t
   const alerts = DATA.notify_queue.filter((q) => q.kind === "staff");
   assert.equal(alerts.length, 1);
   assert.match(alerts[0].title, /Top matched/);
-  assert.match(alerts[0].body, /2 signed-up players made it in/);
+  assert.match(alerts[0].body, /2 signed-up players made it in\. No rotation needed: they all play every day, and 13 more spots are free/);
+  assert.ok(rot.players.every((p) => p.days.every(Boolean)), "2 players for a 15-player war: nobody sits out");
   assert.match(alerts[0].body, /Missed the spin: Left early/);
 
   // Later: players leave (the group now lists fewer) and the clan gets ranked.
@@ -119,6 +120,13 @@ test("matched: roster saved, rotation only from signed-up players on it, staff t
   assert.equal(again[A].league, "Champion League II");
   assert.equal(DATA.notify_queue.filter((q) => q.kind === "staff").length, 1, "no second alert");
   assert.equal(DATA.cwl_rotations.find((r) => r.clan_tag === A).players[0].days[0], false, "rotation not remade");
+});
+
+test("a group that is being fought counts, even if the game labels it with another month", async () => {
+  GROUPS[A] = group(A, [member("#P1", "Strong", 17)], "2026-12", "inWar");
+  const spin = await checkSpin(season(), { now: SPIN + 60000 });
+  assert.equal(spin[A].state, "matched");
+  assert.equal(spin[B].game, "no group");
 });
 
 test("a private war log is reported, not treated as matched", async () => {
@@ -143,4 +151,21 @@ test("someone who went to another CWL clan shows up as missed, with where they w
   const p3 = split.missed.find((r) => r.player_tag === "#P3");
   assert.equal(p3.inClan, B);
   assert.equal(splitPlayers(B, regs, {}), null, "not matched: nothing to split");
+});
+
+test("only players who signed up and joined count for a rotation", async () => {
+  // 15v15: 16 signed up, 15 of them joined, plus 3 who joined without signing up -> nobody sits out.
+  DATA.registrations.length = 0;
+  for (let i = 0; i < 16; i++) DATA.registrations.push({ player_tag: `#S${i}`, name: `s${i}`, town_hall: 17, weight: 180000 - i, assigned_clan: A });
+  const roster = (n) => [...Array.from({ length: n }, (_, i) => member(`#S${i}`, `s${i}`, 17)), ...["#X1", "#X2", "#X3"].map((t) => member(t, t, 17))];
+  GROUPS[A] = group(A, roster(15));
+  await checkSpin(season(), { now: SPIN + 60000 });
+  const rot = () => DATA.cwl_rotations.find((r) => r.clan_tag === A).players;
+  assert.equal(rot().length, 15);
+  assert.ok(rot().every((p) => p.days.every(Boolean)), "no rotation");
+  // All 16 joined -> one sits out each day, still without the 3 others.
+  DATA.cwl_seasons[0].spin = {}; GROUPS[A] = group(A, roster(16));
+  await checkSpin(season(), { now: SPIN + 120000 });
+  assert.equal(rot().length, 16);
+  for (let d = 0; d < 7; d++) assert.equal(rot().filter((p) => p.days[d]).length, 15);
 });

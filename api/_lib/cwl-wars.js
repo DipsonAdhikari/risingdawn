@@ -4,7 +4,7 @@
 // Clash API drops them when the next CWL starts. If the timer hasn't run lately, /api/cwl reads them itself.
 const { db } = require("./db");
 const { coc, enc } = require("./coc");
-const { pool, cocTime } = require("./wars");
+const { pool, cocTime, isThisCwl } = require("./wars");
 
 const MINUTE = 60 * 1000, STALE = 12 * MINUTE;
 const round1 = (n) => Math.round((Number(n) || 0) * 10) / 10;
@@ -60,7 +60,7 @@ async function readClanWars(season, clan, saved) {
   if (isDone(saved)) return [];
   const group = await coc(`/clans/${enc(clan.tag)}/currentwar/leaguegroup`).catch(() => null);
   // Last month's group can still be there, so it must be this season's.
-  if (!group || group.season !== season.id || !Array.isArray(group.rounds)) return [];
+  if (!isThisCwl(group, season.id) || !Array.isArray(group.rounds)) return [];
   const byDay = new Map(saved.map((r) => [r.day, r])), out = [];
   for (const [i, round] of group.rounds.entries()) {
     const day = i + 1, old = byDay.get(day), tags = (round.warTags || []).filter((t) => t && t !== "#0");

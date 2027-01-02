@@ -1,5 +1,6 @@
 const { coc, enc } = require("./_lib/coc");
 const { db } = require("./_lib/db");
+const { isThisCwl, groupNote } = require("./_lib/wars");
 const { currentWars, warsOverview } = require("./_lib/cwl-wars");
 const { DEFAULT_CLANS, currentSeason } = require("./_lib/season");
 
@@ -15,13 +16,14 @@ module.exports = async (req, res) => {
 
     const clans = await Promise.all(
       CLANS.map(async (c) => {
+        let failed = null;
         const [info, latest] = await Promise.all([
           coc(`/clans/${enc(c.tag)}`),
-          coc(`/clans/${enc(c.tag)}/currentwar/leaguegroup`).catch(() => null),
+          coc(`/clans/${enc(c.tag)}/currentwar/leaguegroup`).catch((e) => { failed = `HTTP ${e.status || "error"}`; return null; }),
         ]);
 
         // Last month's group stays in the game until the clan spins again: that isn't "in CWL".
-        const group = latest && latest.season === month ? latest : null;
+        const group = isThisCwl(latest, month) ? latest : null;
         const memberList = (info && info.memberList) || [];
         const inClan = new Set(memberList.map((m) => m.tag));
 
@@ -83,6 +85,7 @@ module.exports = async (req, res) => {
           tag: c.tag,
           badge: info && info.badgeUrls ? info.badgeUrls.medium : null,
           league: leagues.get(c.tag)?.league || (info && info.warLeague ? info.warLeague.name : null),
+          cwlGroup: failed || groupNote(latest), // what the game says, to check problems
           expected: leagues.get(c.tag)?.expected || null, // only counts while the league is "Unranked"
           membersInClan: info ? info.members : 0,
           inCwl: !!group,

@@ -11,7 +11,7 @@
 const { db } = require("./db");
 const { coc, enc } = require("./coc");
 const { tellStaff } = require("./cwl-people");
-const { pool } = require("./wars");
+const { pool, isThisCwl, groupNote } = require("./wars");
 const Rotation = require("../../public/rotation.js");
 
 const DAY = 24 * 3600 * 1000;
@@ -52,14 +52,16 @@ async function readClan(season, clan, old) {
   try {
     group = await coc(`/clans/${enc(clan.tag)}/currentwar/leaguegroup`);
     entry.state = "waiting"; // not matched yet (the Clash API doesn't say when a clan is searching)
+    entry.game = groupNote(group);
     delete entry.error;
   } catch (e) {
     entry.state = "error";
     entry.error = e.status === 403 ? "private" : "clash";
+    entry.game = `HTTP ${e.status || "error"}`;
     return entry;
   }
   // Last month's group can still be there, so it must be this season's.
-  const mine = group && group.season === season.id && (group.clans || []).find((c) => c.tag === clan.tag);
+  const mine = isThisCwl(group, season.id) && (group.clans || []).find((c) => c.tag === clan.tag);
   if (!mine) return entry;
   entry.state = "matched";
   entry.matchedAt = now;
@@ -83,6 +85,7 @@ async function checkSpin(season, { force = false, now = Date.now() } = {}) {
     const regs = await db("registrations?assigned_clan=not.is.null&select=player_tag,name,town_hall,weight,assigned_clan");
     for (const clan of fresh) {
       const { madeIt, missed } = splitPlayers(clan.tag, regs, spin);
+      // With no more players than the war needs there is no rotation; saving everyone as IN tells the pages so.
       if (madeIt.length) {
         const players = Rotation.make(madeIt.map((r) => ({ tag: r.player_tag, name: r.name })), clan.size);
         await db("cwl_rotations", { method: "POST", prefer: "resolution=merge-duplicates,return=minimal", body: {
@@ -91,7 +94,8 @@ async function checkSpin(season, { force = false, now = Date.now() } = {}) {
       }
       const names = missed.slice(0, 5).map((r) => r.name).join(", ") + (missed.length > 5 ? ` and ${missed.length - 5} more` : "");
       await tellStaff(`spin|${season.id}|${clan.tag}`, `⚔️ ${clan.name} matched in CWL`,
-        `${madeIt.length} signed-up player${madeIt.length === 1 ? "" : "s"} made it in${madeIt.length ? " and their rotation is ready to check" : ""}.`
+        `${madeIt.length} signed-up player${madeIt.length === 1 ? "" : "s"} made it in${madeIt.length > clan.size ? " and their rotation is ready to check" : ""}.`
+        + (madeIt.length && madeIt.length <= clan.size ? ` No rotation needed: they all play every day${madeIt.length < clan.size ? `, and ${clan.size - madeIt.length} more spot${clan.size - madeIt.length === 1 ? " is" : "s are"} free` : ""}.` : "")
         + (missed.length ? ` Missed the spin: ${names}.` : " Nobody missed the spin.")).catch((e) => console.error("spin alert:", e.message));
     }
   }

@@ -124,7 +124,9 @@ const Rotation = (() => {
   const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', NS = "http://schemas.openxmlformats.org/", MAIN = `xmlns="${NS}spreadsheetml/2006/main"`;
 
   // rotations: [{clan:{name,tag}, players}]
+  // The sheets are read-only: changes belong in the staff panel. The password is random, so nobody has it.
   function writeXlsx(season, rotations) {
+    const lock = (0xc000 + Math.floor(Math.random() * 0x3fff)).toString(16).toUpperCase();
     const used = new Set();
     const tabs = rotations.map(r => {
       const base = r.clan.name.replace(/[\[\]:*?/\\]/g, "").slice(0, 25) || r.clan.tag.slice(1); let name = base;
@@ -133,7 +135,7 @@ const Rotation = (() => {
       const cell = v => typeof v === "number" ? `<c><v>${v}</v></c>` : `<c t="inlineStr"${v === "OUT" ? ' s="1"' : v === "IN" ? ' s="2"' : ""}><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
       const rows = [[`Season: ${season}`], [`Clan: ${r.clan.name}`], [`Clan Tag: ${r.clan.tag}`], [], ["No.","Member","Player Tag","Total Wars",...[1,2,3,4,5,6,7].map(d => "Day " + d)],
         ...r.players.map((p, i) => [i + 1, p.name, p.tag, wars(p), ...p.days.map(d => d ? "IN" : "OUT")])];
-      return {name, xml:`${HEAD}<worksheet ${MAIN}><cols><col min="1" max="1" width="5" customWidth="1"/><col min="2" max="2" width="24" customWidth="1"/><col min="3" max="3" width="14" customWidth="1"/><col min="4" max="4" width="11" customWidth="1"/></cols><sheetData>${rows.map(x => `<row>${x.map(cell).join("")}</row>`).join("")}</sheetData></worksheet>`};
+      return {name, xml:`${HEAD}<worksheet ${MAIN}><cols><col min="1" max="1" width="5" customWidth="1"/><col min="2" max="2" width="24" customWidth="1"/><col min="3" max="3" width="14" customWidth="1"/><col min="4" max="4" width="11" customWidth="1"/></cols><sheetData>${rows.map(x => `<row>${x.map(cell).join("")}</row>`).join("")}</sheetData><sheetProtection password="${lock}" sheet="1" objects="1" scenarios="1"/></worksheet>`};
     });
     const each = f => tabs.map((t, i) => f(t, i + 1)).join("");
     return zip([
