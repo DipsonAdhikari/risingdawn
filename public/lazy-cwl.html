@@ -499,7 +499,7 @@ async function api(url, opts = {}){
 /* ================= SEASON ================= */
 let SEASON = null;
 // Not ranked yet: the league staff expect, until the game shows the real one.
-const leagueText = c => c.expected && (!c.league || c.league === "Unranked") ? `${c.expected} (expected)` : c.league;
+const leagueText = c => c.label ? c.label : c.expected && (!c.league || c.league === "Unranked") ? `${c.expected} (expected)` : c.league;
 const monthName = id => new Date(id + "-15T12:00").toLocaleString("en-US", {month:"long", year:"numeric"});
 const isOpen = () => !!SEASON && SEASON.state === "open";
 const OVER = "CWL sign-ups are over. See you next month!";
@@ -555,7 +555,7 @@ function renderRotations(){
   const own = list.flatMap(({c, r}) => r.players.filter(p => mine.has(p.tag)).map(p => ({c, p})));
   if(!list.some(x => x.c.tag === ROT_CLAN)) ROT_CLAN = (own[0] || list[0]).c.tag;
   $("rotMine").innerHTML = own.map(({c, p}) => { const off = p.days.map((d, i) => d ? 0 : i + 1).filter(Boolean); return `<li><b>${esc(p.name)}</b> in ${esc(c.name)}: ${off.length ? `day${off.length > 1 ? "s" : ""} off: ${off.map(d => "Day " + d).join(", ")}` : "plays all 7 days"}</li>`; }).join("");
-  $("rotPills").innerHTML = list.map(({c}) => `<button data-rc="${esc(c.tag)}" class="${c.tag === ROT_CLAN ? "on" : ""}">${esc(c.name)}</button>`).join("");
+  $("rotPills").innerHTML = list.map(({c}) => `<button data-rc="${esc(c.tag)}" class="${c.tag === ROT_CLAN ? "on" : ""}">${esc(c.name)}${c.code ? ` · ${esc(c.code)}` : ""}</button>`).join("");
   const {r} = list.find(x => x.c.tag === ROT_CLAN);
   if(r.players.length <= r.size) return $("rotBox").innerHTML = '<p class="empty">This clan has no rotation. Everyone plays all 7 days.</p>';
   $("rotBox").innerHTML = `<table class="rot"><thead><tr><th>Player</th>${[1,2,3,4,5,6,7].map(d => `<th><span class="dl">Day </span>${d}</th>`).join("")}</tr></thead><tbody>${r.players.map((p, i) => `<tr class="${mine.has(p.tag) ? "me" : ""}"><td title="${esc(p.tag)}"><span style="display:inline-block;min-width:1.9em;color:var(--muted)">${i + 1}.</span>${esc(p.name)}</td>${p.days.map(d => `<td class="${d ? "in" : "out"}">${d ? "IN" : "OUT"}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
@@ -734,7 +734,7 @@ function warCard(c){
   return `<article class="wclan${open ? " open" : ""}" id="war-${esc(c.tag.slice(1))}">
     <button class="whead" data-war="${esc(c.tag)}" aria-expanded="${open}" ${c.days.length ? "" : "disabled"}>
       ${info.badge ? `<img src="${esc(info.badge)}" alt="">` : "<span></span>"}
-      <span><b class="nm">${esc(c.name)}</b><small>${c.size}v${c.size}${c.league || c.expected || info.league ? " · " + esc(leagueText({league:c.league || info.league, expected:c.expected})) : ""}${c.lazy === false ? ' · <em class="nonlazy">Non-lazy</em>' : ""}</small></span>
+      <span><b class="nm">${esc(c.name)}</b><small>${c.size}v${c.size}${c.league || c.expected || info.league ? " · " + esc(leagueText({label:c.label || info.label, league:c.league || info.league, expected:c.expected})) : ""}${c.lazy === false ? ' · <em class="nonlazy">Non-lazy</em>' : ""}</small></span>
       <span class="now">${warNow(c)}</span>
       <span class="rec">${c.days.length ? `<b>${c.wins}W ${c.losses}L${c.draws ? ` ${c.draws}D` : ""}</b>${fmt(c.stars)} stars${c.bonuses ? `<span class="bon" title="Bonuses this clan can give out so far"><i> · </i>${c.bonuses} bonus${c.bonuses === 1 ? "" : "es"}</span>` : ""}` : ""}</span>
       <span class="arr" aria-hidden="true">${c.days.length ? "▾" : ""}</span>

@@ -481,7 +481,7 @@ const short = n => n >= 1000 ? (Math.round(n / 100) / 10) + "k" : String(n || 0)
 const thImg = n => n >= 9 && n <= 19 ? `<img src="/img/th/th${n}.png" alt="">` : "";
 const METHOD = {discord:"Discord", discord_bot:"Discord bot", discord_dusk:"Dusk", guest:"Guest", staff:"Staff import", legacy:"Older"};
 
-let STAFF = null, REGS = [], CLANS = [], SEASON = null, DRAFT = null, LIVE = {}, BADGE = {}, LEAGUE = {}, SEL = new Set();
+let STAFF = null, REGS = [], CLANS = [], SEASON = null, DRAFT = null, LIVE = {}, BADGE = {}, LEAGUE = {}, LABEL = {}, SEL = new Set();
 
 function toast(msg, bad){
   const t = $("toast"); t.textContent = msg; t.className = "toast show" + (bad ? " bad" : "");
@@ -540,6 +540,7 @@ async function loadAll(){
   STAFF = d.staff; REGS = d.registrations; CLANS = d.clans; SEASON = d.season; DRAFT = d.draft;
   if(!famDirty){ FAM = d.family || []; renderFam(); }
   if(!evDirty) $("evList").replaceChildren(...(d.events || []).map(evRow));
+  LABEL = d.labels || {};
   if(!rotDirty.size) ROT = Object.fromEntries(d.rotations.map(r => [r.clan_tag, {size:r.size, players:r.players}]));
   $("loginView").hidden = true; $("appView").hidden = false;
   $("whoChip").textContent = `👤 ${STAFF.name}` + (STAFF.via === "discord" ? " · Discord" : "");
@@ -950,10 +951,10 @@ const LEAGUES = ["Legend League", ...["Titan","Champion","Master","Crystal","Gol
 const leagueOf = tag => [((SEASON && SEASON.spin || {})[tag] || {}).league, LEAGUE[tag]].find(l => l && l !== "Unranked") || "";
 function leagueField(c){
   const own = leagueOf(c.tag);
-  return own ? `<input type="hidden" data-k="expect" value=""><small class="lgtag" title="From the game">🏆 ${esc(own)}</small>`
+  return own ? `<input type="hidden" data-k="expect" value="${esc(c.expect || "")}"><small class="lgtag" title="From the game">🏆 ${esc(own)}${c.expect && c.expect !== own ? `<br><span class="muted" style="font-weight:400">Expected ${esc(c.expect)}</span>` : ""}</small>`
     : `<select data-k="expect" aria-label="Expected league" title="Unranked clans only. Used until the game shows the real league" style="width:100%;margin-top:6px"><option value="">Expected league: not set</option>${LEAGUES.map(l => `<option value="${l}" ${c.expect === l ? "selected" : ""}>Expect ${l.replace(" League", "")}</option>`).join("")}</select>`;
 }
-const drawLeague = row => { const tag = field(row, "tag").value, box = row.querySelector("[data-lg]"); if(!!leagueOf(tag) === !!box.querySelector("select")) box.innerHTML = leagueField({tag}); };
+const drawLeague = row => { const tag = field(row, "tag").value, box = row.querySelector("[data-lg]"); if(!!leagueOf(tag) === !!box.querySelector("select")) box.innerHTML = leagueField({tag, expect:seaMode === "live" ? field(row, "expect").value : ""}); };
 function clanRow(c = {}){
   const div = document.createElement("div"); div.className = "crow";
   const th = (v, low) => THS.filter(t => low || t > 1).map(t => `<option value="${t}" ${t === v ? "selected" : ""}>${t === 1 ? "Any" : "TH" + t}</option>`).join("");
@@ -991,7 +992,7 @@ function fillSeason(mode){
   $("seaMonth").value = id; $("seaMonth").disabled = seaMode === "live";
   // Suggested times, based on the December 2026 dates.
   $("seaClose").value = toLocal(s ? s.signups_close_at : id + "-01T19:00Z"); $("seaJoin").value = toLocal(s ? s.join_by : id + "-02T19:00Z"); $("seaSpinAt").value = toLocal(s ? s.spin_at : id + "-02T23:00Z");
-  $("seaClans").innerHTML = ""; (s ? s.clans : CLANS).forEach(c => addClan(c));
+  $("seaClans").innerHTML = ""; (s ? s.clans : CLANS).forEach(c => addClan(seaMode === "next" && leagueOf(c.tag) ? {...c, expect:""} : c)); // a new month: ranked clans start from their own league
   $("seaFreshRow").hidden = $("seaDraft").hidden = seaMode === "live";
   $("seaPublish").textContent = seaMode === "live" ? "Save changes" : "Publish sign-ups";
   $("seaErr").textContent = "";
@@ -1002,7 +1003,7 @@ $("seaClans").addEventListener("click", e => { if(e.target.closest(".del")){ e.t
 $("seaClans").addEventListener("change", async e => {
   if(e.target.dataset.k !== "tag") return;
   const name = e.target.closest(".crow").querySelector(".cname"); name.textContent = "Checking…";
-  try{ const d = await api({action:"clan-lookup", tag:e.target.value}); name.textContent = d.name; e.target.value = d.tag; drawLeague(e.target.closest(".crow")); }catch(err){ name.innerHTML = `<span class="bad">${esc(err.message)}</span>`; }
+  try{ const d = await api({action:"clan-lookup", tag:e.target.value}); name.textContent = d.name; e.target.value = d.tag; e.target.closest(".crow").querySelector("[data-lg]").innerHTML = leagueField({tag:d.tag}); }catch(err){ name.innerHTML = `<span class="bad">${esc(err.message)}</span>`; }
 });
 
 async function saveSeason(publish){
@@ -1100,7 +1101,7 @@ function renderSpin(){
     <div class="spin-grid">${s.clans.map(c => {
       const e = (s.spin || {})[c.tag] || {}, sp = spinSplit(c.tag);
       const state = sp ? '<span class="tag j">✓ Matched</span>' : e.error === "private" ? '<span class="tag p">War log private</span>' : e.error ? '<span class="tag p">Clash API error</span>' : e.checkedAt ? `<span class="tag" title="The game says: ${esc(e.game || "")}">Not matched yet</span>` : '<span class="tag">Waiting</span>';
-      const league = e.league ? (e.leagueBefore && e.leagueBefore !== e.league ? `${esc(e.leagueBefore)} → <b>${esc(e.league)}</b>` : esc(e.league)) : esc(leagueOf(c.tag));
+      const league = LABEL[c.tag] ? esc(LABEL[c.tag].label) : e.league ? (e.leagueBefore && e.leagueBefore !== e.league ? `${esc(e.leagueBefore)} → <b>${esc(e.league)}</b>` : esc(e.league)) : esc(leagueOf(c.tag));
       const list = (title, rows, line) => rows.length ? `<details><summary>${title} (${rows.length})</summary><ul>${rows.map(line).join("")}</ul></details>` : "";
       return `<div class="group ${sp ? "in" : ""}"><div class="cl">${BADGE[c.tag] ? `<img src="${esc(BADGE[c.tag])}" alt="">` : ""}<div><b>${esc(c.name)}</b><span class="lg ${!league || league === "Unranked" ? "none" : ""}">${league || "League not known yet"}</span></div>${state}</div>
         ${sp ? `<div class="counts"><span class="good">✓ ${sp.madeIt.length} signed up and made it in</span><br>${sp.missed.length ? `<span class="bad">✕ ${sp.missed.length} signed up but missed the spin</span><br>` : ""}<span class="muted">${sp.extra.length} in the roster but not signed up</span></div>
@@ -1143,7 +1144,7 @@ function renderRot(){
   if(!r) return $("rotOut").innerHTML = base + `<p class="muted" style="font-size:14px">No rotation for ${esc(c.name)} yet (${rotBase(c).length} players).</p>${again}`;
   if(noRotation(r)) return $("rotOut").innerHTML = base + rotProblems(c, r).map(p => `<p class="warn">${esc(p)}</p>`).join("") + (rotBase(c).length > r.size ? again : none(r.players.length, r.size));
   const per = Rotation.perDay(r.players);
-  $("rotOut").innerHTML = base + rotProblems(c, r).map(p => `<p class="warn">${esc(p)}</p>`).join("") + `<div class="tbl"><table class="rot"><thead><tr><th>${esc(c.name)} · ${r.size}v${r.size}</th><th>Wars</th>${per.map((_, d) => `<th>Day ${d + 1}</th>`).join("")}<th></th></tr></thead>
+  $("rotOut").innerHTML = base + rotProblems(c, r).map(p => `<p class="warn">${esc(p)}</p>`).join("") + `<div class="tbl"><table class="rot"><thead><tr><th>${esc(c.name)}${LABEL[c.tag] ? ` · ${esc(LABEL[c.tag].code)}` : ""} · ${r.size}v${r.size}</th><th>Wars</th>${per.map((_, d) => `<th>Day ${d + 1}</th>`).join("")}<th></th></tr></thead>
     <tbody>${r.players.map((p, i) => `<tr><td><b><span class="muted" style="display:inline-block;width:27px;font-weight:400">${i + 1}.</span>${esc(p.name)}</b><small style="padding-left:27px">${esc(p.tag)}</small></td><td>${Rotation.wars(p)}</td>${p.days.map((d, k) => `<td><button data-day="${i},${k}" class="${d ? "" : "out"}" aria-label="${esc(p.name)} day ${k + 1}: ${d ? "IN" : "OUT"}">${d ? "IN" : "OUT"}</button></td>`).join("")}<td><button class="x" data-drop="${i}" aria-label="Remove ${esc(p.name)}" title="Remove from rotation">✕</button></td></tr>`).join("")}</tbody>
     <tfoot><tr><td>Players IN</td><td></td>${per.map(n => `<td class="${n === r.size ? "good" : "bad"}">${n}</td>`).join("")}<td></td></tr></tfoot></table></div><div class="row" style="margin-top:10px">${again}</div>`;
 }
@@ -1205,7 +1206,7 @@ async function rotSave(){
   renderRot();
 }
 function rotDownload(){
-  const id = SEASON ? SEASON.id : "", list = CLANS.filter(c => ROT[c.tag] && !noRotation(ROT[c.tag])).map(c => ({clan:c, players:ROT[c.tag].players}));
+  const id = SEASON ? SEASON.id : "", list = CLANS.filter(c => ROT[c.tag] && !noRotation(ROT[c.tag])).map(c => ({clan:c, players:ROT[c.tag].players, ...LABEL[c.tag]}));
   const a = document.createElement("a"); a.href = URL.createObjectURL(Rotation.writeXlsx(id, list)); a.download = `cwl-rotations${id && "-" + id}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 window.addEventListener("beforeunload", e => { if(rotDirty.size || famDirty || evDirty) e.preventDefault(); });
@@ -1291,7 +1292,7 @@ function renderBonuses(){
   $("boSug").innerHTML = '<span class="muted">Has the role in Discord:</span>' + BO.suggested.map(p => `<button type="button" class="btn sm" data-sug="${esc(p.tag)}">+ ${esc(p.name)} (${esc(p.who)})</button>`).join("");
   $("boPlayers").innerHTML = REGS.filter(r => r.assigned_clan && !BO.reps.includes(r.player_tag)).map(r => `<option value="${esc(r.player_tag)}">${esc(r.name)} · ${esc(clanName(r.assigned_clan))}</option>`).join("");
   $("boClans").innerHTML = BO.clans.map(c => { const total = c.total || c.count || ""; return `<div class="borow" data-clan="${esc(c.tag)}">
-    <div><b>${esc(c.name)}</b><small class="muted">${esc(c.league || leagueOf(c.tag) || (c.expected ? `${c.expected} (expected)` : "League not known: set the expected league in Season"))}${c.count ? ` · ${c.count} so far` : ""}</small></div>
+    <div><b>${esc(c.name)}</b><small class="muted">${esc((LABEL[c.tag] || {}).label || c.league || leagueOf(c.tag) || (c.expected ? `${c.expected} (expected)` : "League not known: set the expected league in Season"))}${c.count ? ` · ${c.count} so far` : ""}</small></div>
     <label>Bonuses<input type="number" min="1" max="30" data-k="total" value="${total}"></label>
     <label>Random<input type="number" min="0" max="30" data-k="random" value="${c.random ?? 0}"></label>
     <button class="btn sm" data-pick>${c.list ? "Pick again" : "Pick"}</button>

@@ -123,17 +123,32 @@ const Rotation = (() => {
   const xml = s => String(s ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', NS = "http://schemas.openxmlformats.org/", MAIN = `xmlns="${NS}spreadsheetml/2006/main"`;
 
-  // rotations: [{clan:{name,tag}, players}]
+  // Names in the Excel file. "Roster" at the top has the details: "Champions 2 [A] | Normal CWL WW 183k+".
+  // The tab at the bottom is short: "Ch2A | Normal CWL | Rising Doom" (Excel allows 31 characters).
+  const SHORT = {Champion:"Ch"}; // the others use one letter: M2 = Master 2, C2 = Crystal 2
+  function sheetNames({clan, label, code}) {
+    const m = /^(\w+) ?(\d?) ?([A-Z]?)$/.exec(code || ""), now = /\(now (.+)\)/.exec(label || ""), plural = s => s.replace(" League", "").replace("Champion", "Champions");
+    const k = n => `${Math.round(n / 100) / 10}k`, lo = clan.minTh || 1, hi = clan.maxTh, normal = clan.lazy === false && "Normal CWL";
+    const th = hi && (lo === hi ? `TH${hi}` : lo > 1 ? `TH${lo}-${hi}` : "");
+    const ww = clan.minWeight && clan.maxWeight ? `WW ${k(clan.minWeight)}-${k(clan.maxWeight)}` : clan.minWeight ? `WW ${k(clan.minWeight)}+` : clan.maxWeight ? `WW up to ${k(clan.maxWeight)}` : "";
+    const league = m && [plural(m[1]), m[2], m[3] && `[${m[3]}]`, now && `(now ${plural(now[1])})`].filter(Boolean).join(" ");
+    const roster = [league, [normal || th, ww].filter(Boolean).join(" ")].filter(Boolean).join(" | ");
+    const start = m && (SHORT[m[1]] || m[1][0]) + m[2] + m[3], kind = normal || (lo === hi && th);
+    const tab = [[start, kind, clan.name], [start, clan.name]].map(x => x.filter(Boolean).join(" | ").replace(/[\[\]:*?/\\]/g, "")).find((x, i) => i || x.length <= 31).slice(0, 31);
+    return {roster, tab: tab || clan.tag.slice(1)};
+  }
+
+  // rotations: [{clan:{name,tag,…rules}, players, label:"Champion League 2A", code:"Champion 2A"}]
   // The sheets are read-only: changes belong in the staff panel. The password is random, so nobody has it.
   function writeXlsx(season, rotations) {
     const lock = (0xc000 + Math.floor(Math.random() * 0x3fff)).toString(16).toUpperCase();
     const used = new Set();
     const tabs = rotations.map(r => {
-      const base = r.clan.name.replace(/[\[\]:*?/\\]/g, "").slice(0, 25) || r.clan.tag.slice(1); let name = base;
-      for (let i = 2; used.has(name.toLowerCase()); i++) name = `${base} ${i}`;
+      const {roster, tab:base} = sheetNames(r); let name = base;
+      for (let i = 2; used.has(name.toLowerCase()); i++) name = `${base.slice(0, 28)} ${i}`;
       used.add(name.toLowerCase());
       const cell = v => typeof v === "number" ? `<c><v>${v}</v></c>` : `<c t="inlineStr"${v === "OUT" ? ' s="1"' : v === "IN" ? ' s="2"' : ""}><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
-      const rows = [[`Season: ${season}`], [`Clan: ${r.clan.name}`], [`Clan Tag: ${r.clan.tag}`], [], ["No.","Member","Player Tag","Total Wars",...[1,2,3,4,5,6,7].map(d => "Day " + d)],
+      const rows = [[`Season: ${season}`], ...(roster ? [[`Roster: ${roster}`]] : []), [`Clan: ${r.clan.name}`], [`Clan Tag: ${r.clan.tag}`], [], ["No.","Member","Player Tag","Total Wars",...[1,2,3,4,5,6,7].map(d => "Day " + d)],
         ...r.players.map((p, i) => [i + 1, p.name, p.tag, wars(p), ...p.days.map(d => d ? "IN" : "OUT")])];
       return {name, xml:`${HEAD}<worksheet ${MAIN}><cols><col min="1" max="1" width="5" customWidth="1"/><col min="2" max="2" width="24" customWidth="1"/><col min="3" max="3" width="14" customWidth="1"/><col min="4" max="4" width="11" customWidth="1"/></cols><sheetData>${rows.map(x => `<row>${x.map(cell).join("")}</row>`).join("")}</sheetData><sheetProtection password="${lock}" sheet="1" objects="1" scenarios="1"/></worksheet>`};
     });
@@ -148,6 +163,6 @@ const Rotation = (() => {
     ]);
   }
 
-  return {make, perDay, wars, fromTabs, readCsv, readXlsx, writeXlsx};
+  return {make, perDay, wars, fromTabs, readCsv, readXlsx, writeXlsx, sheetNames};
 })();
 if (typeof module !== "undefined") module.exports = Rotation;

@@ -26,6 +26,7 @@
   .tabs{display:flex;overflow-x:auto;background:#151516;border-bottom:1px solid var(--tile-line)}
   .tabs button{flex:none;background:none;color:var(--muted);font-weight:700;font-size:13px;padding:12px 11px;border-bottom:3px solid transparent;border-right:1px solid var(--line)}
   .tabs button.on{color:var(--accent2);background:#1d1d1f;border-bottom-color:var(--accent)}
+  .tabs small{display:block;margin-top:2px;font-size:11px;font-weight:600;color:var(--muted)} .lg{color:var(--accent2);font-weight:700}
   .info{padding:14px 16px;border-bottom:1px solid var(--line);color:var(--muted);font-size:14px} .info b{color:var(--text);font-size:17px;margin-right:8px}
   .scroll{overflow:auto;max-height:75vh}
   table{border-collapse:separate;border-spacing:0;width:100%;min-width:760px;font-size:14px}
@@ -102,9 +103,9 @@ function draw(){
   const q = $("q").value.trim().toLowerCase(), hit = p => `${p.name} ${p.tag}`.toLowerCase().includes(q);
   // Searching jumps to the first clan that has the player.
   if(q && !pick.players.some(hit)) pick = LIST.find(x => x.players.some(hit)) || pick;
-  $("tabs").innerHTML = LIST.map(x => `<button data-c="${esc(x.clan.tag)}" class="${x === pick ? "on" : ""}">${esc(x.clan.name)}</button>`).join("");
+  $("tabs").innerHTML = LIST.map(x => `<button data-c="${esc(x.clan.tag)}" class="${x === pick ? "on" : ""}">${esc(x.clan.name)}${x.clan.code ? `<small>${esc(x.clan.code)}</small>` : ""}</button>`).join("");
   const rows = pick.players.map((p, i) => ({p, n:i + 1})).filter(r => !q || hit(r.p)), all = pick.players.length <= pick.size;
-  $("out").innerHTML = `<div class="info"><b>${esc(pick.clan.name)}</b>${esc(pick.clan.tag)} · ${pick.size}v${pick.size}</div>`
+  $("out").innerHTML = `<div class="info"><b>${esc(pick.clan.name)}</b>${pick.clan.label ? `<span class="lg">${esc(pick.clan.label)}</span> · ` : ""}${esc(pick.clan.tag)} · ${pick.size}v${pick.size}</div>`
     + (all ? '<p class="empty"><b>No rotation.</b> Everyone plays all 7 days.</p>' : rows.length ? table(pick, rows) : '<p class="empty">No player with that name or tag.</p>');
 }
 $("tabs").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if(!b) return; $("q").value = ""; pick = LIST.find(x => x.clan.tag === b.dataset.c); history.replaceState(null, "", "#" + slug(pick.clan.name)); draw(); });

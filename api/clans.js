@@ -2,7 +2,7 @@ const { coc, enc } = require("./_lib/coc");
 const { db } = require("./_lib/db");
 const { isThisCwl, groupNote } = require("./_lib/wars");
 const { currentWars, warsOverview } = require("./_lib/cwl-wars");
-const { DEFAULT_CLANS, currentSeason } = require("./_lib/season");
+const { DEFAULT_CLANS, currentSeason, clanLabels } = require("./_lib/season");
 
 module.exports = async (req, res) => {
   try {
@@ -104,6 +104,9 @@ module.exports = async (req, res) => {
     );
 
     // Cache for a minute so we don't hammer the Clash API.
+    // "Champion League 2A": the league with a letter (see clanLabels).
+    const labels = clanLabels({ clans: CLANS, spin: season && season.spin }, Object.fromEntries(clans.map((c) => [c.tag, c.league])));
+    for (const c of clans) Object.assign(c, labels[c.tag]);
     res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=3600");
     res.status(200).json({ month: new Date().toISOString().slice(0, 7), clans });
   } catch (e) {

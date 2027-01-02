@@ -29,7 +29,7 @@ const TIERS = [
     text: "Laid-back FWA farming. Collect your loot, play at your own pace, no pressure at all." },
 ];
 // A CWL clan that isn't ranked yet shows the league staff expect, until the game shows the real one.
-const leagueText = c => c.expected && (!c.league || c.league === "Unranked") ? `${c.expected} (expected)` : c.league;
+const leagueText = c => c.label ? c.label : c.expected && (!c.league || c.league === "Unranked") ? `${c.expected} (expected)` : c.league;
 const FOUNDER = "rising-dawn";
 
 // The name opens the clan in the game.

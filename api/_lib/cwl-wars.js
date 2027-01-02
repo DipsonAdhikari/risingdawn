@@ -3,6 +3,7 @@
 // The timer (/api/notify tick) saves them in the cwl_wars table, one row per clan and day, because the
 // Clash API drops them when the next CWL starts. If the timer hasn't run lately, /api/cwl reads them itself.
 const { db } = require("./db");
+const { clanLabels } = require("./season");
 const { coc, enc } = require("./coc");
 const { pool, cocTime, isThisCwl } = require("./wars");
 
@@ -126,6 +127,8 @@ function warsOverview(season, rows) {
       bonuses: days.length ? bonusCount(league || c.expect, days[0].size, wins) : null, rounds: rows.find((r) => r.clan_tag === c.tag)?.rounds || 7, days,
       wins, losses: count("loss"), draws: count("draw"), stars: days.reduce((a, d) => a + d.us.stars, 0) };
   });
+  const labels = clanLabels(season, Object.fromEntries(clans.map((c) => [c.tag, c.league])));
+  for (const c of clans) c.label = labels[c.tag]?.label || null;
   const days = clans.flatMap((c) => c.days), last = (state) => Math.max(0, ...days.filter((d) => d.state === state).map((d) => d.day));
   const phase = !days.length ? "none" : last("inWar") ? "war" : last("preparation") ? "preparation" : "ended";
   return { season: season.id, phase, day: phase === "war" ? last("inWar") : phase === "preparation" ? last("preparation") : last("warEnded"),

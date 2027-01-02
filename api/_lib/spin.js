@@ -42,7 +42,8 @@ async function readClan(season, clan, old) {
   const now = new Date().toISOString();
   const entry = { ...(old || {}), checkedAt: now };
   const info = await coc(`/clans/${enc(clan.tag)}`).catch(() => null);
-  if (info && info.warLeague) {
+  // Once matched, a ranked clan's league is this CWL's. It moves up or down when CWL ends, so don't read it again.
+  if (info && info.warLeague && !(entry.roster && entry.league && entry.league !== "Unranked")) {
     entry.league = info.warLeague.name;
     if (!entry.leagueBefore) entry.leagueBefore = info.warLeague.name; // the league when we first looked
   }

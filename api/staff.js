@@ -28,7 +28,7 @@
 const crypto = require("node:crypto");
 const { db } = require("./_lib/db");
 const { coc, normTag, validTag, enc } = require("./_lib/coc");
-const { MIN_PLAYERS, MAX_PLAYERS, DEFAULT_CLANS, currentSeason, clanList, rotationsOf } = require("./_lib/season");
+const { MIN_PLAYERS, MAX_PLAYERS, DEFAULT_CLANS, currentSeason, clanList, rotationsOf, seasonLabels } = require("./_lib/season");
 const {
   appendCookies, createStaffCookie, readStaffCookie, clearStaffCookie, readSession, staffDiscordIds,
 } = require("./_lib/auth");
@@ -343,6 +343,7 @@ module.exports = async (req, res) => {
         registrations: rows,
         clans: season ? season.clans : DEFAULT_CLANS,
         season,
+        labels: season ? await seasonLabels(season) : {},
         draft: seasons.find((s) => !s.published_at && (!season || s.id > season.id)) || null,
         rotations: season ? await rotationsOf(season.id) : [],
         family, events,
