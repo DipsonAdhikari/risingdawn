@@ -235,7 +235,7 @@ function onCard({live, icon, tag, title, text, cd, href, go, external}){
 // A special event staff added (Clan Rush and others).
 function eventCard(e, now, dates){
   const on = now >= e.from;
-  return onCard({live:on, icon:e.giveaway ? PASSES : "/img/icons/event-pass.png", tag:on ? "Live now" : "Coming up", title:dates && !on ? `${e.name} · ${dayMonth(e.from)}–${dayMonth(Date.parse(e.end))}` : `${e.name}${e.giveaway ? " & giveaway" : ""}`, text:esc(e.text),
+  return onCard({live:on, icon:e.giveaway ? PASSES : "/img/icons/trophy.png", tag:on ? "Live now" : "Coming up", title:dates && !on ? `${e.name} · ${dayMonth(e.from)}–${dayMonth(Date.parse(e.end))}` : `${e.name}${e.giveaway ? " & giveaway" : ""}`, text:esc(e.text),
     cd:`<span class="on-cd">${on ? "Ends" : "Starts"} in ${until(on ? e.end : e.start)}</span>`, href:"#", go:on && e.giveaway ? "Enter on Discord" : "More on Discord", external:true});
 }
 // The 1st of next month: when the next CWL starts.

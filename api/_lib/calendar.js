@@ -6,8 +6,8 @@ const { readSetting } = require("./settings");
 const HOUR = 3600 * 1000, DAY = 24 * HOUR;
 const REPEATS = [0, 1, 2, 3, 4, 6, 12]; // months between two runs, 0 = only once
 const DEFAULT_EVENTS = [
-  { id: "clan-rush", name: "Clan Rush", start: "2027-01-14", end: "2027-01-19", every: 4, giveaway: true,
-    text: "Play Clan Rush in one of our clans for a chance to win a Gold Pass or Event Pass. Enter on Discord." },
+  { id: "clan-rush", name: "Clan Rush", start: "2027-01-14", end: "2027-01-19", every: 4, giveaway: false, // staff turn the giveaway on in the Events tab once it is confirmed
+    text: "Play Clan Rush together with us in one of our clans. News is on our Discord." },
 ];
 
 // "2027-01-31" + 1 month = "2027-02-28": days that don't exist become the last day of the month.
