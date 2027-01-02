@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CWL Rotation · Rising Dawn</title>
+<meta name="description" content="The Rising Dawn CWL rotation sheet: who plays on each day.">
+<meta property="og:title" content="CWL Rotation · Rising Dawn">
+<meta property="og:description" content="Who plays on each CWL day. IN = attack, OUT = day off.">
+<meta property="og:image" content="/logo.png">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/png" href="/logo.png">
+<script src="/rotation.js"></script>
+<style>
+  /* A plain, view-only spreadsheet, like a published Google Sheet. */
+  *{box-sizing:border-box}
+  html{color-scheme:light}
+  body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#fff;color:#434343;font:13px Roboto,"Segoe UI",Arial,sans-serif}
+  h1{margin:0;padding:9px 6px;font-size:15px;font-weight:400;color:#202124;border-bottom:1px solid #ccc}
+  #sheet{flex:1;min-height:0;overflow:auto}
+  table{border-collapse:separate;border-spacing:0}
+  td,th{height:31px;padding:0 9px;text-align:left;font-weight:400;white-space:nowrap}
+  .top td{height:21px;padding:0 3px;color:#000;border:solid #d9d9d9;border-width:0 1px 1px 0;max-width:0;overflow:visible}
+  .top tr:last-child td{height:30px;border-bottom:0}
+  .head th{position:sticky;top:0;z-index:1;background:#356854;color:#fff;font-weight:500}
+  .body tr:nth-child(even) td{background:#f6f8f9}
+  .body td.in,.body tr:nth-child(even) td.in{background:#b7e1cd} .body td.out,.body tr:nth-child(even) td.out{background:#f4c7c3}
+  .body tr:last-child td{border-bottom:1px solid #284e3f}
+  .no{min-width:44px} .nm{min-width:130px} .day{min-width:101px}
+  nav{display:flex;border-top:1px solid #ccc;background:#f8f9fa}
+  #tabs{flex:1;display:flex;overflow-x:auto;scrollbar-width:none} #tabs::-webkit-scrollbar{display:none}
+  nav button{flex:none;border:0;background:none;padding:13px 20px;font:700 13px Roboto,"Segoe UI",Arial,sans-serif;letter-spacing:.04em;color:#444;cursor:pointer}
+  #tabs button:hover{background:#eceff1} #tabs button[aria-selected=true]{background:#e1e9f7;color:#185abc}
+  nav button:focus-visible{outline:2px solid #185abc;outline-offset:-2px}
+  .arrow{padding:13px 11px!important}
+  .msg{padding:24px 12px;font-size:15px}
+  [hidden]{display:none!important}
+  @media (max-width:600px){ .day{min-width:62px} td,th{padding:0 7px} .no{min-width:34px} }
+</style>
+</head>
+<body>
+<h1 id="title">CWL Rotation</h1>
+<main id="sheet" tabindex="0" aria-label="Rotation sheet"><p class="msg">Loading…</p></main>
+<nav id="bar" aria-label="Clans" hidden><div id="tabs" role="tablist"></div><button class="arrow" data-go="-1" aria-label="Scroll tabs left">&lt;</button><button class="arrow" data-go="1" aria-label="Scroll tabs right">&gt;</button></nav>
+<script>
+// View only, filled from the saved rotations once staff confirm the spin. Only clans that need a rotation have a tab.
+// A clan has its own link, like /excel#rising-doom.
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug = name => name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const DAYS = [1,2,3,4,5,6,7];
+let LIST = [], ID = "";
+
+function draw(x){
+  const top = [`Season: ${ID}`, x.roster && `Roster: ${x.roster}`, `Clan: ${x.clan.name}`, `Clan Tag: ${x.clan.tag}`].filter(Boolean);
+  const blank = "<td></td>".repeat(10);
+  $("sheet").innerHTML = `<table><tbody class="top">${[...top, ""].map(t => `<tr><td>${esc(t)}</td>${blank}</tr>`).join("")}</tbody>
+    <tbody class="head"><tr><th class="no">No.</th><th class="nm">Member</th><th>Player Tag</th><th>Total Wars</th>${DAYS.map(d => `<th class="day">Day ${d}</th>`).join("")}</tr></tbody>
+    <tbody class="body">${x.players.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td>${esc(p.tag)}</td><td>${Rotation.wars(p)}</td>${p.days.map(d => `<td class="${d ? "in" : "out"}">${d ? "IN" : "OUT"}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  $("sheet").scrollTo(0, 0);
+  $("tabs").innerHTML = LIST.map((y, i) => `<button role="tab" data-i="${i}" aria-selected="${y === x}">${esc(y.tab)}</button>`).join("");
+  $("tabs").querySelector("[aria-selected=true]").scrollIntoView({block:"nearest", inline:"nearest"});
+}
+$("bar").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.go) return $("tabs").scrollBy({left:b.dataset.go * 300, behavior:"smooth"});
+  const x = LIST[b.dataset.i]; history.replaceState(null, "", "#" + slug(x.clan.name)); draw(x);
+});
+const say = html => { $("sheet").innerHTML = `<p class="msg">${html}</p>`; };
+(async () => {
+  try{
+    const r = await fetch("/api/register"), s = await r.json(); if(!r.ok) throw 0;
+    if(s.state !== "spun") return say("The rotations aren't ready yet. They appear here when our staff have checked them.");
+    ID = s.id; $("title").textContent = document.title = `${new Date(ID + "-15").toLocaleDateString("en", {month:"long", year:"numeric"})} CWL Rotation`;
+    LIST = s.clans.flatMap(c => s.rotations.filter(r => r.clan === c.tag && r.players.length > r.size).map(r => ({clan:c, players:r.players, ...Rotation.sheetNames({clan:c, label:c.label, code:c.code})})));
+    if(!LIST.length) return say("No clan needs a rotation this month. Everyone plays all 7 days.");
+    $("bar").hidden = false; draw(LIST.find(x => "#" + slug(x.clan.name) === location.hash) || LIST[0]);
+  }catch{ say("Couldn't load the rotations. Please try again in a moment."); }
+})();
+</script>
+</body>
+</html>

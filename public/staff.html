@@ -1188,7 +1188,7 @@ $("rotFile").addEventListener("change", async e => {
   e.target.value = "";
 });
 // The view-only page for players. It shows what is saved, and only once staff confirmed the spin.
-// "/excel" is the same as an online Excel sheet.
+// "/excel" is the same as a plain spreadsheet.
 async function rotShare(path = "/rotations"){
   const link = location.origin + path, note = !SEASON || !SEASON.spun_at ? " Players see the rotations after you confirm the spin in Season." : rotDirty.size ? " Save your changes first, so players see them." : "";
   try{ await navigator.clipboard.writeText(link); toast("Link copied." + note); }catch{ prompt("Copy this link:", link); }

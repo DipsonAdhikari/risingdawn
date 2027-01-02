@@ -4,7 +4,6 @@ const { readSession } = require("./_lib/auth");
 const { linkFor, sendKnownError } = require("./_lib/links");
 const { currentSeason, stateOf, takenSpots, ruleProblem, publicSeason } = require("./_lib/season");
 const { fetchOwnMemberContext } = require("./_lib/dusk-member");
-const { rotationFile } = require("./_lib/rotation-file");
 const { familyTags } = require("./_lib/family");
 const { noteRep } = require("./_lib/donations");
 const { tierOf, tierLimit, TIER_NAMES, tellStaff } = require("./_lib/cwl-people");
@@ -23,8 +22,6 @@ const duskOn = () => (process.env.DUSK_MEMBER_API_MODE || "off") !== "off";
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   try {
-    const file = req.method === "GET" && ((req.query && req.query.file) || new URL(req.url, "http://x").searchParams.get("file")); // /excel and /rotations.xlsx
-    if (file) return await rotationFile(req, res, file);
     if (req.method === "GET") return res.status(200).json(await publicSeason());
     if (req.method === "DELETE") return cancel(req, res);
     if (req.method !== "POST") return res.status(405).json({ error: "GET, POST or DELETE only" });

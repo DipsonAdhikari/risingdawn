@@ -27,7 +27,7 @@ test("Excel: details in the Roster line, a short name on the tab", () => {
     { roster: "Champions 2 [A] | Normal CWL WW 183k+", tab: "Ch2A | Normal CWL | Rising Doom" });
   assert.deepEqual(sheetNames({ clan: clan("Rising Sewage", { minWeight: 183000, maxWeight: 184000 }), label: "Champion League 3A (now Champion League 2)", code: "Champion 3A" }),
     { roster: "Champions 3 [A] (now Champions 2) | TH19 WW 183k-184k", tab: "Ch3A | TH19 | Rising Sewage" });
-  assert.deepEqual(sheetNames({ clan: clan("Rising Red", { minTh: 9, maxTh: 14 }), label: "Master League 3", code: "Master 3" }), { roster: "Master 3 | TH9-14", tab: "M3 | Rising Red" });
+  assert.deepEqual(sheetNames({ clan: clan("Rising Red", { minTh: 9, maxTh: 14 }), label: "Master League 3", code: "Master 3" }), { roster: "Masters 3 | TH9-14", tab: "M3 | Rising Red" });
   assert.equal(sheetNames({ clan: clan("Rising Cowboys", { lazy: false }), code: "Champion 2A" }).tab, "Ch2A | Rising Cowboys"); // too long with the type
   assert.equal(sheetNames({ clan: clan("Rising Red"), code: "Crystal 2B" }).tab, "C2B | TH19 | Rising Red");
   assert.equal(sheetNames({ clan: clan("Rising Snow") }).tab, "TH19 | Rising Snow"); // league not known yet

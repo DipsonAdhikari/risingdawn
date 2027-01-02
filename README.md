@@ -66,7 +66,7 @@ Add the same `DISCORD_REDIRECT_URI` to the OAuth2 Redirects list in the Discord 
 - `/api/clans`: for each clan, reads live data from the Clash API and joins it with your assigned players ("Joined" = player is actually in the clan)
 - `/api/staff`: staff login (password or Discord) and the staff tools; see below
 - `/rotations` (`public/rotations.html`): view-only rotation sheet for players, one tab per clan. Filled once staff confirm the spin
-- `/excel`: the rotations as an online Excel sheet (view only, in Microsoft's viewer, which reads `/rotations.xlsx`). Code: `api/_lib/rotation-file.js`
+- `/excel` (`public/excel.html`): the same rotations as a plain view-only spreadsheet, like a published Google Sheet. Only clans that need a rotation have a tab
 - `public/rotation.js`: makes rotations and reads/writes Excel and CSV files in the browser
 - Responses are cached ~60s to stay inside Clash API limits
 

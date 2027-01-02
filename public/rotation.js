@@ -127,7 +127,7 @@ const Rotation = (() => {
   // The tab at the bottom is short: "Ch2A | Normal CWL | Rising Doom" (Excel allows 31 characters).
   const SHORT = {Champion:"Ch"}; // the others use one letter: M2 = Master 2, C2 = Crystal 2
   function sheetNames({clan, label, code}) {
-    const m = /^(\w+) ?(\d?) ?([A-Z]?)$/.exec(code || ""), now = /\(now (.+)\)/.exec(label || ""), plural = s => s.replace(" League", "").replace("Champion", "Champions");
+    const m = /^(\w+) ?(\d?) ?([A-Z]?)$/.exec(code || ""), now = /\(now (.+)\)/.exec(label || ""), plural = s => s.replace(" League", "").replace(/^(Champion|Master)\b/, "$1s");
     const k = n => `${Math.round(n / 100) / 10}k`, lo = clan.minTh || 1, hi = clan.maxTh, normal = clan.lazy === false && "Normal CWL";
     const th = hi && (lo === hi ? `TH${hi}` : lo > 1 ? `TH${lo}-${hi}` : "");
     const ww = clan.minWeight && clan.maxWeight ? `WW ${k(clan.minWeight)}-${k(clan.maxWeight)}` : clan.minWeight ? `WW ${k(clan.minWeight)}+` : clan.maxWeight ? `WW up to ${k(clan.maxWeight)}` : "";
