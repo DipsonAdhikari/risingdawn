@@ -147,10 +147,10 @@ const Rotation = (() => {
       const {roster, tab:base} = sheetNames(r); let name = base;
       for (let i = 2; used.has(name.toLowerCase()); i++) name = `${base.slice(0, 28)} ${i}`;
       used.add(name.toLowerCase());
-      const cell = v => typeof v === "number" ? `<c><v>${v}</v></c>` : `<c t="inlineStr"${v === "OUT" ? ' s="1"' : v === "IN" ? ' s="2"' : ""}><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
+      const cell = (v, head) => typeof v === "number" ? `<c><v>${v}</v></c>` : `<c t="inlineStr"${v === "OUT" ? ' s="1"' : v === "IN" ? ' s="2"' : head ? ' s="3"' : ""}><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
       const rows = [[`Season: ${season}`], ...(roster ? [[`Roster: ${roster}`]] : []), [`Clan: ${r.clan.name}`], [`Clan Tag: ${r.clan.tag}`], [], ["No.","Member","Player Tag","Total Wars",...[1,2,3,4,5,6,7].map(d => "Day " + d)],
         ...r.players.map((p, i) => [i + 1, p.name, p.tag, wars(p), ...p.days.map(d => d ? "IN" : "OUT")])];
-      return {name, xml:`${HEAD}<worksheet ${MAIN}><cols><col min="1" max="1" width="5" customWidth="1"/><col min="2" max="2" width="24" customWidth="1"/><col min="3" max="3" width="14" customWidth="1"/><col min="4" max="4" width="11" customWidth="1"/></cols><sheetData>${rows.map(x => `<row>${x.map(cell).join("")}</row>`).join("")}</sheetData><sheetProtection password="${lock}" sheet="1" objects="1" scenarios="1"/></worksheet>`};
+      return {name, xml:`${HEAD}<worksheet ${MAIN}><cols><col min="1" max="1" width="5" customWidth="1"/><col min="2" max="2" width="24" customWidth="1"/><col min="3" max="3" width="14" customWidth="1"/><col min="4" max="4" width="11" customWidth="1"/></cols><sheetData>${rows.map(x => `<row>${x.map(v => cell(v, x[0] === "No.")).join("")}</row>`).join("")}</sheetData><sheetProtection password="${lock}" sheet="1" objects="1" scenarios="1"/></worksheet>`};
     });
     const each = f => tabs.map((t, i) => f(t, i + 1)).join("");
     return zip([
@@ -158,7 +158,7 @@ const Rotation = (() => {
       ["_rels/.rels", `${HEAD}<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${NS}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
       ["xl/workbook.xml", `${HEAD}<workbook ${MAIN} xmlns:r="${NS}officeDocument/2006/relationships"><sheets>${each((t, i) => `<sheet name="${xml(t.name)}" sheetId="${i}" r:id="rId${i}"/>`)}</sheets></workbook>`],
       ["xl/_rels/workbook.xml.rels", `${HEAD}<Relationships xmlns="${NS}package/2006/relationships">${each((t, i) => `<Relationship Id="rId${i}" Type="${NS}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i}.xml"/>`)}<Relationship Id="rId${tabs.length + 1}" Type="${NS}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
-      ["xl/styles.xml", `${HEAD}<styleSheet ${MAIN}><fonts count="1"><font/></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF8C9C9"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFCDEFD9"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf xfId="0"/><xf xfId="0" fillId="2" applyFill="1"/><xf xfId="0" fillId="3" applyFill="1"/></cellXfs></styleSheet>`],
+      ["xl/styles.xml", `${HEAD}<styleSheet ${MAIN}><fonts count="2"><font/><font><b/><color rgb="FFFFFFFF"/></font></fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF8C9C9"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFCDEFD9"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF356854"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf xfId="0"/><xf xfId="0" fillId="2" applyFill="1"/><xf xfId="0" fillId="3" applyFill="1"/><xf xfId="0" fontId="1" fillId="4" applyFont="1" applyFill="1"/></cellXfs></styleSheet>`],
       ...tabs.map((t, i) => [`xl/worksheets/sheet${i + 1}.xml`, t.xml]),
     ]);
   }

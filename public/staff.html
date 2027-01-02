@@ -295,6 +295,7 @@
         <label class="btn" style="cursor:pointer">Upload Excel or CSV<input type="file" id="rotFile" accept=".xlsx,.csv" multiple hidden></label>
         <button class="btn" id="rotDl" onclick="rotDownload()">Download Excel</button>
         <button class="btn" onclick="rotShare()">Copy online link</button>
+        <button class="btn" onclick="rotShare('/excel')">Copy Excel link</button>
         <a class="btn" href="/rotations" target="_blank" rel="noopener">View online ↗</a>
       </div>
       <form class="row" style="margin-top:10px" onsubmit="rotLink(event)"><input id="rotUrl" style="flex:1 1 260px" placeholder="Or paste a Google Sheets link" aria-label="Google Sheets link"><button class="btn" id="rotGet">Get sheet</button></form>
@@ -1187,8 +1188,9 @@ $("rotFile").addEventListener("change", async e => {
   e.target.value = "";
 });
 // The view-only page for players. It shows what is saved, and only once staff confirmed the spin.
-async function rotShare(){
-  const link = location.origin + "/rotations", note = !SEASON || !SEASON.spun_at ? " Players see the rotations after you confirm the spin in Season." : rotDirty.size ? " Save your changes first, so players see them." : "";
+// "/excel" is the same as an online Excel sheet.
+async function rotShare(path = "/rotations"){
+  const link = location.origin + path, note = !SEASON || !SEASON.spun_at ? " Players see the rotations after you confirm the spin in Season." : rotDirty.size ? " Save your changes first, so players see them." : "";
   try{ await navigator.clipboard.writeText(link); toast("Link copied." + note); }catch{ prompt("Copy this link:", link); }
 }
 async function rotLink(e){
