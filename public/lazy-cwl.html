@@ -163,7 +163,17 @@
   .overview:has(.season.open){border-color:rgba(52,211,153,.45)}
   .season h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(24px,3.4vw,32px);line-height:1.15;letter-spacing:.01em}
   .season .sub{margin:6px 0 0;color:var(--muted);line-height:1.5}
-  .season .text{margin:12px 0 0;max-width:760px;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere}
+  /* the staff's message: first part highlighted, "a → b → c" as steps, parts that start with an emoji as tiles */
+  .note{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 20px;line-height:1.55;overflow-wrap:anywhere}
+  .note p{margin:0;grid-column:1/-1;color:var(--muted);white-space:pre-line} .note b{color:var(--text)}
+  .note .tile{grid-column:auto;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(var(--tint),.035)}
+  .note .tile:last-child:nth-child(odd){grid-column:1/-1}
+  .note .e{flex:none;font-size:22px;line-height:1.15}
+  .note .first{grid-column:1/-1;border-color:rgba(240,138,36,.5);background:rgba(240,138,36,.13);color:var(--text);font-size:1.06em} .note .first b{color:var(--accent2)}
+  .note .way{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;padding:0;list-style:none}
+  .note .way li{display:flex;align-items:center;gap:8px;font-weight:700} .note .way li:not(:last-child)::after{content:"→";color:var(--accent2)}
+  .note .way span{padding:9px 14px;border:1px solid var(--line);border-radius:99px;background:rgba(var(--tint),.06)}
+  @media (max-width:760px){ .note{grid-template-columns:1fr} .note .tile{grid-column:1/-1} }
   .dates{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0 0}
   .dates div{padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:rgba(var(--tint),.025)} .dates .past{opacity:.6}
   .dates dt{font-size:12px;color:var(--muted)} .dates dd{margin:3px 0 0;font-size:15px;font-weight:700;line-height:1.4} .dates small{display:block;font-weight:600;font-size:13px;color:var(--accent2)}
@@ -514,6 +524,17 @@ function relative(iso){
 // In the visitor's own time zone.
 const longDate = iso => new Date(iso).toLocaleString([], {weekday:"long", day:"numeric", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit"});
 
+// The staff's message. Parts are split by an empty line, **text** is bold.
+function noteHtml(text){
+  const rich = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  return `<div class="note">${text.split(/\n\s*\n/).map((part, i) => {
+    part = part.trim(); const way = part.split(/\s*→\s*/);
+    if(way.length > 2 && !part.includes("\n")) return `<ol class="way">${way.map(t => `<li><span>${rich(t)}</span></li>`).join("")}</ol>`;
+    const [, emoji, rest] = /^(\p{Extended_Pictographic}\uFE0F?)\s*([^]*)$/u.exec(part) || [, "", part];
+    return emoji || !i ? `<div class="tile${i ? "" : " first"}">${emoji ? `<span class="e" aria-hidden="true">${emoji}</span>` : ""}<p>${rich(rest)}</p></div>` : `<p>${rich(part)}</p>`;
+  }).join("")}</div>`;
+}
+
 function renderSeason(){
   const s = SEASON, box = $("season"); if(!s) return;
   const open = isOpen(), left = open ? s.clans.reduce((a, c) => a + Math.max(0, c.max - c.taken), 0) : 0;
@@ -528,7 +549,7 @@ function renderSeason(){
   const early = !open && new Date(s.closeAt) > new Date();   // closed by staff, or full, before the date
   const dates = [...(early ? [] : [["Sign-ups close", s.closeAt]]), ["Join CWL clan by", s.joinBy], ["CWL spin", s.spinAt]];
   box.className = "season" + (open ? " open" : ""); box.hidden = false;
-  box.innerHTML = `<h2>${esc(title)}</h2>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}${text ? `<p class="text">${esc(text)}</p>` : ""}
+  box.innerHTML = `<h2>${esc(title)}</h2>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}${text ? noteHtml(text) : ""}
     ${s.closeAt && s.state !== "spun" ? `<dl class="dates">${dates.map(([n, d]) => `<div class="${new Date(d) < Date.now() ? "past" : ""}"><dt>${n}</dt><dd>${esc(longDate(d))}<small>${relative(d)}</small></dd></div>`).join("")}</dl>` : ""}`;
   if(s.id) $("month").textContent = monthName(s.id);
   $("heroReg").textContent = open ? "Register for CWL" : "Your accounts"; $("navReg").textContent = open ? "Register" : "Accounts";
@@ -657,7 +678,8 @@ async function loadClans(){
     const sum = k => DATA.reduce((a, c) => a + (c[k] || 0), 0);
     $("stCwl").innerHTML = `${DATA.filter(c => c.inCwl).length}<small>/${DATA.length}</small>`;
     $("stAssigned").textContent = fmt(sum("assigned"));
-    $("stJoined").textContent = fmt(sum("joined"));
+    // Who was in the CWL line-up, not who is in the clan right now: after the spin players go back to their FWA clan.
+    $("stJoined").textContent = fmt(DATA.reduce((a, c) => a + (c.lineupSize ? c.members.filter(m => m.assignedHere && m.inLineup).length : c.joined), 0));
     $("stOpen").textContent = fmt(DATA.reduce((a, c) => a + Math.max(0, (c.slots || 0) - c.assigned), 0));
     render(); renderWars();
   }catch(e){

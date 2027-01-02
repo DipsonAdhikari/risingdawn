@@ -260,6 +260,7 @@
       <h3>CWL has started</h3>
       <p>Press this once every clan has found its CWL group. Players then see this message and the rotations on the CWL page.</p>
       <textarea id="seaMsg" rows="14" aria-label="Message for players"></textarea>
+      <p class="muted" style="margin:6px 0 0;font-size:13px">**Two stars** make text bold. Leave an empty line between parts. A part that starts with an emoji gets its own box. The first part is highlighted.</p>
       <div class="row" style="margin-top:10px" id="seaSpinActs"></div>
     </div>
     <div class="panel">
@@ -873,17 +874,23 @@ function nextMonth(){
 }
 const defaultMessage = id => `${monthName(id)} CWL: all clans have spun!
 
-Move back to your FWA clan. Don't camp in your CWL clan. Only be there when you need to attack (this is for FWA members).
+⚠️ **Move back to your FWA clan.** Don't camp in your CWL clan. Only be there when you need to attack (this is for FWA members).
 
-CWL clan → attack → straight back to your FWA clan.
+⚔️ CWL clan → 🎯 Attack → 🏠 Straight back to your FWA clan
 
-The rotations are on this page. Everyone plays at least six days!
+📅 **The rotations are on this page**
+Everyone plays **at least six days!**
 
-We're doing FWA wars and CWL at the same time. If you're in the RD alliance, only leave your FWA clan briefly for your CWL attack, so you're back when we spin. Keep your war base set to your FWA base.
+🛡️ **FWA wars and CWL run at the same time**
+If you're in the RD alliance, only leave your FWA clan briefly for your CWL attack, so you're back when we spin. Keep your war base set to your **FWA base**.
 
-Reminders: turn on War alerts on the My Village page to hear when each war starts and when 12 and 3 hours are left. #lazy-cwl in Discord also pings you 24, 12, 6, 2 and 1 hours before the end. Mute that channel if you don't want pings.
+🔔 **Turn on War alerts**
+They are on the My Village page. You hear when each war starts and when **12 and 3 hours** are left.
 
-Confused? Ask us in Discord.`;
+💬 **Discord pings**
+**#lazy-cwl** pings you 24, 12, 6, 2 and 1 hours before the end. Mute that channel if you don't want pings.
+
+❓ **Confused?** Ask us in Discord.`;
 
 // Clans that can't fill their war yet. Shown once sign-ups are over, or a day before the spin, until staff confirm the spin.
 // No more players than the war needs: nobody has to sit out, so there is no rotation.
@@ -917,7 +924,7 @@ function renderLive(){
   if($("seaMsg").dataset.version !== version){ $("seaMsg").value = s.message || defaultMessage(s.id); $("seaMsg").dataset.version = version; }
   const missing = s.clans.filter(c => rotBase(c).length > c.size && (!ROT[c.tag] || rotDirty.has(c.tag))).length;
   $("seaSpinActs").innerHTML = (s.spun_at
-    ? `<button class="btn primary" data-sea='{"message":1}'>Save message</button><button class="btn" data-sea='{"spun":false}'>Undo: clans haven't spun</button>`
+    ? `<button class="btn primary" data-sea='{"message":1}'>Save message</button><button class="btn" onclick="$('seaMsg').value = defaultMessage(SEASON.id)">Use the standard text</button><button class="btn" data-sea='{"spun":false}'>Undo: clans haven't spun</button>`
     : `<button class="btn primary" data-sea='{"spun":true,"message":1}'>Confirm: all clans have spun</button>`)
     + (missing ? `<span class="muted" style="font-size:13px">${missing} clan${missing === 1 ? " has" : "s have"} no saved rotation yet.</span>` : "");
 }
